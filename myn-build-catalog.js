@@ -29,7 +29,7 @@ window.showBuild=function(id){
 };
 window.renderClassPresets=function(){
  const by={};DB.builds.forEach(b=>(by[b.classe]??=[]).push(b));
- $('classPresets').innerHTML=DB.classes.map(c=>{
+ $('classPresets').innerHTML=DB.classes.filter(c=>Number(c.grau)===2).map(c=>{
   const builds=by[c.id]||[];
   const cards=builds.map(b=>{
    const phases=DB.montagens.filter(p=>p.build===b.id).sort((a,b)=>num(a.niveis?.[0])-num(b.niveis?.[0]));
