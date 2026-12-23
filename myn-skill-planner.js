@@ -36,7 +36,7 @@ function updateLevel(id,delta){
  if(next===current)return;
  if(delta>0){
   if(!validToAdd(node)){alert('Pré-requisito não atendido: '+requiredText(node));return;}
-  if(!node.deMissao&&pointsUsed()+1>num($('mynSkillPoints').value)){alert('Pontos insuficientes. Aumente o saldo disponível ou reduza outra habilidade.');return;}
+  const budget=num($('mynSkillPoints').value);if(!node.deMissao&&budget>0&&pointsUsed()+1>budget){alert('Pontos insuficientes. Aumente o saldo disponível ou reduza outra habilidade.');return;}
  }else{
   const blockers=tree.filter(other=>other.skill!==id&&num(levels[other.skill])>0&&prereqs(other).some(r=>r.skill===id&&num(r.nivel)>next));
   if(blockers.length){alert('Não é possível reduzir: outras habilidades dependem deste nível ('+blockers.map(x=>x.nome).join(', ')+').');return;}
@@ -50,13 +50,13 @@ function render(){
  tree=classTree(cl).filter(n=>n.aceitaPeloMotor!==false);
  const query=($('mynSkillSearch').value||'').trim().toLocaleLowerCase('pt-BR');
  const used=pointsUsed(),available=num($('mynSkillPoints').value),spent=tree.filter(n=>!n.deMissao).reduce((s,n)=>s+num(levels[n.skill]),0);
- $('mynSkillSummary').innerHTML='<b>'+esc(cl.nome)+'</b> · '+tree.length+' habilidades na árvore · '+spent+' ponto(s) distribuído(s) · '+(available>=spent?(available-spent)+' ponto(s) restante(s).':'Orçamento excedido em '+(spent-available)+' ponto(s).');
+ $('mynSkillSummary').innerHTML='<b>'+esc(cl.nome)+'</b> · '+tree.length+' habilidades na árvore · '+spent+' ponto(s) distribuído(s) · '+(available===0?'saldo não informado; distribuição liberada sem bloqueio de orçamento.':(available>=spent?(available-spent)+' ponto(s) restante(s).':'Orçamento excedido em '+(spent-available)+' ponto(s).'));
  const rows=tree.filter(node=>{
   const sk=skillById(node.skill),name=node.nome||sk?.nome||node.skill;
   return !query||(name+' '+node.skill+' '+safe(sk?.descricao).join(' ')).toLocaleLowerCase('pt-BR').includes(query);
  }).map(node=>{
   const sk=skillById(node.skill),name=node.nome||sk?.nome||node.skill,lv=num(levels[node.skill]),max=num(node.nivelMax)||num(sk?.nivelMax)||1,req=prereqs(node),ready=validToAdd(node);
-  const disabled=lv>=max||(!node.deMissao&&spent>=available)||!ready;
+  const budgetKnown=available>0;const disabled=lv>=max||(!node.deMissao&&budgetKnown&&spent>=available)||!ready;
   const mission=node.deMissao?' <span class="pill gold">Missão</span>':'';
   const prereq=req.length?requiredText(node):'Sem pré-requisitos';
   const desc=safe(sk?.descricao).slice(0,5).join(' ');
