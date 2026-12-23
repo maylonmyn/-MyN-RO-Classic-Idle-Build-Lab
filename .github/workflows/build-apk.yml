@@ -10,7 +10,7 @@ on:
 
 concurrency:
   group: myn-android-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -90,11 +90,12 @@ jobs:
   emulator-smoke:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Baixar APK compilado
         uses: actions/download-artifact@v4
         with:
-          name: MyN-RO-Classic-Idle-Build-Lab-1.4.2
+          name: MyN-RO-Classic-Idle-Build-Lab-1.4.3
       - name: Instalar e testar no emulador Android
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -117,3 +118,4 @@ jobs:
             grep -Eq '"presets":[1-9][0-9]*' emulator-smoke.log
             grep -Fq '"detailHasPre":false' emulator-smoke.log
             grep -Fq '"detailHasProgress":true' emulator-smoke.log
+            grep -Fq '"nativeUpdater":true' emulator-smoke.log
