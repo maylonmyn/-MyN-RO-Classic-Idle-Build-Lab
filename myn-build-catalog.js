@@ -48,6 +48,32 @@ function lordeSpearComparison(){
 function lordeSkillNotes(){
  return '<h4>Sinergia e pré-requisitos — conferidos na base MyN</h4><ul><li><b>Perfurar em Espiral 5:</b> Perícia com Lança 10, Perfurar 5, Estocada 5 e Montaria 1. Causa cinco golpes; MVP não sofre a imobilização.</li><li><b>Lâmina de Aura 5:</b> exige Golpe Fulminante 5, Impacto Explosivo 5 e Perícia com Espada de Duas Mãos 5. Soma +100 por golpe em várias habilidades físicas, mas a descrição MyN exclui expressamente Perfurar em Espiral. Não é um buff de Espiral.</li><li><b>Dedicação 5:</b> exige Aumentar Recuperação de HP 5, Perícia com Lança 5 e Montaria 1. Dá +50 Precisão e ativa Vigor, mas reduz DEF em 25%. O bônus de ATQ não entra na base da Espiral, que usa peso e FOR e só soma o refino da arma.</li><li><b>Perícia com Lança 10:</b> requisito da Espiral; seu bônus de ATQ não soma no dano desta habilidade.</li><li><b>Aparar Golpe / Rapidez com Duas Mãos:</b> habilidades de Espada de Duas Mãos, incompatíveis com a rotação de lança.</li><li><b>Golpe Traumático:</b> falha contra Chefes. <b>Frenesi:</b> requer nível de classe 50 e impede usar habilidades e itens enquanto ativo; não usar como rotina de Idle.</li></ul>';
 }
+/* Build details modal: keeps the build list in place and scrolls details inside the dialog. */
+const modalStyle=document.createElement('style');
+modalStyle.textContent=`
+#mynBuildModal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(2,8,18,.78);backdrop-filter:blur(5px)}
+#mynBuildModal.open{display:flex}
+#mynBuildPanel{width:min(940px,100%);max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;background:#101c2d;border:1px solid #526783;border-radius:18px;box-shadow:0 24px 80px #000b}
+#mynBuildHead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #2b3b53;background:#17263b}
+#mynBuildHead strong{font-size:15px;color:#e8c16e}
+#mynBuildClose{padding:7px 12px;min-width:42px;font-size:20px;line-height:1}
+#mynBuildModalContent{overflow:auto;overscroll-behavior:contain;padding:14px; -webkit-overflow-scrolling:touch}
+#mynBuildModalContent h3{font-size:18px}
+#mynBuildModalContent h4{margin:14px 0 6px;color:#e8c16e}
+#mynBuildModalContent .result{margin-top:9px}
+body.myn-modal-open{overflow:hidden}
+@media(max-width:600px){#mynBuildModal{padding:0;align-items:flex-end}#mynBuildPanel{width:100%;max-height:94dvh;border-radius:18px 18px 0 0;border-bottom:0}#mynBuildHead{padding:12px 14px}#mynBuildModalContent{padding:12px}#mynBuildModalContent .tablewrap{max-width:100%}#mynBuildModalContent table{min-width:650px}}
+`;
+document.head.appendChild(modalStyle);
+const modalRoot=document.createElement('div');
+modalRoot.id='mynBuildModal';
+modalRoot.innerHTML='<section id="mynBuildPanel" role="dialog" aria-modal="true" aria-label="Detalhes da build"><header id="mynBuildHead"><strong>DETALHES DA BUILD</strong><button id="mynBuildClose" type="button" class="secondary" aria-label="Fechar">×</button></header><div id="mynBuildModalContent"></div></section>';
+document.body.appendChild(modalRoot);
+const modalContent=document.getElementById('mynBuildModalContent');
+function closeBuildModal(){modalRoot.classList.remove('open');document.body.classList.remove('myn-modal-open')}
+document.getElementById('mynBuildClose').addEventListener('click',closeBuildModal);
+modalRoot.addEventListener('click',e=>{if(e.target===modalRoot)closeBuildModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalRoot.classList.contains('open'))closeBuildModal()});
 window.showBuild=function(id){
  const b=DB.builds.find(x=>x.id===id);if(!b)return;
  const phases=DB.montagens.filter(p=>p.build===id).sort((a,b)=>num(a.niveis?.[0])-num(b.niveis?.[0]));
@@ -58,7 +84,8 @@ window.showBuild=function(id){
  const tips=safe(b.dicas).map(x=>'<li>'+esc(x)+'</li>').join('');
  const finalAttrs=b.atributos?.final||{};
  const lordeExtra=b.classe==='Lord_Knight'?lordeSpearComparison()+lordeSkillNotes():'';
- $('buildDetail').innerHTML='<div class="row between"><h3>'+esc(b.nome)+'</h3><span class="pill">'+esc(b.dificuldade||'Dificuldade não informada')+'</span></div><p>'+esc(b.resumo||'')+'</p><div class="row" style="flex-wrap:wrap">'+papel+'</div><div class="tiny">Classe: '+esc(DB.classes.find(c=>c.id===b.classe)?.nome||b.classe)+' · Custo indicado: '+esc(b.custo||'não informado')+' · '+phases.length+' etapa(s) catalogada(s)</div>'+(Object.keys(finalAttrs).length?'<h4>Atributos finais catalogados</h4><div class="row" style="flex-wrap:wrap">'+Object.entries(finalAttrs).map(([k,v])=>'<span class="pill">'+esc(k.toUpperCase())+': '+esc(v)+'</span>').join('')+'</div>':'')+(pros?'<h4>Pontos fortes</h4><ul>'+pros+'</ul>':'')+(cons?'<h4>Limitações descritas</h4><ul>'+cons+'</ul>':'')+(tips?'<h4>Análise e recomendações</h4><ul>'+tips+'</ul>':'')+lordeExtra+'<h4>Progressão completa</h4>'+(phaseHtml||'<div class="notice">Não há montagens por fase vinculadas a esta build.</div>')+'<div class="notice">Dados exibidos diretamente do catálogo MyN. Recomendações e comparações são limitadas às informações cadastradas; valores teóricos não substituem teste de combate.</div>';
+ modalContent.innerHTML='<div class="row between"><h3>'+esc(b.nome)+'</h3><span class="pill">'+esc(b.dificuldade||'Dificuldade não informada')+'</span></div><p>'+esc(b.resumo||'')+'</p><div class="row" style="flex-wrap:wrap">'+papel+'</div><div class="tiny">Classe: '+esc(DB.classes.find(c=>c.id===b.classe)?.nome||b.classe)+' · Custo indicado: '+esc(b.custo||'não informado')+' · '+phases.length+' etapa(s) catalogada(s)</div>'+(Object.keys(finalAttrs).length?'<h4>Atributos finais catalogados</h4><div class="row" style="flex-wrap:wrap">'+Object.entries(finalAttrs).map(([k,v])=>'<span class="pill">'+esc(k.toUpperCase())+': '+esc(v)+'</span>').join('')+'</div>':'')+(pros?'<h4>Pontos fortes</h4><ul>'+pros+'</ul>':'')+(cons?'<h4>Limitações descritas</h4><ul>'+cons+'</ul>':'')+(tips?'<h4>Análise e recomendações</h4><ul>'+tips+'</ul>':'')+lordeExtra+'<h4>Progressão completa</h4>'+(phaseHtml||'<div class="notice">Não há montagens por fase vinculadas a esta build.</div>')+'<div class="notice">Dados exibidos diretamente do catálogo MyN. Recomendações e comparações são limitadas às informações cadastradas; valores teóricos não substituem teste de combate.</div>';
+ modalRoot.classList.add('open');document.body.classList.add('myn-modal-open');modalContent.scrollTop=0;document.getElementById('mynBuildClose').focus();
 };
 window.renderClassPresets=function(){
  const by={};DB.builds.forEach(b=>(by[b.classe]??=[]).push(b));
