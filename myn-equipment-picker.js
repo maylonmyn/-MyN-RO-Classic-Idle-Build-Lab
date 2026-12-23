@@ -19,7 +19,7 @@ function refresh(){
   const lvOk=!level||(level>=num(x.nivelMin)&&(!num(x.nivelMax)||level<=num(x.nivelMax)));
   const handOk=slot!=='arma'||hands==='all'||(hands==='two'?!!x.duasMaos:!x.duasMaos);
   return (classOk&&lvOk||$('gearCompat').value==='all')&&handOk;
- }).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR')).slice(0,250);
+ }).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
  list.innerHTML=items.map(x=>'<option value="'+String(x.nome).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"></option>').join('');
 }
 function bind(){
