@@ -7,6 +7,7 @@ let currentClass='',levels={},tree=[],rendering=false,initialized=false;
 const key=cl=>'myn_skill_levels_'+cl;
 function read(){try{return JSON.parse(localStorage.getItem(key(currentClass))||'{}')}catch(_){return {}}}
 function write(){if(currentClass)localStorage.setItem(key(currentClass),JSON.stringify(levels))}
+function budgetKey(cl){return 'myn_skill_points_'+cl}
 function charClass(){return $('p_class')?.value||$('calcClass')?.value||''}
 function skillById(id){return DB.skills.find(s=>s.id===id)}
 function prereqs(node){
@@ -61,7 +62,7 @@ function render(){
 }
 function changeClass(){
  const next=charClass();if(!next||next===currentClass)return;
- write();currentClass=next;levels=read();render();
+ write();currentClass=next;levels=read();$('mynSkillPoints').value=localStorage.getItem(budgetKey(currentClass))||'0';render();
 }
 function loadBuild(){
  const id=$('calcBuild')?.value;if(!id){alert('Selecione uma build no otimizador primeiro.');return;}
@@ -69,16 +70,16 @@ function loadBuild(){
  if(!phase){alert('Não há montagem desta build na base.');return;}
  const next={};safe(phase.skills).forEach(s=>{next[s.name]=num(s.level)});
  if(phase.job&&DB.classes.some(c=>c.id===phase.job)){currentClass=phase.job;if($('p_class'))$('p_class').value=phase.job;if($('calcClass')){$('calcClass').value=phase.job;$('calcClass').dispatchEvent(new Event('change'));}}
- levels=next;write();$('mynSkillPoints').value=String(safe(DB.classes.find(c=>c.id===currentClass)?.arvore).reduce((sum,node)=>sum+(!node.deMissao?num(next[node.skill]):0),0));render();
+ levels=next;write();$('mynSkillPoints').value=String(safe(DB.classes.find(c=>c.id===currentClass)?.arvore).reduce((sum,node)=>sum+(!node.deMissao?num(next[node.skill]):0),0));localStorage.setItem(budgetKey(currentClass),$('mynSkillPoints').value);render();
  $('mynSkillSummary').innerHTML+=' <span class="pill">Distribuição carregada da montagem '+esc(phase.faseNome||phase.fase)+'</span>';
 }
 function init(){
  if(initialized||!DB.classes?.length||!DB.skills?.length)return;initialized=true;
- currentClass=charClass();levels=read();render();
+ currentClass=charClass();levels=read();$('mynSkillPoints').value=localStorage.getItem(budgetKey(currentClass))||'0';render();
  $('p_class')?.addEventListener('change',()=>{write();currentClass=charClass();levels=read();render()});
  $('calcClass')?.addEventListener('change',()=>{if(!$('p_class').value)$('p_class').value=$('calcClass').value;write();currentClass=charClass();levels=read();render()});
  $('mynSkillSearch')?.addEventListener('input',render);
- $('mynSkillPoints')?.addEventListener('input',render);
+ $('mynSkillPoints')?.addEventListener('input',()=>{localStorage.setItem(budgetKey(currentClass),$('mynSkillPoints').value);render()});
  $('mynSkillReset')?.addEventListener('click',()=>{if(!confirm('Zerar a distribuição de habilidades desta classe?'))return;levels={};write();render()});
  $('mynSkillApplyBuild')?.addEventListener('click',loadBuild);
 }
