@@ -9,7 +9,7 @@
 - A leitura continua sendo uma sugestão: o usuário deve confirmar antes de salvar.
 
 ### Personagem e builds
-- Planejador de habilidades por classe com níveis máximos e pré-requisitos.
+- Planejador de habilidades por classe com herança da árvore da classe anterior, níveis máximos e pré-requisitos.
 - Orçamento de pontos informado pelo usuário e salvo por classe.
 - Importação de habilidades e atributos de uma montagem catalogada.
 - Controles de incremento/decremento dos atributos e resumo de base/bônus.
