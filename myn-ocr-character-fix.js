@@ -55,7 +55,7 @@ function extractFields(raw){
  return data;
 }
 window.runOCR=async function(){
- const image=$('imageInput')?.files?.[0],btn=$('ocrBtn');if(!image){$('ocrStatus').textContent='Selecione uma imagem primeiro.';return}
+ const image=window.mynSelectedImage||$('imageInput')?.files?.[0]||$('galleryInput')?.files?.[0],btn=$('ocrBtn');if(!image){$('ocrStatus').textContent='Selecione uma imagem primeiro.';return}
  if(!window.Tesseract){$('ocrStatus').textContent='O leitor não carregou. Verifique a conexão.';return}
  btn.disabled=true;let worker;
  try{
