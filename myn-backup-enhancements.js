@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 function exportAll(){
- const plans={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('myn_skill_levels_'))plans[k]=localStorage.getItem(k);}
+ const plans={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('myn_skill_'))plans[k]=localStorage.getItem(k);}
  const data={signature:'MyN',app:'MyN · RO Classic Idle Build Lab',appVersion:'1.4.1',character:localStorage.getItem('rocl_char'),skillPlans:plans,attributePoints:localStorage.getItem('myn_attribute_points')||'0',version:window.DB?.manifest?.conteudoVersion,exportedAt:new Date().toISOString()};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='MyN-ROClassicIdle-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
@@ -14,7 +14,7 @@ if(input)input.onchange=async e=>{
   const d=JSON.parse(await f.text());
   if(d.signature&&d.signature!=='MyN')throw Error('Arquivo não pertence ao MyN.');
   if(d.character)localStorage.setItem('rocl_char',typeof d.character==='string'?d.character:JSON.stringify(d.character));
-  if(d.skillPlans&&typeof d.skillPlans==='object')Object.entries(d.skillPlans).forEach(([k,v])=>{if(k.startsWith('myn_skill_levels_'))localStorage.setItem(k,String(v))});
+  if(d.skillPlans&&typeof d.skillPlans==='object')Object.entries(d.skillPlans).forEach(([k,v])=>{if(k.startsWith('myn_skill_'))localStorage.setItem(k,String(v))});
   if(d.attributePoints!==undefined)localStorage.setItem('myn_attribute_points',String(d.attributePoints));
   document.getElementById('backupMsg').textContent='Backup importado: ficha, distribuições de habilidades e saldo de atributos recuperados quando disponíveis.';
   window.renderChar?.();document.getElementById('p_class')?.dispatchEvent(new Event('change'));
@@ -24,7 +24,7 @@ if(input)input.onchange=async e=>{
 };
 window.deleteLocal=function(){
  if(!confirm('Apagar a ficha, habilidades salvas e preferências locais deste app?'))return;
- const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k==='rocl_char'||k==='myn_attribute_points'||k?.startsWith('myn_skill_levels_'))keys.push(k);}
+ const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k==='rocl_char'||k==='myn_attribute_points'||k?.startsWith('myn_skill_'))keys.push(k);}
  keys.forEach(k=>localStorage.removeItem(k));window.renderChar?.();
  document.getElementById('mynAttrPoints')&&(document.getElementById('mynAttrPoints').value='0');
  document.getElementById('backupMsg').textContent='Ficha e distribuições locais apagadas.';
