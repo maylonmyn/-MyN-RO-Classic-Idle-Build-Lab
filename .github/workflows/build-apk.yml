@@ -45,7 +45,10 @@ jobs:
           gradle-version: '8.9'
 
       - name: Validar JavaScript das melhorias
-        run: for f in myn-*.js sw.js; do node --check "$f"; done
+        run: |
+          for f in myn-*.js sw.js; do node --check "$f"; done
+          node --check .github/scripts/validate-catalog.cjs
+          node .github/scripts/validate-catalog.cjs
 
       - name: Organizar arquivos Android
         shell: bash
