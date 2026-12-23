@@ -1,0 +1,26 @@
+'use strict';
+const fs = require('node:fs');
+const vm = require('node:vm');
+const data = JSON.parse(fs.readFileSync('catalogo_lab.json','utf8'));
+const DB = { itens:data.itens.itens, skills:data.skills.skills, classes:data.classes.classes, builds:data.builds.builds, montagens:data.montagens.montagens };
+const elements = new Map();
+const $ = id => { if(!elements.has(id)) elements.set(id,{innerHTML:'',textContent:'',value:''}); return elements.get(id); };
+class FakeMutationObserver { observe(){} }
+const context = { DB, $, window:{}, MutationObserver:FakeMutationObserver, console };
+context.window = context;
+vm.runInNewContext(fs.readFileSync('myn-build-catalog.js','utf8'),context,{filename:'myn-build-catalog.js'});
+if(typeof context.showBuild!=='function') throw Error('showBuild não foi registrado');
+if(typeof context.renderClassPresets!=='function') throw Error('renderClassPresets não foi registrado');
+context.renderClassPresets();
+const presets=$('classPresets').innerHTML;
+if(!presets || !presets.includes('Cavaleiro')) throw Error('Lista de classes não foi renderizada');
+let phases=0;
+for(const b of DB.builds){
+ context.showBuild(b.id);
+ const html=$('buildDetail').innerHTML;
+ if(!html.includes('Progressão completa')) throw Error('Detalhe incompleto: '+b.id);
+ if(/<pre\\b/i.test(html)) throw Error('JSON bruto encontrado: '+b.id);
+ if(!html.includes('Etapa') && DB.montagens.some(p=>p.build===b.id)) throw Error('Etapas ausentes: '+b.id);
+ phases+=DB.montagens.filter(p=>p.build===b.id).length;
+}
+console.log('Renderizador validado: '+DB.builds.length+' builds, '+phases+' montagens; sem blocos JSON brutos.');
