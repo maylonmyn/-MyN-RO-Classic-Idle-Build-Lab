@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),num=v=>{const n=Number(v);return Number.isFinite(n)?n:0;};
-const fields=[['STR','str'],['AGI','agi'],['VIT','vit'],['INT','int'],['DEX','dex'],['LUK','luk']];
+const fields=[['STR','str'],['AGI','agi'],['VIT','vit'],['INT','int'],['DEX','dex'],['LUK','luk']];let initialized=false;
 function render(){
  if(!$('mynAttrSummary')||!$('str_base'))return;
  let base=0,bonus=0;fields.forEach(([label,key])=>{base+=num($(key+'_base').value);bonus+=num($(key+'_bonus').value)});
@@ -23,6 +23,7 @@ const oldSave=window.saveChar,oldRender=window.renderChar;
 if(oldSave)window.saveChar=function(){oldSave();render()};
 if(oldRender)window.renderChar=function(){oldRender();render()};
 function init(){
+ if(initialized)return;initialized=true;
  $('mynAttrPoints').value=localStorage.getItem('myn_attribute_points')||'0';
  $('statsFields')?.addEventListener('input',render);
  $('mynAttrPoints')?.addEventListener('input',()=>{localStorage.setItem('myn_attribute_points',$('mynAttrPoints').value);render()});
