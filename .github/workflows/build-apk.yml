@@ -121,5 +121,6 @@ jobs:
             grep -Eq '"presets":[1-9][0-9]*' emulator-smoke.log
             grep -Fq '"detailHasPre":false' emulator-smoke.log
             grep -Fq '"detailHasProgress":true' emulator-smoke.log
+            grep -Fq '"modalOpen":true' emulator-smoke.log
             grep -Fq '"nativeUpdater":true' emulator-smoke.log
             grep -Fq '"catalogUpdater":true' emulator-smoke.log
