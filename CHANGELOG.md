@@ -1,12 +1,14 @@
 # MyN · RO Classic Idle Build Lab — Histórico de versões
 
-## 1.4.6 — revisão do catálogo e ficha de builds
+## 1.4.7 — popup, comparação completa e validação Android
 
 - Catálogo local revisão 284: 1.821 itens, 539 habilidades, 46 classes, 457 monstros e 287 mapas.
 - 34 builds e 100 montagens catalogadas, incluindo a build de teste do Lorde com lança.
 - Comparação das lanças do Lorde e notas de pré-requisitos e interação de habilidades, respeitando os dados cadastrados.
 - Seletor de equipamento por slot, busca, compatibilidade de classe/nível e filtros de armas de uma ou duas mãos.
-- Detalhes das builds em janela modal, com rolagem interna e sem o antigo painel de detalhes no fim da lista.
+- Detalhes das builds em janela modal, com rolagem interna, fechamento pelo botão, toque fora, ESC e botão Voltar do Android.
+- Comparador de equipamentos sem limite artificial de 50 resultados e autocomplete sem corte de 250 itens.
+- Teste de emulador atualizado para validar o conteúdo e a abertura efetiva do popup.
 - Validação automática da estrutura do catálogo, recursos locais, sintaxe JavaScript e renderização das builds.
 
 ### Limites e pendências conhecidos
