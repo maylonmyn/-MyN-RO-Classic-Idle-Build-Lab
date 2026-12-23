@@ -57,6 +57,7 @@ jobs:
           node .github/scripts/test-build-renderer.cjs
           node .github/scripts/test-character-dashboard.cjs
           node .github/scripts/test-safe-migration.cjs
+          node .github/scripts/test-character-input.cjs
 
       - name: Organizar arquivos Android
         shell: bash
@@ -88,7 +89,7 @@ jobs:
       - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
-          name: MyN-RO-Classic-Idle-Build-Lab-1.4.9
+          name: MyN-RO-Classic-Idle-Build-Lab-1.4.10
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
