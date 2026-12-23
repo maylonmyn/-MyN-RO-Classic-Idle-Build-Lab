@@ -121,3 +121,4 @@ jobs:
             grep -Fq '"detailHasPre":false' emulator-smoke.log
             grep -Fq '"detailHasProgress":true' emulator-smoke.log
             grep -Fq '"nativeUpdater":true' emulator-smoke.log
+            grep -Fq '"catalogUpdater":true' emulator-smoke.log
