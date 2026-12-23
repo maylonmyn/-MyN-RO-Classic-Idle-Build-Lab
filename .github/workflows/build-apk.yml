@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - main
+      - 'myn/**'
 
 concurrency:
   group: myn-android-${{ github.event.pull_request.number || github.ref }}
@@ -114,5 +115,7 @@ jobs:
             cat emulator-smoke.log
             grep -q 'MYN_SMOKE' emulator-smoke.log
             grep -Fq '"builds":33' emulator-smoke.log
+            grep -Fq '"classes":46' emulator-smoke.log
+            grep -Eq '"presets":[1-9][0-9]*' emulator-smoke.log
             grep -Fq '"detailHasPre":false' emulator-smoke.log
             grep -Fq '"detailHasProgress":true' emulator-smoke.log
