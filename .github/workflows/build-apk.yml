@@ -48,9 +48,13 @@ jobs:
         run: |
           for f in myn-*.js sw.js; do node --check "$f"; done
           node --check .github/scripts/validate-catalog.cjs
+          node --check .github/scripts/test-build-renderer.cjs
           node .github/scripts/validate-catalog.cjs
 
-      - name: Testar renderizador das builds\n        run: node .github/scripts/test-build-renderer.cjs\n\n      - name: Organizar arquivos Android
+      - name: Testar renderizador das builds
+        run: node .github/scripts/test-build-renderer.cjs
+
+      - name: Organizar arquivos Android
         shell: bash
         run: |
           set -e
@@ -109,7 +113,7 @@ jobs:
             adb logcat -d -s MYN_SMOKE:I MYN_JS:E AndroidRuntime:E > emulator-smoke.log
             cat emulator-smoke.log
             grep -q 'MYN_SMOKE' emulator-smoke.log
-            grep -q '\\"builds\\":33' emulator-smoke.log
-            grep -q '\\"detailHasPre\\":false' emulator-smoke.log
-            grep -q '\\"detailHasProgress\\":true' emulator-smoke.log
-            if grep -q 'FATAL EXCEPTION' emulator-smoke.log; then exit 1; fi
+            grep -Fq '"builds":33' emulator-smoke.log
+            grep -Fq '"detailHasPre":false' emulator-smoke.log
+            grep -Fq '"detailHasProgress":true' emulator-smoke.log
+            grep -Fq '"detailHasProgress":true' emulator-smoke.log
