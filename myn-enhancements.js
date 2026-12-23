@@ -91,7 +91,7 @@ window.mynAddGear=function(id,name,slot){
 ['gearLevel','gearCompat'].forEach(id=>$(id)?.addEventListener(id==='gearLevel'?'input':'change',()=>window.rankGear()));
 $('gearLevel')?.addEventListener('focus',()=>{if(!$('gearLevel').value){const c=getChar();if(c?.level)$('gearLevel').value=c.level;}});
 $('calcClass')?.addEventListener('change',()=>setTimeout(()=>window.rankGear(),0));
-$('p_class')?.addEventListener('change',()=>setTimeout(()=>window.rankGear(),0));
+$('p_class')?.addEventListener('change',()=>{if($('calcClass')&&$('calcClass').value!==$('p_class').value){$('calcClass').value=$('p_class').value;$('calcClass').dispatchEvent(new Event('change'));}setTimeout(()=>window.rankGear(),0);});
 
 function installStatControls(){
  const host=$('statsFields');if(!host)return;
