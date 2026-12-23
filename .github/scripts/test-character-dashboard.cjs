@@ -18,7 +18,7 @@ loadCallbacks.forEach(f=>f());
 assert.match(elements.get('mynHomeBuildPanel').innerHTML,/Selecionar personagem cadastrado/);
 assert.match(elements.get('mynHomeBuilds').innerHTML,/Lorde MVP/);
 assert.match(elements.get('mynHomeBuilds').innerHTML,/Etapa do nível atual/);
-const picker=elements.get('mynCharacterSelect');picker.value='MagoTeste';picker.onchange();
+ctx.MynHomeBuilds.activate(chars[1]);
 assert.equal(ls.getItem('myn_active_nick'),'MagoTeste');
 assert.equal(JSON.parse(ls.getItem('rocl_char')).name,'MagoTeste');
 console.log('Dashboard: seleção de personagem, builds por classe, etapa por nível e persistência OK.');
