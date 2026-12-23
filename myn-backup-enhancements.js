@@ -27,7 +27,7 @@ if(input)input.onchange=async e=>{
 window.deleteLocal=function(){
  if(!confirm('Apagar a ficha, habilidades salvas e preferências locais deste app?'))return;
  const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k==='rocl_char'||k==='myn_characters_v1'||k==='myn_active_nick'||k==='myn_attribute_points'||k?.startsWith('myn_skill_'))keys.push(k);}
- keys.forEach(k=>localStorage.removeItem(k));window.renderChar?.();
+ keys.forEach(k=>localStorage.removeItem(k));window.restoreMyNCharacters?.();window.renderChar?.();
  document.getElementById('mynAttrPoints')&&(document.getElementById('mynAttrPoints').value='0');
  document.getElementById('backupMsg').textContent='Ficha e distribuições locais apagadas.';
  document.getElementById('mynSkillList')&&(document.getElementById('mynSkillList').innerHTML='');
