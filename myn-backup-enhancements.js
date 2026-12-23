@@ -13,11 +13,13 @@ if(input)input.onchange=async e=>{
  try{
   const d=JSON.parse(await f.text());
   if(d.signature&&d.signature!=='MyN')throw Error('Arquivo não pertence ao MyN.');
-  if(d.character)localStorage.setItem('rocl_char',typeof d.character==='string'?d.character:JSON.stringify(d.character));\n  if(d.characters){const chars=typeof d.characters==='string'?JSON.parse(d.characters):d.characters;if(!Array.isArray(chars))throw Error('Lista de personagens inválida.');localStorage.setItem('myn_characters_v1',JSON.stringify(chars));}\n  if(d.activeNick)localStorage.setItem('myn_active_nick',String(d.activeNick));
+  if(d.character)localStorage.setItem('rocl_char',typeof d.character==='string'?d.character:JSON.stringify(d.character));
+  if(d.characters){const chars=typeof d.characters==='string'?JSON.parse(d.characters):d.characters;if(!Array.isArray(chars))throw Error('Lista de personagens inválida.');localStorage.setItem('myn_characters_v1',JSON.stringify(chars));}
+  if(d.activeNick)localStorage.setItem('myn_active_nick',String(d.activeNick));
   if(d.skillPlans&&typeof d.skillPlans==='object')Object.entries(d.skillPlans).forEach(([k,v])=>{if(k.startsWith('myn_skill_'))localStorage.setItem(k,String(v))});
   if(d.attributePoints!==undefined)localStorage.setItem('myn_attribute_points',String(d.attributePoints));
   document.getElementById('backupMsg').textContent='Backup importado: ficha, distribuições de habilidades e saldo de atributos recuperados quando disponíveis.';
-  window.renderChar?.();document.getElementById('p_class')?.dispatchEvent(new Event('change'));
+  window.restoreMyNCharacters?.();window.renderChar?.();document.getElementById('p_class')?.dispatchEvent(new Event('change'));
   document.getElementById('mynAttrPoints')&&(document.getElementById('mynAttrPoints').value=localStorage.getItem('myn_attribute_points')||'0');
  }catch(err){document.getElementById('backupMsg').textContent='Não foi possível importar: '+(err.message||'arquivo inválido');}
  input.value='';
