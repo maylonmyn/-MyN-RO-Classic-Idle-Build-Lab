@@ -38,6 +38,16 @@ function parse(lines){
  const result={stats:{}};const joined=lines.join('\n');
  // Reconhece o Nick apenas em uma linha explicitamente identificada; não adivinha pelo texto solto.
  for(const line of lines){const m=line.match(/(?:nick(?:name)?|personagem|nome)\s*[:：-]?\s*([\p{L}\p{N}_-]{3,24})/iu);if(m){result.name=clean(m[1]);break;}}
+ // Em muitas capturas o Nick aparece sozinho no cabeçalho, sem o rótulo "Nick".
+ if(!result.name){
+  const ignored=new Set(['status','personagem','atributos','atributo','equipamentos','habilidades','inventario','zeny','hp','sp','classe','nivel','base','job','basic','character','information','informacoes']);
+  const known=(window.DB?.classes||[]).flatMap(x=>[norm(x.id),norm(x.nome)]);
+  for(const line of lines.slice(0,6)){
+   const candidate=clean(line.trim().split(/\\s{2,}/)[0]);
+   const letters=(candidate.match(/[\\p{L}]/gu)||[]).length;
+   if(candidate.length>=3&&candidate.length<=24&&letters>=3&&!ignored.has(norm(candidate))&&!known.includes(norm(candidate))&&!/\\d/.test(candidate)){result.name=candidate;break;}
+  }
+ }
  const scalar=[
   ['level',/(?:nivel\s*base|base\s*(?:lv|level)|lv\.?\s*base)\s*[:：-]?\s*([0-9]{1,3})/i],
   ['joblevel',/(?:nivel\s*(?:de\s*)?classe|job\s*(?:lv|level)|nivel\s*de\s*job)\s*[:：-]?\s*([0-9]{1,3})/i],
