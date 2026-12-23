@@ -54,6 +54,7 @@ jobs:
 
       - name: Testar renderizador das builds
         run: node .github/scripts/test-build-renderer.cjs
+          node .github/scripts/test-character-dashboard.cjs
 
       - name: Organizar arquivos Android
         shell: bash
