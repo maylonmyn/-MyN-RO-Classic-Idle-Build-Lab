@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),safe=v=>Array.isArray(v)?v:[],num=v=>{const n=Number(v);return Number.isFinite(n)?n:0;};
-let timer=0;
+let timer=0,initialized=false;
 function matchesSlot(x,slot){
  if(slot==='carta')return x.slotChave==='carta'||String(x.tipo||'').toLowerCase()==='carta';
  return x.slotChave===slot;
@@ -22,7 +22,7 @@ function refresh(){
  list.innerHTML=items.map(x=>'<option value="'+String(x.nome).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"></option>').join('');
 }
 function bind(){
- if(!DB.itens?.length)return;
+ if(initialized||!DB.itens?.length)return;initialized=true;
  ['gearSlot','gearCompat','gearHands','gearLevel','calcClass','p_class'].forEach(id=>$(id)?.addEventListener('change',()=>{refresh();if(window.rankGear)window.rankGear()}));
  $('gearQuery')?.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{refresh();if(window.rankGear)window.rankGear()},180)});
  refresh();
