@@ -47,7 +47,9 @@ jobs:
           for f in myn-*.js sw.js; do node --check "$f"; done
           node --check .github/scripts/validate-catalog.cjs
           node --check .github/scripts/test-build-renderer.cjs
+          node --check .github/scripts/validate-assets.cjs
           node .github/scripts/validate-catalog.cjs
+          node .github/scripts/validate-assets.cjs
 
       - name: Testar renderizador das builds
         run: node .github/scripts/test-build-renderer.cjs
