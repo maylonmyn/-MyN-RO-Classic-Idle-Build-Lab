@@ -15,9 +15,8 @@ function candidates(s){
    const spearA=/^Lança/i.test(String(a.subtipo||'')),spearB=/^Lança/i.test(String(b.subtipo||''));
    if(spearA!==spearB)return spearA?-1:1;
    if(spearA&&spearB){
-    const oneA=a.duasMaos?1:0,oneB=b.duasMaos?1:0;
-    if(oneA!==oneB)return oneA-oneB;
-    return N(b.peso)-N(a.peso)||N(b.atk)-N(a.atk)||a.nome.localeCompare(b.nome,'pt-BR');
+    // Perfurar em Espiral prioriza peso para dano; uma mão só desempata e preserva escudo quando o peso empata.
+    return N(b.peso)-N(a.peso)||N(b.atk)-N(a.atk)||Number(!!a.duasMaos)-Number(!!b.duasMaos)||a.nome.localeCompare(b.nome,'pt-BR');
    }
   }
   return s[0]==='arma'?N(b.atk)-N(a.atk)||a.nome.localeCompare(b.nome,'pt-BR'):N(b.def)-N(a.def)||N(a.nivelMin)-N(b.nivelMin)||a.nome.localeCompare(b.nome,'pt-BR');
