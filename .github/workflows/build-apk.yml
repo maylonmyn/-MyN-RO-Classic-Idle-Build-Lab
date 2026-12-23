@@ -124,10 +124,18 @@ jobs:
             adb logcat -c
             adb shell am force-stop br.com.myn.roclassicidle
             adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
-            sleep 45
-            adb logcat -d -v time MYN_HOME:V MYN_PAGE:V MYN_JS:E AndroidRuntime:E chromium:E > emulator-home.log
+            # Cold start on the software-rendered CI emulator can be very slow.
+            # Wait up to 180s for a real HOME_OK signal instead of assuming a fixed startup time.
+            adb logcat -c
+            for attempt in $(seq 1 18); do
+              sleep 10
+              adb logcat -d -v time > emulator-home-all.log
+              if grep -Fq 'HOME_OK' emulator-home-all.log; then break; fi
+              if grep -Eq 'FATAL EXCEPTION|MYN_HOME.*HOME_FAIL' emulator-home-all.log; then break; fi
+            done
             adb shell screencap -p /sdcard/myn-home.png || true
             adb pull /sdcard/myn-home.png myn-home.png || true
+            grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_JS|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-home-all.log > emulator-home.log || true
             cat emulator-home.log
             grep -Fq 'HOME_OK' emulator-home.log
             grep -Fq '"homeActive":true' emulator-home.log
@@ -135,8 +143,10 @@ jobs:
             grep -Fq '"modalOpen":false' emulator-home.log
             adb shell am force-stop br.com.myn.roclassicidle
             adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke true
-            sleep 30
-            adb logcat -d -v time MYN_SMOKE:V MYN_PAGE:V MYN_JS:E AndroidRuntime:E chromium:E > emulator-smoke.log
+            # Allow WebView and the local catalogue to finish loading on the CI emulator.
+            sleep 90
+            adb logcat -d -v time > emulator-smoke-all.log
+            grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_SMOKE|MYN_JS|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-smoke-all.log > emulator-smoke.log || true
             cat emulator-smoke.log
             grep -q 'MYN_SMOKE' emulator-smoke.log
             grep -Fq '"builds":34' emulator-smoke.log
@@ -168,6 +178,8 @@ jobs:
           path: |
             myn-home.png
             emulator-home.log
+            emulator-home-all.log
             emulator-smoke.log
+            emulator-smoke-all.log
           if-no-files-found: ignore
           retention-days: 14
