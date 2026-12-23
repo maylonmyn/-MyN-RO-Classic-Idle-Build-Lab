@@ -124,7 +124,7 @@ jobs:
             adb shell am force-stop br.com.myn.roclassicidle
             adb shell am start -n br.com.myn.roclassicidle/.MainActivity
             sleep 25
-            adb logcat -d -s MYN_SMOKE:I MYN_JS:E AndroidRuntime:E > emulator-smoke.log
+            adb logcat -d -s MYN_SMOKE:V MYN_JS:E AndroidRuntime:E > emulator-smoke.log
             cat emulator-smoke.log
             grep -q 'MYN_SMOKE' emulator-smoke.log
             grep -Fq '"builds":34' emulator-smoke.log
