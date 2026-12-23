@@ -1,5 +1,16 @@
 # MyN · RO Classic Idle Build Lab — Histórico de versões
 
+## 1.4.11 — experiência de builds e recompensas do Éden
+
+- Nova área por classe com abas de builds finais, comparativo do equipamento da ficha e evolução por etapa.
+- Comparativo mostra itens já identificados, itens a obter e fontes de drop presentes no catálogo local.
+- Evolução mostra balões de troca por etapa e filtros por fase e nome do item.
+- Imagens dos equipamentos por ID, com carregamento sob demanda e fallback visual.
+- Planejador de recompensas das quests do Éden por nível, com seleção persistente dos itens desejados.
+- Recompensas do Éden identificadas como referência iRO externa, pois os itens/quests ainda não existem no catálogo local v284; exige conferência no servidor Classic Idle.
+- Preservada a ficha e os dados locais; nova chave de cache offline v15.
+
+
 ## 1.4.7 — popup, comparação completa e validação Android
 
 - Catálogo local revisão 284: 1.821 itens, 539 habilidades, 46 classes, 457 monstros e 287 mapas.
