@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const CURRENT_VERSION='1.4.3';
+const CURRENT_VERSION='1.4.6';
 const REPO='maylonmyn/-MyN-RO-Classic-Idle-Build-Lab';
 const API='https://api.github.com/repos/'+REPO+'/releases/latest';
 const RAW='https://raw.githubusercontent.com/'+REPO+'/main/';
