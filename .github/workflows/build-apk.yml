@@ -125,13 +125,9 @@ jobs:
             adb shell am force-stop br.com.myn.roclassicidle
             adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
             # Cold start on the software-rendered CI emulator can be very slow.
-            # Wait up to 180s for a real HOME_OK signal instead of assuming a fixed startup time.
-            for attempt in $(seq 1 18); do
-              sleep 10
-              adb logcat -d -v time > emulator-home-all.log
-              if grep -Fq 'HOME_OK' emulator-home-all.log; then break; fi
-              if grep -Eq 'FATAL EXCEPTION|MYN_HOME.*HOME_FAIL' emulator-home-all.log; then break; fi
-            done
+            # Give WebView a full minute, then capture diagnostics before asserting the home screen.
+            sleep 60
+            adb logcat -d -v time > emulator-home-all.log
             adb shell screencap -p /sdcard/myn-home.png || true
             adb pull /sdcard/myn-home.png myn-home.png || true
             grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_JS|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-home-all.log > emulator-home.log || true
