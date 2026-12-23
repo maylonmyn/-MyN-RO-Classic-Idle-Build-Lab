@@ -3,7 +3,7 @@
 'use strict';
 const $=id=>document.getElementById(id),safe=v=>Array.isArray(v)?v:[],num=v=>{const n=Number(v);return Number.isFinite(n)?n:0;};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let currentClass='',levels={},tree=[],rendering=false;
+let currentClass='',levels={},tree=[],rendering=false,initialized=false;
 const key=cl=>'myn_skill_levels_'+cl;
 function read(){try{return JSON.parse(localStorage.getItem(key(currentClass))||'{}')}catch(_){return {}}}
 function write(){if(currentClass)localStorage.setItem(key(currentClass),JSON.stringify(levels))}
@@ -73,7 +73,7 @@ function loadBuild(){
  $('mynSkillSummary').innerHTML+=' <span class="pill">Distribuição carregada da montagem '+esc(phase.faseNome||phase.fase)+'</span>';
 }
 function init(){
- if(!DB.classes?.length||!DB.skills?.length)return;
+ if(initialized||!DB.classes?.length||!DB.skills?.length)return;initialized=true;
  currentClass=charClass();levels=read();render();
  $('p_class')?.addEventListener('change',()=>{write();currentClass=charClass();levels=read();render()});
  $('calcClass')?.addEventListener('change',()=>{if(!$('p_class').value)$('p_class').value=$('calcClass').value;write();currentClass=charClass();levels=read();render()});
