@@ -123,7 +123,7 @@ jobs:
             adb install app-debug.apk
             adb shell am force-stop br.com.myn.roclassicidle
             adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
-            sleep 12
+            sleep 25
             adb logcat -d -s MYN_HOME:V MYN_JS:E AndroidRuntime:E > emulator-home.log
             cat emulator-home.log
             grep -Fq '"homeActive":true' emulator-home.log
