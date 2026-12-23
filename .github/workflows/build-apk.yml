@@ -61,13 +61,15 @@ jobs:
 
           mkdir -p app/src/main/java/br/com/myn/roclassicidle
           mkdir -p app/src/main/res/values
-          mkdir -p app/src/main/res/drawable\n          mkdir -p app/src/main/res/xml
+          mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/xml
           mkdir -p app/src/main/assets/www
 
           cp AndroidManifest.xml app/src/main/AndroidManifest.xml
           cp MainActivity.java app/src/main/java/br/com/myn/roclassicidle/MainActivity.java
           cp styles.xml app/src/main/res/values/styles.xml
-          cp ic_myn.xml app/src/main/res/drawable/ic_myn.xml\n          cp file_paths.xml app/src/main/res/xml/file_paths.xml
+          cp ic_myn.xml app/src/main/res/drawable/ic_myn.xml
+          cp file_paths.xml app/src/main/res/xml/file_paths.xml
 
           find . -maxdepth 1 -type f \
             \( -name "*.json" -o -name "*.html" -o -name "*.js" -o -name "*.css" -o -name "*.webmanifest" -o -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" -o -name "*.svg" -o -name "*.woff" -o -name "*.woff2" -o -name "*.ttf" -o -name "*.otf" \) \
