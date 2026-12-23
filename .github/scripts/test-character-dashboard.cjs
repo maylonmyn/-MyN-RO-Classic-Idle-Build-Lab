@@ -38,6 +38,7 @@ assert.match(skillEl('mynSkillList').innerHTML,/1\/10/);
 assert.match(skillEl('mynSkillSummary').innerHTML,/saldo não informado/);
 console.log('Skills: ponto adiciona corretamente com saldo não informado e atualiza nível OK.');
 
+async function testOCR(){
 const ocrElements=new Map();
 function ocrEl(id){if(!ocrElements.has(id))ocrElements.set(id,element(id));return ocrElements.get(id);}
 ['imageInput','ocrBtn','ocrStatus','ocrCandidates'].forEach(ocrEl);
@@ -52,3 +53,5 @@ assert.equal(ocrCtx.mynOcrDraft.level,'65');
 assert.match(ocrEl('ocrStatus').textContent,/concluída/);
 assert.match(ocrEl('ocrCandidates').innerHTML,/LordeTeste/);
 console.log('OCR: arquivo de imagem processado, Nick e nível extraídos e candidatos renderizados OK.');
+}
+testOCR().catch(error=>{console.error(error);process.exitCode=1;});
