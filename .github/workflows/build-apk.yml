@@ -122,5 +122,10 @@ jobs:
             grep -Fq '"detailHasPre":false' emulator-smoke.log
             grep -Fq '"detailHasProgress":true' emulator-smoke.log
             grep -Fq '"modalOpen":true' emulator-smoke.log
+            grep -Eq '"gearCount":[1-9][0-9]*' emulator-smoke.log
+            grep -Eq '"gearSearchCount":[1-9][0-9]*' emulator-smoke.log
+            grep -Eq '"skillCount":[1-9][0-9]*' emulator-smoke.log
+            grep -Fq '"backupExport":true' emulator-smoke.log
+            grep -Fq '"ocrFunction":true' emulator-smoke.log
             grep -Fq '"nativeUpdater":true' emulator-smoke.log
             grep -Fq '"catalogUpdater":true' emulator-smoke.log
