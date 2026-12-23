@@ -10,6 +10,11 @@ function write(){if(currentClass)localStorage.setItem(key(currentClass),JSON.str
 function budgetKey(cl){return 'myn_skill_points_'+cl}
 function charClass(){return $('p_class')?.value||$('calcClass')?.value||''}
 function skillById(id){return DB.skills.find(s=>s.id===id)}
+function classTree(cl,seen=new Set()){
+ if(!cl||seen.has(cl.id))return [];seen.add(cl.id);
+ let all=[];safe(cl.de).forEach(parentId=>{const parent=DB.classes.find(x=>x.id===parentId);if(parent&&parent.familia===cl.familia)all=all.concat(classTree(parent,seen));});
+ all=all.concat(safe(cl.arvore));const map=new Map();all.forEach(node=>map.set(node.skill,node));return Array.from(map.values());
+}
 function prereqs(node){
  const sk=skillById(node.skill), cls=safe(sk?.classes).find(c=>c.classe===currentClass);
  return safe(node.preReq).length?node.preReq:safe(cls?.preReq);
@@ -42,7 +47,7 @@ function render(){
  if(!DB.classes?.length||!DB.skills?.length||!$('mynSkillList'))return;
  const cl=DB.classes.find(c=>c.id===currentClass);
  if(!cl){$('mynSkillSummary').textContent='Selecione uma classe válida na ficha do personagem.';$('mynSkillList').innerHTML='';return;}
- tree=safe(cl.arvore).filter(n=>n.aceitaPeloMotor!==false);
+ tree=classTree(cl).filter(n=>n.aceitaPeloMotor!==false);
  const query=($('mynSkillSearch').value||'').trim().toLocaleLowerCase('pt-BR');
  const used=pointsUsed(),available=num($('mynSkillPoints').value),spent=tree.filter(n=>!n.deMissao).reduce((s,n)=>s+num(levels[n.skill]),0);
  $('mynSkillSummary').innerHTML='<b>'+esc(cl.nome)+'</b> · '+tree.length+' habilidades na árvore · '+spent+' ponto(s) distribuído(s) · '+(available>=spent?(available-spent)+' ponto(s) restante(s).':'Orçamento excedido em '+(spent-available)+' ponto(s).');
@@ -70,7 +75,7 @@ function loadBuild(){
  if(!phase){alert('Não há montagem desta build na base.');return;}
  const next={};safe(phase.skills).forEach(s=>{next[s.name]=num(s.level)});
  if(phase.job&&DB.classes.some(c=>c.id===phase.job)){currentClass=phase.job;if($('p_class'))$('p_class').value=phase.job;if($('calcClass')){$('calcClass').value=phase.job;$('calcClass').dispatchEvent(new Event('change'));}}
- levels=next;write();$('mynSkillPoints').value=String(safe(DB.classes.find(c=>c.id===currentClass)?.arvore).reduce((sum,node)=>sum+(!node.deMissao?num(next[node.skill]):0),0));localStorage.setItem(budgetKey(currentClass),$('mynSkillPoints').value);render();
+ levels=next;write();$('mynSkillPoints').value=String(classTree(DB.classes.find(c=>c.id===currentClass)).reduce((sum,node)=>sum+(!node.deMissao?num(next[node.skill]):0),0));localStorage.setItem(budgetKey(currentClass),$('mynSkillPoints').value);render();
  $('mynSkillSummary').innerHTML+=' <span class="pill">Distribuição carregada da montagem '+esc(phase.faseNome||phase.fase)+'</span>';
 }
 function init(){
