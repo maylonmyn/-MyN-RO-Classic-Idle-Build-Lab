@@ -43,8 +43,8 @@ window.rankGear=function(){
   if(!slotOk)continue;
   if(q&&!JSON.stringify([x.nome,x.id,x.tipo,x.bonus,x.descricao,x.etiquetas]).toLocaleLowerCase('pt-BR').includes(q))continue;
   const cs=arr(x.classes),ck=arr(x.classesChave),classOk=(!cs.length&&!ck.length)||cs.includes(className)||cs.includes(classId)||ck.includes(classId);
-  const min=num(x.nivelMin),max=num(x.nivelMax),levelOk=!level||(level>=min&&(!max||level<=max)),ok=classOk&&levelOk;
-  if(compat==='compatible'&&!ok)continue;
+  const min=num(x.nivelMin),max=num(x.nivelMax),levelOk=!level||(level>=min&&(!max||level<=max)),hands=$('gearHands')?.value||'all',handOk=slot!=='arma'||hands==='all'||(hands==='two'?!!x.duasMaos:!x.duasMaos),ok=classOk&&levelOk&&handOk;
+  if(compat==='compatible'&&!ok)continue;if(!handOk)continue;
   let score=mode==='tank'?num(x.def)*4+num(x.atk)*.12+num(x.matk)*.08:num(x.atk)+num(x.matk)*.8+num(x.def)*.18;
   for(const [k,v] of Object.entries(x.bonus||{})){const rx=mode==='tank'?/(hp|vit|def|resist|reduz|dano.recebido|cura|bloqueio|esquiva)/i:/(atk|matk|dano|crit|skill|for|str|agi|dex|precis|element)/i;const val=typeof v==='number'?v:Number(String(v).match(/[+-]?\d+(?:\.\d+)?/)?.[0]||0);if(rx.test(k))score+=val*(mode==='tank'?4:3);}
   results.push({x,score,ok,classOk,levelOk,min,max});
@@ -52,7 +52,7 @@ window.rankGear=function(){
  results.sort((a,b)=>Number(b.ok)-Number(a.ok)||b.score-a.score||String(a.x.nome).localeCompare(String(b.x.nome),'pt-BR'));
  $('gearResults').innerHTML=results.slice(0,50).map(({x,score,ok,classOk,levelOk,min,max})=>{
   const warnings=[!classOk?'Classe não confirmada':null,!levelOk?'Nível exigido: '+min+(max?'–'+max:'+'):null].filter(Boolean);
-  return '<div class="listitem"><div class="row between"><b>'+esc(x.nome)+'</b><span class="pill">ID '+esc(x.id)+'</span></div><div class="tiny">'+esc(x.tipo)+' · '+esc(x.slotChave||arr(x.slot).join(', '))+' · ATQ '+num(x.atk)+' · DEF '+num(x.def)+' · MATQ '+num(x.matk)+'</div><div class="tiny">Nível: '+(min||'sem mínimo')+(max?'–'+max:'')+' · '+(ok?'<span class="green">Compatibilidade verificada</span>':'<span class="gold">Verifique restrições</span>')+'</div>'+(warnings.length?'<div class="tiny">'+esc(warnings.join(' · '))+'</div>':'')+'<div class="tiny">Bônus catalogados: '+esc(JSON.stringify(x.bonus||{}))+'</div><div class="tiny">Índice de triagem: '+score.toFixed(1)+' · heurístico, não representa dano real.</div><div class="actions"><button type="button" onclick="mynAddGear('+Number(x.id)+',\''+esc(x.nome).replace(/'/g,'&#39;')+'\',\''+esc(x.slotChave||slot)+'\')">Adicionar à ficha</button></div></div>';
+  return '<div class="listitem"><div class="row between"><b>'+esc(x.nome)+'</b><span class="pill">ID '+esc(x.id)+'</span></div><div class="tiny">'+esc(x.tipo)+' · '+esc(x.slotChave||arr(x.slot).join(', '))+' · ATQ '+num(x.atk)+' · DEF '+num(x.def)+' · MATQ '+num(x.matk)+' · encaixes '+num(x.encaixes)+(x.duasMaos?' · duas mãos':' · uma mão')+'</div><div class="tiny">Nível: '+(min||'sem mínimo')+(max?'–'+max:'')+' · '+(ok?'<span class="green">Compatibilidade verificada</span>':'<span class="gold">Verifique restrições</span>')+'</div>'+(warnings.length?'<div class="tiny">'+esc(warnings.join(' · '))+'</div>':'')+'<div class="tiny">Bônus catalogados: '+esc(JSON.stringify(x.bonus||{}))+'</div><div class="tiny">Índice de triagem: '+score.toFixed(1)+' · heurístico, não representa dano real.</div><div class="actions"><button type="button" onclick="mynAddGear('+Number(x.id)+',\''+esc(x.nome).replace(/'/g,'&#39;')+'\',\''+esc(x.slotChave||slot)+'\')">Adicionar à ficha</button></div></div>';
  }).join('')||'<div class="empty">Nenhum item corresponde aos filtros. Tente mostrar todos ou remova parte da busca.</div>';
 };
 window.mynAddGear=function(id,name,slot){
