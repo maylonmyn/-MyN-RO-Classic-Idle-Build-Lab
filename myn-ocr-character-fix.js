@@ -14,7 +14,7 @@ function fill(p){
  ['name','class','level','joblevel','hp','sp','zeny','goal','mode','equips','skills','notes'].forEach(k=>{if($('p_'+k))$('p_'+k).value=p[k]??''});
  ['str','agi','vit','int','dex','luk'].forEach(k=>{if($(k+'_base')){$(k+'_base').value=p.stats?.[k]?.base??0;$(k+'_bonus').value=p.stats?.[k]?.bonus??0}});
  if($('p_class'))$('p_class').dispatchEvent(new Event('change'));
- if(typeof window.renderChar==='function')window.renderChar();
+ if(typeof window.renderChar==='function')window.renderChar();window.MynHomeBuilds?.refresh();
 }
 function active(){const n=selected||localStorage.getItem(ACTIVE)||'';return readAll().find(p=>norm(p.name)===norm(n))||old()}
 function refreshPicker(){
@@ -23,7 +23,7 @@ function refreshPicker(){
  host.innerHTML='<div class="fields two"><div class="field"><label>Personagem salvo</label><select id="mynCharacterSelect"><option value="">Selecione um personagem</option>'+list.map(p=>'<option value="'+String(p.name).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+String(p.name).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join('')+'</select></div><div class="field"><label>Gerenciar</label><div class="row"><button type="button" id="mynNewCharacter" class="secondary">Novo personagem</button><button type="button" id="mynDeleteCharacter" class="danger">Excluir selecionado</button></div></div></div>';
  const sel=$('mynCharacterSelect');if(sel){sel.value=selected||'';sel.onchange=()=>{selected=sel.value;localStorage.setItem(ACTIVE,selected);fill(active())}}
  $('mynNewCharacter')?.addEventListener('click',()=>{selected='';localStorage.removeItem(ACTIVE);fill(null);['str','agi','vit','int','dex','luk'].forEach(k=>{if($(k+'_base')){$(k+'_base').value=0;$(k+'_bonus').value=0}});if($('p_class'))$('p_class').value='';refreshPicker();});
- $('mynDeleteCharacter')?.addEventListener('click',()=>{if(!selected)return alert('Selecione um personagem.');if(!confirm('Excluir '+selected+' deste dispositivo?'))return;localStorage.setItem(KEY,JSON.stringify(list.filter(p=>norm(p.name)!==norm(selected))));selected='';localStorage.removeItem(ACTIVE);localStorage.removeItem('rocl_char');refreshPicker();fill(null);});
+ $('mynDeleteCharacter')?.addEventListener('click',()=>{if(!selected)return alert('Selecione um personagem.');if(!confirm('Excluir '+selected+' deste dispositivo?'))return;localStorage.setItem(KEY,JSON.stringify(list.filter(p=>norm(p.name)!==norm(selected))));selected='';localStorage.removeItem(ACTIVE);localStorage.removeItem('rocl_char');refreshPicker();fill(null);window.MynHomeBuilds?.refresh();});
 }
 function saveMulti(){
  const p=window.getChar?window.getChar():null;if(!p)return;
@@ -32,7 +32,7 @@ function saveMulti(){
  const list=readAll(),i=list.findIndex(x=>norm(x.name)===norm(nick));
  if(i>=0)list[i]=p;else list.push(p);
  localStorage.setItem(KEY,JSON.stringify(list));localStorage.setItem('rocl_char',JSON.stringify(p));
- selected=nick;localStorage.setItem(ACTIVE,nick);refreshPicker();
+ selected=nick;localStorage.setItem(ACTIVE,nick);refreshPicker();window.MynHomeBuilds?.refresh();
  $('charMsg').textContent=(i>=0?'Personagem atualizado: ':'Novo personagem cadastrado: ')+nick;
  if(typeof window.renderChar==='function')window.renderChar();
 }
@@ -81,7 +81,7 @@ window.runOCR=async function(){
    p.stats=p.stats||{};for(const k of ['str','agi','vit','int','dex','luk'])if(data[k])p.stats[k]={...(p.stats[k]||{}),base:Number(data[k])};
    const list=readAll(),idx=list.findIndex(x=>norm(x.name)===norm(nick));if(idx>=0)list[idx]=p;else list.push(p);
    localStorage.setItem(KEY,JSON.stringify(list));selected=nick;localStorage.setItem(ACTIVE,nick);localStorage.setItem('rocl_char',JSON.stringify(p));
-   if(typeof window.go==='function')window.go('character');fill(p);refreshPicker();
+   if(typeof window.go==='function')window.go('character');fill(p);refreshPicker();window.MynHomeBuilds?.refresh();
    $('charMsg').textContent=(idx>=0?'Atualizado':'Novo personagem criado')+' pelo Nick '+nick+'.';
    $('ocrStatus').textContent='Leitura aplicada. Confira os campos antes de continuar.';
  });
