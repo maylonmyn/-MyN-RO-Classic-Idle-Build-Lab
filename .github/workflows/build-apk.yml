@@ -85,7 +85,7 @@ jobs:
       - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
-          name: MyN-RO-Classic-Idle-Build-Lab-1.4.6
+          name: MyN-RO-Classic-Idle-Build-Lab-1.4.7
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
@@ -98,7 +98,7 @@ jobs:
       - name: Baixar APK compilado
         uses: actions/download-artifact@v4
         with:
-          name: MyN-RO-Classic-Idle-Build-Lab-1.4.6
+          name: MyN-RO-Classic-Idle-Build-Lab-1.4.7
       - name: Instalar e testar no emulador Android
         uses: reactivecircus/android-emulator-runner@v2
         with:
