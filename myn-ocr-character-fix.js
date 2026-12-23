@@ -10,7 +10,7 @@ const getNick=()=>clean($('p_name')?.value);
 const old=()=>{try{return JSON.parse(localStorage.getItem('rocl_char')||'null')}catch(_){return null}};
 let selected=localStorage.getItem(ACTIVE)||'';
 function fill(p){
- p=p||{};
+ p=p||{};if(p.name)localStorage.setItem('rocl_char',JSON.stringify(p));else localStorage.removeItem('rocl_char');
  ['name','class','level','joblevel','hp','sp','zeny','goal','mode','equips','skills','notes'].forEach(k=>{if($('p_'+k))$('p_'+k).value=p[k]??''});
  ['str','agi','vit','int','dex','luk'].forEach(k=>{if($(k+'_base')){$(k+'_base').value=p.stats?.[k]?.base??0;$(k+'_bonus').value=p.stats?.[k]?.bonus??0}});
  if($('p_class'))$('p_class').dispatchEvent(new Event('change'));
@@ -38,6 +38,7 @@ function saveMulti(){
 }
 window.saveChar=saveMulti;
 window.restoreMyNCharacters=function(){selected=localStorage.getItem(ACTIVE)||'';refreshPicker();const p=active();if(p)fill(p);else fill(null);};
+async function ensureTesseract(){if(window.Tesseract)return window.Tesseract;const urls=['https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','https://unpkg.com/tesseract.js@5/dist/tesseract.min.js'];for(const src of urls){try{await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src=src;sc.async=true;sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc)});if(window.Tesseract)return window.Tesseract;}catch(_){}}throw new Error('Não foi possível carregar o mecanismo OCR. Verifique a conexão e tente novamente.');}
 function extractFields(raw){
  const t=String(raw||'').replace(/\r/g,'\n'), lines=t.split('\n').map(x=>x.trim()).filter(Boolean);
  const find=(labels,re)=>{for(const line of lines){if(labels.test(line)){const m=line.match(re);if(m)return m[1].replace(/[,.]/g,'')}}return''};
@@ -58,7 +59,6 @@ function extractFields(raw){
 }
 window.runOCR=async function(){
  const image=window.mynSelectedImage||$('imageInput')?.files?.[0]||$('galleryInput')?.files?.[0],btn=$('ocrBtn');if(!image){$('ocrStatus').textContent='Selecione uma imagem primeiro.';return}
- if(!window.Tesseract){$('ocrStatus').textContent='O leitor não carregou. Verifique a conexão.';return}
  btn.disabled=true;let worker;
  try{
  $('ocrStatus').textContent='Preparando imagem para leitura…';
@@ -68,7 +68,7 @@ window.runOCR=async function(){
  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
  const img=ctx.getImageData(0,0,canvas.width,canvas.height),d=img.data;
  for(let i=0;i<d.length;i+=4){const g=.299*d[i]+.587*d[i+1]+.114*d[i+2],v=Math.max(0,Math.min(255,(g-128)*1.55+128));d[i]=d[i+1]=d[i+2]=v}ctx.putImageData(img,0,0);
- worker=await Tesseract.createWorker('por',1,{logger:m=>{if(m.status)$('ocrStatus').textContent='Leitura em português: '+m.status+(m.progress?' · '+Math.round(m.progress*100)+'%':'')}});
+ const T=await ensureTesseract();worker=await T.createWorker('por',1,{logger:m=>{if(m.status)$('ocrStatus').textContent='OCR português: '+m.status+(m.progress?' · '+Math.round(m.progress*100)+'%':'')},workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js',langPath:'https://tessdata.projectnaptha.com/4.0.0'});
  const result=await worker.recognize(canvas,{tessedit_pageseg_mode:6});
  const data=extractFields(result.data.text||'');window.mynOcrDraft=data;
  const nick=data.name;const found=nick&&readAll().find(p=>norm(p.name)===norm(nick));
