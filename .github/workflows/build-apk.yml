@@ -85,7 +85,7 @@ jobs:
       - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
-          name: MyN-RO-Classic-Idle-Build-Lab-1.4.4
+          name: MyN-RO-Classic-Idle-Build-Lab-1.4.6
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
@@ -98,11 +98,11 @@ jobs:
       - name: Baixar APK compilado
         uses: actions/download-artifact@v4
         with:
-          name: MyN-RO-Classic-Idle-Build-Lab-1.4.4
+          name: MyN-RO-Classic-Idle-Build-Lab-1.4.6
       - name: Instalar e testar no emulador Android
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 34
           target: google_apis
           arch: x86_64
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
@@ -116,7 +116,7 @@ jobs:
             adb logcat -d -s MYN_SMOKE:I MYN_JS:E AndroidRuntime:E > emulator-smoke.log
             cat emulator-smoke.log
             grep -q 'MYN_SMOKE' emulator-smoke.log
-            grep -Fq '"builds":33' emulator-smoke.log
+            grep -Fq '"builds":34' emulator-smoke.log
             grep -Fq '"classes":46' emulator-smoke.log
             grep -Eq '"presets":[1-9][0-9]*' emulator-smoke.log
             grep -Fq '"detailHasPre":false' emulator-smoke.log
