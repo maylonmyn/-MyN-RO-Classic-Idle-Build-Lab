@@ -136,3 +136,10 @@ jobs:
             grep -Fq '"ocrFunction":true' emulator-smoke.log
             grep -Fq '"nativeUpdater":true' emulator-smoke.log
             grep -Fq '"catalogUpdater":true' emulator-smoke.log
+            grep -Fq '"buildExperience":true' emulator-smoke.log
+            grep -Fq '"classTabs":true' emulator-smoke.log
+            grep -Fq '"finalTab":true' emulator-smoke.log
+            grep -Fq '"compareTab":true' emulator-smoke.log
+            grep -Fq '"progressTab":true' emulator-smoke.log
+            grep -Fq '"edenPlanner":true' emulator-smoke.log
+            grep -Eq '"edenRewards":[1-9][0-9]*' emulator-smoke.log
