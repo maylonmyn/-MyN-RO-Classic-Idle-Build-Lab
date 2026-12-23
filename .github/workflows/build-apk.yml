@@ -122,7 +122,7 @@ jobs:
             set -e
             adb install app-debug.apk
             adb shell am force-stop br.com.myn.roclassicidle
-            adb shell am start -n br.com.myn.roclassicidle/.MainActivity
+            adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke true
             sleep 25
             adb logcat -d -s MYN_SMOKE:V MYN_JS:E AndroidRuntime:E > emulator-smoke.log
             cat emulator-smoke.log
