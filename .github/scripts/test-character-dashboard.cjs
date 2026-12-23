@@ -11,7 +11,7 @@ const home=element('homeChar');elements.set('homeChar',home);elements.set('dbsta
 const chars=[{name:'LordeTeste',class:'Lord_Knight',level:65,joblevel:42,goal:'Preparação para MVP',mode:'Solo',equips:'Arma: Lança de Caça (ID 1422)',skills:'Perfurar em Espiral: 5',stats:{str:{base:79},agi:{base:9},vit:{base:42},int:{base:1},dex:{base:32},luk:{base:1}}},{name:'MagoTeste',class:'Mage',level:30,joblevel:25,goal:'Subir de nível',stats:{}}];
 const ls=store({myn_characters_v1:JSON.stringify(chars),myn_active_nick:'LordeTeste',rocl_char:JSON.stringify(chars[0])});
 const loadCallbacks=[];
-const ctx={DB,console,localStorage:ls,document:{getElementById:id=>elements.get(id)||null,createElement:()=>element('')},MutationObserver:class{observe(){}},setTimeout:f=>f(),window:null};
+const ctx={DB,console,localStorage:ls,document:{getElementById:id=>elements.get(id)||null,createElement:()=>{const p=element('');let html='';Object.defineProperty(p,'innerHTML',{get(){return html},set(v){html=v;elements.set('mynHomeBuilds',element('mynHomeBuilds'));elements.set('mynCharacterSelect',element('mynCharacterSelect'));}});return p;}},MutationObserver:class{observe(){}},setTimeout:f=>f(),window:null};
 ctx.window=ctx;ctx.addEventListener=(n,f)=>{if(n==='load')loadCallbacks.push(f);};ctx.restoreMyNCharacters=()=>{const nick=ls.getItem('myn_active_nick'),p=chars.find(x=>x.name===nick);if(p)ls.setItem('rocl_char',JSON.stringify(p));};ctx.renderChar=()=>{};
 vm.runInNewContext(fs.readFileSync('myn-home-character-builds.js','utf8'),ctx,{filename:'myn-home-character-builds.js'});
 loadCallbacks.forEach(f=>f());
@@ -29,7 +29,7 @@ skillEl('p_class').value='Swordman';skillEl('mynSkillPoints').value='0';
 const skillDB={classes:[{id:'Swordman',nome:'Espadachim',familia:'Swordman',de:['Novice'],arvore:[{skill:'SM_BASH',nome:'Golpe Fulminante',nivelMax:10,preReq:[],deMissao:false}]}],skills:[{id:'SM_BASH',nome:'Golpe Fulminante',descricao:['Teste'],classes:[]}],montagens:[],builds:[]};
 const skillCtx={DB:skillDB,console,localStorage:store(),alert:()=>{},confirm:()=>true,Event:class{},MutationObserver:class{observe(){}},window:null,document:{getElementById:id=>skillElements.get(id)||null},setTimeout:f=>f()};
 skillCtx.window=skillCtx;skillCtx.$=id=>skillElements.get(id)||null;
-skillEl('mynSkillList').querySelectorAll=function(){const html=this.innerHTML;if(!html.includes('data-skill="SM_BASH"'))return[];const b=element('plus');b.dataset={skill:'SM_BASH',delta:'1'};return[b];};
+const plusButton=element('plus');plusButton.dataset={skill:'SM_BASH',delta:'1'};skillEl('mynSkillList').querySelectorAll=function(){return this.innerHTML.includes('data-skill="SM_BASH"')?[plusButton]:[];};
 vm.runInNewContext(fs.readFileSync('myn-skill-planner.js','utf8'),skillCtx,{filename:'myn-skill-planner.js'});
 const plus=skillEl('mynSkillList').querySelectorAll()[0];
 assert.ok(plus,'Botão de adicionar habilidade deveria existir com saldo zero.');
