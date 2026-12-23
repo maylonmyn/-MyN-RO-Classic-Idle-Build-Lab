@@ -1,0 +1,16 @@
+const fs=require('fs'),assert=require('assert');
+const ocr=fs.readFileSync('myn-ocr-character-fix.js','utf8');
+const picker=fs.readFileSync('myn-class-search.js','utf8');
+const pt=fs.readFileSync('myn-portuguese-ui.js','utf8');
+const html=fs.readFileSync('index.html','utf8');
+const sw=fs.readFileSync('sw.js','utf8');
+assert(ocr.includes("createWorker('por'"),'OCR deve usar português');
+assert(!ocr.includes("createWorker('eng'"),'OCR não deve alternar interface/modelo para inglês');
+assert(ocr.includes("tessedit_pageseg_mode:11")&&ocr.includes("tessedit_pageseg_mode:6"),'OCR deve conferir duas segmentações');
+assert(ocr.includes('Nick identificado')&&ocr.includes('myn_characters_v1'),'OCR deve identificar personagem pelo Nick');
+assert(ocr.includes('campos não reconhecidos foram mantidos'),'OCR deve preservar campos não lidos');
+assert(picker.includes("startsWith(q)")&&picker.includes("mynClassMatches"),'seletor deve filtrar conforme digitação');
+assert(html.includes('myn-class-search.js')&&html.includes('myn-portuguese-ui.js'),'novos recursos devem ser carregados');
+assert(pt.includes('Configuração')&&pt.includes('Coleta'),'interface deve traduzir termos');
+assert(sw.includes('myn-class-search.js')&&sw.includes('myn-portuguese-ui.js'),'arquivos devem estar no cache offline');
+console.log('OK: 10 verificações de leitura OCR, seletor de classe, português e cache offline.');
