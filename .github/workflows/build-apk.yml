@@ -6,6 +6,11 @@ on:
   push:
     branches:
       - main
+      - 'myn/**'
+
+concurrency:
+  group: myn-android-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -13,6 +18,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Baixar projeto
@@ -37,6 +43,18 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Validar JavaScript das melhorias
+        run: |
+          for f in myn-*.js sw.js; do node --check "$f"; done
+          node --check .github/scripts/validate-catalog.cjs
+          node --check .github/scripts/test-build-renderer.cjs
+          node --check .github/scripts/validate-assets.cjs
+          node .github/scripts/validate-catalog.cjs
+          node .github/scripts/validate-assets.cjs
+
+      - name: Testar renderizador das builds
+        run: node .github/scripts/test-build-renderer.cjs
+
       - name: Organizar arquivos Android
         shell: bash
         run: |
@@ -45,12 +63,14 @@ jobs:
           mkdir -p app/src/main/java/br/com/myn/roclassicidle
           mkdir -p app/src/main/res/values
           mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/xml
           mkdir -p app/src/main/assets/www
 
           cp AndroidManifest.xml app/src/main/AndroidManifest.xml
           cp MainActivity.java app/src/main/java/br/com/myn/roclassicidle/MainActivity.java
           cp styles.xml app/src/main/res/values/styles.xml
           cp ic_myn.xml app/src/main/res/drawable/ic_myn.xml
+          cp file_paths.xml app/src/main/res/xml/file_paths.xml
 
           find . -maxdepth 1 -type f \
             \( -name "*.json" -o -name "*.html" -o -name "*.js" -o -name "*.css" -o -name "*.webmanifest" -o -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" -o -name "*.svg" -o -name "*.woff" -o -name "*.woff2" -o -name "*.ttf" -o -name "*.otf" \) \
@@ -65,7 +85,41 @@ jobs:
       - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
-          name: MyN-RO-Classic-Idle-Build-Lab-1.4.0
+          name: MyN-RO-Classic-Idle-Build-Lab-1.4.4
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+  emulator-smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Baixar APK compilado
+        uses: actions/download-artifact@v4
+        with:
+          name: MyN-RO-Classic-Idle-Build-Lab-1.4.4
+      - name: Instalar e testar no emulador Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            set -e
+            adb install app-debug.apk
+            adb shell am force-stop br.com.myn.roclassicidle
+            adb shell am start -n br.com.myn.roclassicidle/.MainActivity
+            sleep 25
+            adb logcat -d -s MYN_SMOKE:I MYN_JS:E AndroidRuntime:E > emulator-smoke.log
+            cat emulator-smoke.log
+            grep -q 'MYN_SMOKE' emulator-smoke.log
+            grep -Fq '"builds":33' emulator-smoke.log
+            grep -Fq '"classes":46' emulator-smoke.log
+            grep -Eq '"presets":[1-9][0-9]*' emulator-smoke.log
+            grep -Fq '"detailHasPre":false' emulator-smoke.log
+            grep -Fq '"detailHasProgress":true' emulator-smoke.log
+            grep -Fq '"nativeUpdater":true' emulator-smoke.log
+            grep -Fq '"catalogUpdater":true' emulator-smoke.log

@@ -1,5 +1,8 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <path android:fillColor="#0B1220" android:pathData="M0,0h108v108h-108z" />
     <path android:fillColor="#192941" android:strokeColor="#E8C16E" android:strokeWidth="2" android:pathData="M54,12 L88,25 L84,66 L54,94 L24,66 L20,25 Z" />
-    <path android:fillColor="#F7DA97" android:pathData="M28,42 L38,42 L45,57 L52,42 L62,42 L62,69 L53,69 L53,56 L46,69 L43,69 L36,56 L36,69 L28,69 Z M66,42 L76,42 L82,53 L88,42 L98,42 L87,62 L87,69 L77,69 L77,62 Z" />
+    <!-- MyN: M maiúsculo, y minúsculo e N maiúsculo, desenhados como formas vetoriais. -->
+    <path android:fillColor="#F7DA97" android:pathData="M17,39 L25,39 L31,52 L37,39 L45,39 L45,67 L37,67 L37,52 L32,63 L29,63 L24,52 L24,67 L17,67 Z
+        M46,46 L54,46 L59,59 L64,46 L72,46 L62,72 Q59,79 51,76 L53,70 Q56,72 58,68 Z
+        M72,39 L80,39 L91,55 L91,39 L99,39 L99,67 L91,67 L80,51 L80,67 L72,67 Z" />
 </vector>
