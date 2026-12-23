@@ -1,40 +1,87 @@
 package br.com.myn.roclassicidle;
 
 import android.annotation.SuppressLint;
+import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
+import android.util.Log;
+import android.webkit.ConsoleMessage;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.webkit.ConsoleMessage;
-import android.os.Handler;
-import android.os.Looper;
-import android.util.Log;
 import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.ComponentActivity;
+import androidx.core.content.FileProvider;
 import androidx.webkit.WebViewAssetLoader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.security.MessageDigest;
+import java.util.Locale;
 
 public class MainActivity extends ComponentActivity {
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
     private static final int FILE_CHOOSER = 901;
+    private static final int UNKNOWN_SOURCES = 902;
+    private long pendingDownloadId = -1;
+    private File pendingInstallFile;
+    private String pendingDigest;
+    private DownloadManager downloadManager;
+    private BroadcastReceiver downloadReceiver;
 
-    @SuppressLint("SetJavaScriptEnabled")
+    @SuppressLint({"SetJavaScriptEnabled","UnspecifiedRegisterReceiverFlag"})
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(android.graphics.Color.rgb(11,18,32));
         getWindow().setNavigationBarColor(android.graphics.Color.rgb(11,18,32));
+        downloadManager = (DownloadManager)getSystemService(DOWNLOAD_SERVICE);
+        downloadReceiver = new BroadcastReceiver() {
+            @Override public void onReceive(Context context, Intent intent) {
+                if (!DownloadManager.ACTION_DOWNLOAD_COMPLETE.equals(intent.getAction())) return;
+                long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+                if (id != pendingDownloadId) return;
+                DownloadManager.Query q = new DownloadManager.Query().setFilterById(id);
+                try (Cursor c = downloadManager.query(q)) {
+                    if (c == null || !c.moveToFirst()) { updateMessage("Não foi possível localizar o download."); return; }
+                    int status = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+                    if (status != DownloadManager.STATUS_SUCCESSFUL) { updateMessage("Download não concluído. Verifique a conexão e tente novamente."); return; }
+                    String path = c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI));
+                    Uri local = Uri.parse(path);
+                    File file = new File(local.getPath());
+                    if (!file.isFile() || !verifySha256(file, pendingDigest)) {
+                        file.delete(); updateMessage("Falha na validação SHA-256. O APK foi descartado."); return;
+                    }
+                    pendingInstallFile = file;
+                    openInstallerIfAllowed();
+                } catch (Exception e) {
+                    Log.e("MYN_UPDATE", "Falha ao preparar APK", e);
+                    updateMessage("Erro ao preparar instalação: " + e.getMessage());
+                }
+            }
+        };
+        IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(downloadReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(downloadReceiver, filter);
+
         webView = new WebView(this);
         setContentView(webView);
         WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-            .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
-            .build();
+            .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -43,68 +90,110 @@ public class MainActivity extends ComponentActivity {
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setSupportZoom(true);
         settings.setBuiltInZoomControls(false);
+        webView.addJavascriptInterface(new AndroidUpdater(), "AndroidUpdater");
         webView.setWebViewClient(new WebViewClient() {
-            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return loader.shouldInterceptRequest(request.getUrl());
-            }
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) { return loader.shouldInterceptRequest(request.getUrl()); }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri uri = request.getUrl();
+                Uri uri=request.getUrl();
                 if ("https".equals(uri.getScheme()) && !"appassets.androidplatform.net".equals(uri.getHost())) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (ActivityNotFoundException ignored) {}
                     return true;
                 }
                 return false;
             }
-            @Override public void onPageFinished(WebView view, String url) {
-                super.onPageFinished(view, url);
-                pollMyNSmoke(view, 0);
-            }
+            @Override public void onPageFinished(WebView view, String url) { super.onPageFinished(view,url); pollMyNSmoke(view,0); }
         });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage message) {
-                if (message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) Log.e("MYN_JS", message.message() + " @" + message.sourceId() + ":" + message.lineNumber());
+                if(message.messageLevel()==ConsoleMessage.MessageLevel.ERROR) Log.e("MYN_JS",message.message()+" @"+message.sourceId()+":"+message.lineNumber());
                 return true;
             }
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
-                if (fileCallback != null) fileCallback.onReceiveValue(null);
-                fileCallback = callback;
-                Intent intent = params.createIntent();
-                try { startActivityForResult(intent, FILE_CHOOSER); }
-                catch (ActivityNotFoundException e) { fileCallback = null; Toast.makeText(MainActivity.this, "Nenhum app disponível para selecionar imagem/arquivo.", Toast.LENGTH_LONG).show(); return false; }
+                if(fileCallback!=null)fileCallback.onReceiveValue(null);
+                fileCallback=callback;
+                try { startActivityForResult(params.createIntent(),FILE_CHOOSER); }
+                catch(ActivityNotFoundException e){fileCallback=null;Toast.makeText(MainActivity.this,"Nenhum app disponível para selecionar imagem/arquivo.",Toast.LENGTH_LONG).show();return false;}
                 return true;
             }
         });
-        webView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0);
+        webView.setWebViewDebuggingEnabled((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0);
         webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override public void handleOnBackPressed() { if (webView.canGoBack()) webView.goBack(); else finish(); }
+        getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){
+            @Override public void handleOnBackPressed(){if(webView.canGoBack())webView.goBack();else finish();}
         });
     }
 
-    private void pollMyNSmoke(WebView view, int attempt) {
-        String js = "(function(){var d=typeof DB!=='undefined'?DB:null;var detail=document.getElementById('buildDetail');if(d&&d.builds&&d.builds.length&&window.showBuild&&detail){window.showBuild(d.builds[0].id);return {status:document.getElementById('dbstatus')?.textContent,builds:d.builds.length,classes:d.classes.length,presets:(document.getElementById('classPresets')?.innerText||'').length,detailLength:detail.innerHTML.length,detailHasPre:/<pre/i.test(detail.innerHTML),detailHasProgress:/Progressão completa/.test(detail.innerHTML)};}return {status:document.getElementById('dbstatus')?.textContent||'aguardando',ready:false};})()";
-        view.evaluateJavascript(js, value -> {
-            if (value != null && value.contains("\"builds\":")) {
-                Log.i("MYN_SMOKE", value);
-            } else if (attempt >= 20) {
-                Log.e("MYN_SMOKE", value == null ? "sem resposta do WebView" : value);
-            } else {
-                new Handler(Looper.getMainLooper()).postDelayed(() -> pollMyNSmoke(view, attempt + 1), 1000);
-            }
-        });
-    }
-    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == FILE_CHOOSER && fileCallback != null) {
-            Uri[] result = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
-            fileCallback.onReceiveValue(result);
-            fileCallback = null;
+    private class AndroidUpdater {
+        @JavascriptInterface public void startUpdateDownload(String url,String sha256) {
+            runOnUiThread(() -> {
+                try {
+                    Uri uri=Uri.parse(url);
+                    if(!"https".equals(uri.getScheme()) || !("github.com".equals(uri.getHost()) || "release-assets.githubusercontent.com".equals(uri.getHost()))) {
+                        updateMessage("Origem do APK não autorizada."); return;
+                    }
+                    if(sha256==null || !sha256.matches("(?i)[a-f0-9]{64}")) { updateMessage("Hash SHA-256 inválido. Download bloqueado."); return; }
+                    if(pendingDownloadId!=-1) downloadManager.remove(pendingDownloadId);
+                    pendingDigest=sha256.toLowerCase(Locale.ROOT);
+                    DownloadManager.Request request=new DownloadManager.Request(uri);
+                    request.setTitle("Atualização MyN Build Lab");
+                    request.setDescription("Baixando e validando o pacote Android…");
+                    request.setMimeType("application/vnd.android.package-archive");
+                    request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                    request.setAllowedOverMetered(true);
+                    request.setAllowedOverRoaming(false);
+                    request.setDestinationInExternalFilesDir(MainActivity.this,Environment.DIRECTORY_DOWNLOADS,"myn-update.apk");
+                    pendingDownloadId=downloadManager.enqueue(request);
+                    updateMessage("Download iniciado. Você receberá uma notificação quando terminar.");
+                } catch(Exception e) { updateMessage("Não foi possível iniciar o download: "+e.getMessage()); }
+            });
         }
     }
 
+    private boolean verifySha256(File file,String expected) {
+        try {
+            MessageDigest md=MessageDigest.getInstance("SHA-256");
+            try(FileInputStream in=new FileInputStream(file)){byte[] buf=new byte[8192];int n;while((n=in.read(buf))>0)md.update(buf,0,n);}
+            StringBuilder out=new StringBuilder();for(byte b:md.digest())out.append(String.format(Locale.ROOT,"%02x",b));
+            return out.toString().equalsIgnoreCase(expected);
+        } catch(Exception e){Log.e("MYN_UPDATE","SHA-256 failed",e);return false;}
+    }
+    private void openInstallerIfAllowed() {
+        if(pendingInstallFile==null)return;
+        if(android.os.Build.VERSION.SDK_INT>=26 && !getPackageManager().canRequestPackageInstalls()) {
+            updateMessage("Autorize a instalação de apps para este aplicativo na tela do Android.");
+            Intent i=new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName()));
+            try{startActivityForResult(i,UNKNOWN_SOURCES);}catch(ActivityNotFoundException e){updateMessage("Não foi possível abrir a autorização de instalação.");}
+            return;
+        }
+        try {
+            Uri content=FileProvider.getUriForFile(this,getPackageName()+".fileprovider",pendingInstallFile);
+            Intent install=new Intent(Intent.ACTION_VIEW);
+            install.setDataAndType(content,"application/vnd.android.package-archive");
+            install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(install);
+            updateMessage("APK validado. Confirme a instalação na tela do Android.");
+        } catch(Exception e){Log.e("MYN_UPDATE","Installer launch failed",e);updateMessage("Não foi possível abrir o instalador: "+e.getMessage());}
+    }
+    private void updateMessage(String message) {
+        runOnUiThread(() -> {
+            Toast.makeText(this,message,Toast.LENGTH_LONG).show();
+            if(webView!=null)webView.evaluateJavascript("var s=document.getElementById('updateStatus');if(s)s.textContent="+org.json.JSONObject.quote(message)+";",null);
+        });
+    }
+    @Override protected void onResume(){super.onResume();if(pendingInstallFile!=null && (android.os.Build.VERSION.SDK_INT<26 || getPackageManager().canRequestPackageInstalls()))openInstallerIfAllowed();}
+    private void pollMyNSmoke(WebView view,int attempt) {
+        String js="(function(){var d=typeof DB!=='undefined'?DB:null;var detail=document.getElementById('buildDetail');if(d&&d.builds&&d.builds.length&&window.showBuild&&detail){window.showBuild(d.builds[0].id);return {status:document.getElementById('dbstatus')?.textContent,builds:d.builds.length,classes:d.classes.length,presets:(document.getElementById('classPresets')?.innerText||'').length,detailLength:detail.innerHTML.length,detailHasPre:/<pre/i.test(detail.innerHTML),detailHasProgress:/Progressão completa/.test(detail.innerHTML)};}return {status:document.getElementById('dbstatus')?.textContent||'aguardando',ready:false};})()";
+        view.evaluateJavascript(js,value->{if(value!=null&&value.contains("\"builds\":"))Log.i("MYN_SMOKE",value);else if(attempt>=20)Log.e("MYN_SMOKE",value==null?"sem resposta do WebView":value);else new Handler(Looper.getMainLooper()).postDelayed(()->pollMyNSmoke(view,attempt+1),1000);});
+    }
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data) {
+        super.onActivityResult(requestCode,resultCode,data);
+        if(requestCode==FILE_CHOOSER && fileCallback!=null){Uri[] result=WebChromeClient.FileChooserParams.parseResult(resultCode,data);fileCallback.onReceiveValue(result);fileCallback=null;}
+        if(requestCode==UNKNOWN_SOURCES && resultCode==RESULT_OK)openInstallerIfAllowed();
+    }
     @Override protected void onDestroy() {
-        if (fileCallback != null) fileCallback.onReceiveValue(null);
-        if (webView != null) { webView.loadUrl("about:blank"); webView.destroy(); }
+        if(fileCallback!=null)fileCallback.onReceiveValue(null);
+        if(downloadReceiver!=null)try{unregisterReceiver(downloadReceiver);}catch(Exception ignored){}
+        if(webView!=null){webView.loadUrl("about:blank");webView.removeJavascriptInterface("AndroidUpdater");webView.destroy();}
         super.onDestroy();
     }
 }
