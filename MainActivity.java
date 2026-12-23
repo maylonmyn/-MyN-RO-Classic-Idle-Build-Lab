@@ -119,7 +119,12 @@ public class MainActivity extends ComponentActivity {
         WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0);
         webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
         getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){
-            @Override public void handleOnBackPressed(){if(webView.canGoBack())webView.goBack();else finish();}
+            @Override public void handleOnBackPressed(){
+                webView.evaluateJavascript("(function(){var m=document.getElementById('mynBuildModal');if(m&&m.classList.contains('open')){var b=document.getElementById('mynBuildClose');if(b)b.click();return 'closed';}return 'normal';})()", value -> {
+                    if ("\\\"closed\\\"".equals(value)) return;
+                    if(webView.canGoBack())webView.goBack();else finish();
+                });
+            }
         });
     }
 
