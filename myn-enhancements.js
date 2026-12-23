@@ -56,6 +56,28 @@ window.rankGear=function(){
  }).join('')||'<div class="empty">Nenhum item corresponde aos filtros. Tente mostrar todos ou remova parte da busca.</div>';
  $('gearResults').querySelectorAll('button[data-item-id]').forEach(btn=>btn.addEventListener('click',()=>window.mynAddGear(Number(btn.dataset.itemId),btn.dataset.itemName,btn.dataset.itemSlot)));
 };
+const originalExtractOCR=window.extractOCR;
+window.extractOCR=function(){
+ if(originalExtractOCR)originalExtractOCR();
+ const raw=$('ocrText')?.value||'';
+ const norm=v=>String(v||'').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+ const text=norm(raw);
+ if(!text)return;
+ const classes=arr(DB.classes).filter(c=>{const nm=norm(c.nome),id=norm(c.id);return (nm.length>=5&&text.includes(nm))||(id.length>=6&&text.includes(id));}).slice(0,4);
+ const equip=arr(DB.itens).filter(x=>{
+  if(x.efeito==='nao-equipavel'||!x.slotChave||x.slotChave==='outro'||x.slotChave==='consumivel')return false;
+  const name=norm(x.nome);return name.length>=5&&text.includes(name);
+ }).sort((a,b)=>norm(b.nome).length-norm(a.nome).length).slice(0,8);
+ const host=$('ocrCandidates');if(!host)return;
+ if(classes.length){
+  host.insertAdjacentHTML('beforeend','<div class="result"><b>Possível classe identificada</b><div class="tiny">Confirme antes de aplicar.</div>'+classes.map(c=>'<button type="button" class="secondary" data-ocr-class="'+esc(c.id)+'">'+esc(c.nome)+'</button>').join(' ')+'</div>');
+  host.querySelectorAll('button[data-ocr-class]').forEach(btn=>btn.addEventListener('click',()=>window.applyCandidate('p_class',btn.dataset.ocrClass)));
+ }
+ if(equip.length){
+  host.insertAdjacentHTML('beforeend','<div class="result"><b>Itens possivelmente reconhecidos no catálogo</b><div class="tiny">Correspondência pelo nome encontrado no texto OCR; confira visualmente o item e o ID.</div>'+equip.map(x=>'<div class="row between"><span>'+esc(x.nome)+' · ID '+esc(x.id)+'</span><button type="button" class="secondary" data-ocr-item-id="'+esc(x.id)+'" data-ocr-item-name="'+esc(x.nome)+'" data-ocr-item-slot="'+esc(x.slotChave)+'">Adicionar</button></div>').join('')+'</div>');
+  host.querySelectorAll('button[data-ocr-item-id]').forEach(btn=>btn.addEventListener('click',()=>window.mynAddGear(Number(btn.dataset.ocrItemId),btn.dataset.ocrItemName,btn.dataset.ocrItemSlot)));
+ }
+};
 window.mynAddGear=function(id,name,slot){
  const area=$('p_equips');if(!area)return;const key=slot||'equipamento',line=key+': '+name+' (ID '+id+')';
  const lines=area.value.split(/\r?\n/).filter(Boolean);
