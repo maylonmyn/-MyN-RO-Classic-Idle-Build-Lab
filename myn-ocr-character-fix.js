@@ -32,7 +32,7 @@ window.saveChar=saveMulti;
 window.restoreMyNCharacters=function(){selected=localStorage.getItem(ACTIVE)||'';refreshPicker();const p=active();if(p)fill(p);else fill(null);};
 async function ensureTesseract(){if(window.Tesseract)return window.Tesseract;for(const src of ['https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','https://unpkg.com/tesseract.js@5/dist/tesseract.min.js']){try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=ok;s.onerror=no;document.head.appendChild(s)});if(window.Tesseract)return window.Tesseract;}catch(_){}}throw new Error('Não foi possível carregar o leitor de imagem. Verifique a conexão.');}
 async function decode(file){if(typeof createImageBitmap==='function')return createImageBitmap(file);const u=URL.createObjectURL(file);return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok({width:im.naturalWidth,height:im.naturalHeight,close(){}})};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Não foi possível abrir a imagem.'))};im.src=u;});}
-function linesFrom(data){return (data.lines||[]).filter(x=>Number(x.confidence??100)>=30).map(x=>String(x.text||'').trim()).filter(Boolean);}
+function linesFrom(data){if(Array.isArray(data.lines)&&data.lines.length)return data.lines.filter(x=>Number(x.confidence??100)>=30).map(x=>String(x.text||'').trim()).filter(Boolean);return String(data.text||'').split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);}
 function number(s){return Number(String(s||'').replace(/[^0-9]/g,''))||0;}
 function parse(lines){
  const result={stats:{}};const joined=lines.join('\n');
@@ -54,7 +54,7 @@ function parse(lines){
   ['hp',/^\s*HP\s*[:：-]?\s*([0-9][0-9.,]*)/i],['sp',/^\s*SP\s*[:：-]?\s*([0-9][0-9.,]*)/i],
   ['zeny',/^\s*Zeny\s*[:：-]?\s*([0-9][0-9.,]*)/i]
  ];
- for(const [key,re] of scalar){for(const line of lines){const m=line.match(re);if(m){const v=number(m[1]);if(v>0)result[key]=v;break;}}}
+ for(const [key,re] of scalar){for(const line of lines){const m=line.match(re);if(m){const v=number(m[1]);if(v>0)result[key]=String(v);break;}}}
  const aliases={str:'STR',agi:'AGI',vit:'VIT',int:'INT',dex:'DEX',luk:'LUK'};
  for(const [key,label] of Object.entries(aliases)){
   for(const line of lines){const re=new RegExp('^\\s*'+label+'\\s*[:：-]?\\s*([0-9]{1,3})(?:\\s*[+/]\\s*([0-9]{1,3}))?\\s*$','i'),m=line.match(re);if(m){const base=Number(m[1]),bonus=m[2]?Number(m[2]):null;if(base>=1&&base<=999)result.stats[key]={base,...(bonus!==null?{bonus}: {})};break;}}
