@@ -58,7 +58,10 @@ window.rankGear=function(){
 };
 window.mynAddGear=function(id,name,slot){
  const area=$('p_equips');if(!area)return;const key=slot||'equipamento',line=key+': '+name+' (ID '+id+')';
- const lines=area.value.split(/\r?\n/).filter(Boolean),idx=lines.findIndex(v=>v.toLocaleLowerCase('pt-BR').startsWith(key.toLocaleLowerCase('pt-BR')+':'));
+ const lines=area.value.split(/\r?\n/).filter(Boolean);
+ if(lines.some(v=>v.includes('(ID '+id+')'))){$('charMsg').textContent=name+' já está na ficha.';return;}
+ const multi=['acessorio','carta','municao'];
+ const idx=multi.includes(key)?-1:lines.findIndex(v=>v.toLocaleLowerCase('pt-BR').startsWith(key.toLocaleLowerCase('pt-BR')+':'));
  if(idx>=0)lines[idx]=line;else lines.push(line);area.value=lines.join('\n');
  if(typeof window.saveChar==='function')window.saveChar();
  $('charMsg').textContent=name+' adicionado à ficha. Confira a compatibilidade antes de equipar.';
