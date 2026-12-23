@@ -1,4 +1,4 @@
-/* MyN 1.4.6 — melhorias de usabilidade, OCR e seleção de equipamentos. */
+/* MyN 1.4.7 — melhorias de usabilidade, OCR e seleção de equipamentos. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id), arr=v=>Array.isArray(v)?v:[], num=v=>{const n=Number(v);return Number.isFinite(n)?n:0;};
