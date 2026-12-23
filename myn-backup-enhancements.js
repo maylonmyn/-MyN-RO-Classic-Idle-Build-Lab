@@ -3,7 +3,7 @@
 'use strict';
 function exportAll(){
  const plans={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('myn_skill_'))plans[k]=localStorage.getItem(k);}
- const data={signature:'MyN',app:'MyN · RO Classic Idle Build Lab',appVersion:'1.4.2',character:localStorage.getItem('rocl_char'),characters:localStorage.getItem('myn_characters_v1'),activeNick:localStorage.getItem('myn_active_nick'),skillPlans:plans,attributePoints:localStorage.getItem('myn_attribute_points')||'0',version:(typeof DB!=='undefined'?DB.manifest?.conteudoVersion:undefined),exportedAt:new Date().toISOString()};
+ const data={signature:'MyN',app:'MyN · RO Classic Idle Build Lab',appVersion:'1.4.6',character:localStorage.getItem('rocl_char'),characters:localStorage.getItem('myn_characters_v1'),activeNick:localStorage.getItem('myn_active_nick'),skillPlans:plans,attributePoints:localStorage.getItem('myn_attribute_points')||'0',version:(typeof DB!=='undefined'?DB.manifest?.conteudoVersion:undefined),exportedAt:new Date().toISOString()};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='MyN-ROClassicIdle-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 window.exportBackup=exportAll;
