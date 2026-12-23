@@ -3,7 +3,8 @@
 const CURRENT_VERSION='1.4.7';
 const REPO='maylonmyn/-MyN-RO-Classic-Idle-Build-Lab';
 const API='https://api.github.com/repos/'+REPO+'/releases/latest';
-const RAW='https://raw.githubusercontent.com/'+REPO+'/main/';
+const DATA_BRANCH='myn/ui-ro-classic-redesign';
+const RAW='https://raw.githubusercontent.com/'+REPO+'/'+DATA_BRANCH+'/';
 const $=id=>document.getElementById(id);
 const status=$('updateStatus'),details=$('updateDetails'),download=$('downloadUpdateBtn'),check=$('checkUpdatesBtn');
 const catalogStatus=$('catalogUpdateStatus'),catalogDetails=$('catalogUpdateDetails'),sync=$('syncCatalogBtn');
@@ -15,7 +16,7 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('myn-roclassic-updates',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('catalog'))req.result.createObjectStore('catalog');};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('IndexedDB indisponível'));});}
 async function getCatalog(){try{const db=await openDB();const value=await new Promise((resolve,reject)=>{const tx=db.transaction('catalog','readonly');const req=tx.objectStore('catalog').get('catalogo_lab');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();return value;}catch(e){console.warn('Catálogo local atualizado indisponível:',e);return null;}}
 async function saveCatalog(value){const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction('catalog','readwrite');tx.objectStore('catalog').put(value,'catalogo_lab');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Falha ao gravar catálogo'));tx.onabort=()=>reject(tx.error||new Error('Gravação cancelada'));});db.close();}
-async function fetchJson(url,label){const r=await fetch(url,{cache:'no-store',headers:{Accept:'application/json'}});if(!r.ok)throw new Error(label+' — HTTP '+r.status);return r.json();}
+async function fetchJson(url,label){let r;try{r=await fetch(url,{method:'GET',mode:'cors',credentials:'omit',cache:'no-store',headers:{Accept:'application/json'}});}catch(e){throw new Error('Falha de conexão com o GitHub ('+label+'). Verifique a internet, DNS ou bloqueio de rede do Android.');}if(!r.ok){if(r.status===404&&label==='GitHub Releases')throw new Error('Conexão com o GitHub funcionando, mas ainda não existe uma Release publicada com APK. A atualização do catálogo continua disponível na aba de conteúdo.');if(r.status===403||r.status===429)throw new Error('GitHub limitou temporariamente as consultas (HTTP '+r.status+'). Tente novamente mais tarde.');throw new Error(label+' — HTTP '+r.status);}try{return await r.json();}catch(e){throw new Error(label+' respondeu em formato inválido.');}}
 function validateCatalog(manifest,all){
  if(!manifest||!all||!all.manifesto)throw new Error('Manifesto ou catálogo ausente.');
  const m=all.manifesto;
@@ -51,7 +52,7 @@ async function syncCatalog(){
 if(sync)sync.addEventListener('click',syncCatalog);
 if(check&&status){
  check.addEventListener('click',async()=>{
-  check.disabled=true;download?.classList.add('hidden');apk={url:'',digest:''};status.textContent='Consultando a versão mais recente no GitHub…';details.innerHTML='';
+  check.disabled=true;download?.classList.add('hidden');apk={url:'',digest:''};status.textContent='Conectando ao GitHub e consultando as versões publicadas…';details.innerHTML='';
   try{
    const release=await fetchJson(API,'GitHub Releases');
    const tag=String(release.tag_name||'').replace(/^v/i,''),asset=(release.assets||[]).find(a=>/\.apk$/i.test(a.name||''));
@@ -74,6 +75,6 @@ if(download)download.addEventListener('click',()=>{
   window.AndroidUpdater.startUpdateDownload(apk.url,apk.digest);
  }else status.textContent='Para validar o SHA-256 e preparar a instalação, use a versão APK do MyN. Nenhum download externo foi iniciado.';
 });
-window.MyNCatalogUpdater={getCatalog,syncCatalog};
+window.MyNCatalogUpdater={getCatalog,syncCatalog,repository:REPO,dataBranch:DATA_BRANCH};
 window.checkMyNUpdates=()=>{if(check)check.click();};
 })();
