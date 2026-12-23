@@ -59,6 +59,7 @@ jobs:
           node .github/scripts/test-safe-migration.cjs
           node .github/scripts/test-character-input.cjs
           node .github/scripts/test-build-experience.cjs
+          node .github/scripts/test-local-build-experience.cjs
 
       - name: Organizar arquivos Android
         shell: bash
@@ -83,6 +84,7 @@ jobs:
 
           test -f app/build.gradle
           test -f app/src/main/assets/www/index.html
+          if [ -d assets ]; then mkdir -p app/src/main/assets/www/assets; cp -R assets/. app/src/main/assets/www/assets/; fi
 
       - name: Compilar APK
         run: gradle --no-daemon :app:assembleDebug
