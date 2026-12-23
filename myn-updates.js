@@ -3,43 +3,77 @@
 const CURRENT_VERSION='1.4.3';
 const REPO='maylonmyn/-MyN-RO-Classic-Idle-Build-Lab';
 const API='https://api.github.com/repos/'+REPO+'/releases/latest';
+const RAW='https://raw.githubusercontent.com/'+REPO+'/main/';
 const $=id=>document.getElementById(id);
 const status=$('updateStatus'),details=$('updateDetails'),download=$('downloadUpdateBtn'),check=$('checkUpdatesBtn');
-if(!status||!check)return;
+const catalogStatus=$('catalogUpdateStatus'),catalogDetails=$('catalogUpdateDetails'),sync=$('syncCatalogBtn');
 let apk={url:'',digest:''};
 function dateBR(value){const d=new Date(value);return Number.isNaN(d.getTime())?'Data não informada':d.toLocaleString('pt-BR',{dateStyle:'medium',timeStyle:'short'});}
 function versionParts(value){return String(value||'').replace(/^v/i,'').split(/[.+-]/).map(x=>parseInt(x,10)||0);}
 function newer(remote,local){const a=versionParts(remote),b=versionParts(local);for(let i=0;i<Math.max(a.length,b.length);i++){if((a[i]||0)>(b[i]||0))return true;if((a[i]||0)<(b[i]||0))return false;}return false;}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function checkUpdates(){
- check.disabled=true;download.classList.add('hidden');apk={url:'',digest:''};status.textContent='Consultando a versão mais recente no GitHub…';details.innerHTML='';
- try{
-  const response=await fetch(API,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
-  if(response.status===404)throw new Error('Ainda não há uma versão publicada na área Releases do GitHub.');
-  if(!response.ok)throw new Error('GitHub respondeu com HTTP '+response.status+'. Tente novamente.');
-  const release=await response.json(),tag=String(release.tag_name||'').replace(/^v/i,'');
-  const asset=(release.assets||[]).find(a=>/\.apk$/i.test(a.name||''));
-  const published=release.published_at||release.created_at;
-  details.innerHTML='<div class="listitem"><b>Versão publicada: '+esc(tag||'não identificada')+'</b><div class="tiny">Data: '+esc(dateBR(published))+'</div><div class="tiny">Release: '+esc(release.name||release.tag_name||'MyN Build Lab')+'</div></div><div class="listitem"><b>Novidades</b><div class="tiny" style="white-space:pre-wrap">'+esc(release.body||'Sem descrição publicada.')+'</div></div>';
-  if(newer(tag,CURRENT_VERSION)){
-   if(!asset)throw new Error('Há uma versão nova, mas a publicação não contém APK.');
-   if(!asset.digest||!/^sha256:[a-f0-9]{64}$/i.test(asset.digest))throw new Error('O APK publicado ainda não tem SHA-256 verificável. Download bloqueado por segurança.');
-   apk={url:asset.browser_download_url,digest:asset.digest.substring(7)};
-   status.textContent='Nova versão disponível: '+tag+'. O arquivo será validado antes de abrir o instalador.';
-   download.classList.remove('hidden');
-  }else status.textContent='Seu aplicativo está atualizado. Versão instalada: '+CURRENT_VERSION+'.';
- }catch(error){status.textContent=error.message||'Não foi possível consultar o GitHub. Verifique sua conexão.';}
- finally{check.disabled=false;}
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('myn-roclassic-updates',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('catalog'))req.result.createObjectStore('catalog');};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('IndexedDB indisponível'));});}
+async function getCatalog(){try{const db=await openDB();const value=await new Promise((resolve,reject)=>{const tx=db.transaction('catalog','readonly');const req=tx.objectStore('catalog').get('catalogo_lab');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();return value;}catch(e){console.warn('Catálogo local atualizado indisponível:',e);return null;}}
+async function saveCatalog(value){const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction('catalog','readwrite');tx.objectStore('catalog').put(value,'catalogo_lab');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Falha ao gravar catálogo'));tx.onabort=()=>reject(tx.error||new Error('Gravação cancelada'));});db.close();}
+async function fetchJson(url,label){const r=await fetch(url,{cache:'no-store',headers:{Accept:'application/json'}});if(!r.ok)throw new Error(label+' — HTTP '+r.status);return r.json();}
+function validateCatalog(manifest,all){
+ if(!manifest||!all||!all.manifesto)throw new Error('Manifesto ou catálogo ausente.');
+ const m=all.manifesto;
+ if(String(m.rev)!==String(manifest.rev)||Number(m.conteudoVersion)!==Number(manifest.conteudoVersion)||String(m.geradoEm)!==String(manifest.geradoEm))throw new Error('O manifesto e o catálogo não pertencem à mesma revisão.');
+ const required={itens:'itens',skills:'skills',classes:'classes',monstros:'monstros',mapas:'mapas',builds:'builds',montagens:'montagens'};
+ for(const [key,field] of Object.entries(required)){if(!Array.isArray(all[key]?.[field]))throw new Error('Estrutura inválida em '+key+'.');const expected=Number(manifest.contagens?.[key]);if(Number.isFinite(expected)&&expected!==all[key][field].length)throw new Error('Contagem divergente em '+key+': esperado '+expected+', recebido '+all[key][field].length+'.');}
+ if(all.itens.itens.length<100||all.skills.skills.length<50||all.classes.classes.length<10)throw new Error('Catálogo incompleto; a versão anterior foi preservada.');
+ return true;
 }
-check.addEventListener('click',checkUpdates);
-download.addEventListener('click',()=>{
+async function syncCatalog(){
+ if(!sync||!catalogStatus)return;
+ sync.disabled=true;catalogStatus.textContent='Consultando manifesto e catálogo mais recente no GitHub…';catalogDetails.innerHTML='';
+ try{
+  const stamp=Date.now();
+  const manifest=await fetchJson(RAW+'manifesto.json?check='+stamp,'Manifesto');
+  const local=window.MYN_CATALOG_META||{};
+  catalogDetails.innerHTML='<div class="listitem"><b>GitHub · conteúdo v'+esc(manifest.conteudoVersion)+'</b><div class="tiny">Revisão: '+esc(manifest.rev)+' · Gerado em: '+esc(dateBR(manifest.geradoEm))+'</div></div><div class="listitem"><b>Instalado neste dispositivo</b><div class="tiny">Conteúdo v'+esc(local.conteudoVersion??'—')+' · Revisão: '+esc(local.rev||'pacote original')+' · Gerado em: '+esc(dateBR(local.geradoEm))+'</div></div>';
+  const same=String(local.rev||'')===String(manifest.rev||'')&&Number(local.conteudoVersion)===Number(manifest.conteudoVersion);
+  if(same){catalogStatus.textContent='A base já está atualizada. Nenhum arquivo precisou ser substituído.';return;}
+  if(Number(manifest.conteudoVersion)<Number(local.conteudoVersion||0)){catalogStatus.textContent='O GitHub apresentou uma versão de conteúdo mais antiga. Atualização bloqueada para evitar regressão.';return;}
+  catalogStatus.textContent='Baixando catálogo completo (aproximadamente 7 MB)…';
+  const all=await fetchJson(RAW+'catalogo_lab.json?check='+stamp,'Catálogo');
+  validateCatalog(manifest,all);
+  await saveCatalog(all);
+  catalogStatus.textContent='Base atualizada e validada com sucesso. Recarregando os dados do aplicativo…';
+  window.MYN_CATALOG_META=all.manifesto;
+  if(typeof window.loadData==='function')await window.loadData();
+  catalogDetails.innerHTML+='<div class="okbox">Atualizado para conteúdo v'+esc(manifest.conteudoVersion)+' · revisão '+esc(manifest.rev)+' · '+esc(dateBR(manifest.geradoEm))+'.</div>';
+  catalogStatus.textContent='Tudo certo! A nova base está ativa neste dispositivo.';
+ }catch(e){catalogStatus.textContent='Não foi possível atualizar a base: '+(e.message||'erro inesperado')+'. A versão anterior foi preservada.';}
+ finally{sync.disabled=false;}
+}
+if(sync)sync.addEventListener('click',syncCatalog);
+if(check&&status){
+ check.addEventListener('click',async()=>{
+  check.disabled=true;download?.classList.add('hidden');apk={url:'',digest:''};status.textContent='Consultando a versão mais recente no GitHub…';details.innerHTML='';
+  try{
+   const release=await fetchJson(API,'GitHub Releases');
+   const tag=String(release.tag_name||'').replace(/^v/i,''),asset=(release.assets||[]).find(a=>/\.apk$/i.test(a.name||''));
+   details.innerHTML='<div class="listitem"><b>Versão publicada: '+esc(tag||'não identificada')+'</b><div class="tiny">Data: '+esc(dateBR(release.published_at||release.created_at))+'</div><div class="tiny">Release: '+esc(release.name||release.tag_name||'MyN Build Lab')+'</div></div><div class="listitem"><b>Novidades</b><div class="tiny" style="white-space:pre-wrap">'+esc(release.body||'Sem descrição publicada.')+'</div></div>';
+   if(newer(tag,CURRENT_VERSION)){
+    if(!asset)throw new Error('Há uma versão nova, mas a publicação não contém APK.');
+    if(!asset.digest||!/^sha256:[a-f0-9]{64}$/i.test(asset.digest))throw new Error('O APK publicado ainda não tem SHA-256 verificável. Download bloqueado por segurança.');
+    apk={url:asset.browser_download_url,digest:asset.digest.substring(7)};
+    status.textContent='Nova versão disponível: '+tag+'. O arquivo será validado antes de abrir o instalador.';
+    download?.classList.remove('hidden');
+   }else status.textContent='Seu aplicativo está atualizado. Versão instalada: '+CURRENT_VERSION+'.';
+  }catch(error){status.textContent=error.message||'Não foi possível consultar o GitHub. Verifique sua conexão.';}
+  finally{check.disabled=false;}
+ });
+}
+if(download)download.addEventListener('click',()=>{
  if(!apk.url||!apk.digest)return;
  if(window.AndroidUpdater&&typeof window.AndroidUpdater.startUpdateDownload==='function'){
   status.textContent='Solicitando download seguro ao Android…';
   window.AndroidUpdater.startUpdateDownload(apk.url,apk.digest);
- }else{
-  status.textContent='Para validar o SHA-256 e preparar a instalação, use a versão APK do MyN. Nenhum download externo foi iniciado.';
- }
+ }else status.textContent='Para validar o SHA-256 e preparar a instalação, use a versão APK do MyN. Nenhum download externo foi iniciado.';
 });
-window.checkMyNUpdates=checkUpdates;
+window.MyNCatalogUpdater={getCatalog,syncCatalog};
+window.checkMyNUpdates=()=>{if(check)check.click();};
 })();
