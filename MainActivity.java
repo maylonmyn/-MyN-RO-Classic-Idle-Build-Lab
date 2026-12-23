@@ -82,9 +82,9 @@ public class MainActivity extends ComponentActivity {
     }
 
     private void pollMyNSmoke(WebView view, int attempt) {
-        String js = "(function(){var d=typeof DB!=='undefined'?DB:null;var detail=document.getElementById('buildDetail');if(d&&d.builds&&d.builds.length&&window.showBuild&&detail){window.showBuild(d.builds[0].id);return JSON.stringify({status:document.getElementById('dbstatus')?.textContent,builds:d.builds.length,classes:d.classes.length,presets:(document.getElementById('classPresets')?.innerText||'').length,detailLength:detail.innerHTML.length,detailHasPre:/<pre/i.test(detail.innerHTML),detailHasProgress:/Progressão completa/.test(detail.innerHTML)});}return JSON.stringify({status:document.getElementById('dbstatus')?.textContent||'aguardando',ready:false});})()";
+        String js = "(function(){var d=typeof DB!=='undefined'?DB:null;var detail=document.getElementById('buildDetail');if(d&&d.builds&&d.builds.length&&window.showBuild&&detail){window.showBuild(d.builds[0].id);return {status:document.getElementById('dbstatus')?.textContent,builds:d.builds.length,classes:d.classes.length,presets:(document.getElementById('classPresets')?.innerText||'').length,detailLength:detail.innerHTML.length,detailHasPre:/<pre/i.test(detail.innerHTML),detailHasProgress:/Progressão completa/.test(detail.innerHTML)};}return {status:document.getElementById('dbstatus')?.textContent||'aguardando',ready:false};})()";
         view.evaluateJavascript(js, value -> {
-            if (value != null && value.contains("\\\"builds\\\":")) {
+            if (value != null && value.contains("\"builds\":")) {
                 Log.i("MYN_SMOKE", value);
             } else if (attempt >= 20) {
                 Log.e("MYN_SMOKE", value == null ? "sem resposta do WebView" : value);
