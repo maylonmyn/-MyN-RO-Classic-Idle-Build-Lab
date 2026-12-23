@@ -104,7 +104,7 @@ public class MainActivity extends ComponentActivity {
                 return false;
             }
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
-                super.onPageStarted(view,url);
+                super.onPageStarted(view,url,favicon);
                 Log.i("MYN_PAGE","started url="+url);
             }
             @Override public void onPageFinished(WebView view, String url) { super.onPageFinished(view,url); boolean smokeHome=getIntent()!=null && getIntent().getBooleanExtra("myn_smoke_home",false); boolean smokeBuild=getIntent()!=null && getIntent().getBooleanExtra("myn_smoke",false); Log.i("MYN_HOME","onPageFinished url="+url+" smokeHome="+smokeHome+" smokeBuild="+smokeBuild); if (smokeBuild) pollMyNSmoke(view,0); else if (smokeHome) pollMyNHomeSmoke(view,0); }
