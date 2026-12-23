@@ -10,7 +10,7 @@ function matchesSlot(x,slot){
 function refresh(){
  if(!DB.itens?.length||!$('gearQuery'))return;
  let list=$('mynItemSuggestions');if(!list){list=document.createElement('datalist');list.id='mynItemSuggestions';$('gearQuery').insertAdjacentElement('afterend',list);$('gearQuery').setAttribute('list','mynItemSuggestions');}
- const slot=$('gearSlot').value,cls=$('calcClass').value,level=num($('gearLevel').value)||num($('p_level').value),hands=$('gearHands')?.value||'all';
+ const slot=$('gearSlot').value,cls=$('p_class')?.value||$('calcClass').value,level=num($('gearLevel').value)||num($('p_level').value),hands=$('gearHands')?.value||'all';
  const className=DB.classes.find(c=>c.id===cls)?.nome||'';
  const items=DB.itens.filter(x=>{
   if(!matchesSlot(x,slot))return false;
