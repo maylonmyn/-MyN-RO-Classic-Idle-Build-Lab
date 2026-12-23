@@ -27,4 +27,11 @@ for(const b of DB.builds){
  if(buildPhases.length && !buildPhases.some(p=>html.includes(p.faseNome||p.fase))) throw Error('Etapas ausentes: '+b.id);
  phases+=buildPhases.length;
 }
+const lordeBuild=DB.builds.find(b=>b.id==='Lord_Knight/espiral-mvp');
+if(!lordeBuild) throw Error('Build de Lorde MVP não foi incluída no catálogo.');
+const lordePhase=DB.montagens.find(p=>p.build==='Lord_Knight/espiral-mvp'&&p.fase==='atual');
+if(!lordePhase||lordePhase.equipamento.length!==7) throw Error('Montagem do Lorde incompleta.');
+context.showBuild('Lord_Knight/espiral-mvp');
+const lordeHtml=$('buildDetail').innerHTML;
+if(!lordeHtml.includes('Comparativo de todas as lanças')||!lordeHtml.includes('Lâmina de Aura')||!lordeHtml.includes('Pilares')) throw Error('Análise de lanças/habilidades do Lorde não foi renderizada.');
 console.log('Renderizador validado: '+DB.builds.length+' builds, '+phases+' montagens; sem blocos JSON brutos.');
