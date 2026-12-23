@@ -116,4 +116,3 @@ jobs:
             grep -Fq '"builds":33' emulator-smoke.log
             grep -Fq '"detailHasPre":false' emulator-smoke.log
             grep -Fq '"detailHasProgress":true' emulator-smoke.log
-            grep -Fq '"detailHasProgress":true' emulator-smoke.log
