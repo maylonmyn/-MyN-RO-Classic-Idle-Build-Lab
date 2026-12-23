@@ -103,7 +103,7 @@ public class MainActivity extends ComponentActivity {
                 }
                 return false;
             }
-            @Override public void onPageFinished(WebView view, String url) { super.onPageFinished(view,url); pollMyNSmoke(view,0); }
+            @Override public void onPageFinished(WebView view, String url) { super.onPageFinished(view,url); if (getIntent()!=null && getIntent().getBooleanExtra("myn_smoke",false)) pollMyNSmoke(view,0); }
         });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage message) {
