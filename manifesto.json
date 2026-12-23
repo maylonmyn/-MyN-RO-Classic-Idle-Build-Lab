@@ -1,8 +1,8 @@
 {
   "v": 1,
-  "rev": "ea90a089b5",
-  "conteudoVersion": 283,
-  "geradoEm": "2026-12-19T15:22:44.860Z",
+  "rev": "myn-lorde-mvp-20261223",
+  "conteudoVersion": 284,
+  "geradoEm": "2026-12-23T08:40:00.000Z",
   "contagens": {
     "monstros": 457,
     "itens": 1821,
@@ -10,10 +10,10 @@
     "skills": 539,
     "classes": 46,
     "guias": 18,
-    "builds": 33,
-    "montagens": 99,
+    "builds": 34,
+    "montagens": 100,
     "sistemas": 26,
-    "patchNotes": 6
+    "patchNotes": 7
   },
   "arquivos": {
     "indice": "indice.json",
