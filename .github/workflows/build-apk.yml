@@ -41,6 +41,9 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Validar JavaScript das melhorias
+        run: node --check myn-enhancements.js
+
       - name: Organizar arquivos Android
         shell: bash
         run: |
