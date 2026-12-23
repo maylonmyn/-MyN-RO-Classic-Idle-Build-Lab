@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const CURRENT_VERSION='1.4.8';
+const CURRENT_VERSION='1.4.9';
 const REPO='maylonmyn/-MyN-RO-Classic-Idle-Build-Lab';
 const API='https://api.github.com/repos/'+REPO+'/releases/latest';
 const DATA_BRANCH='myn/ui-ro-classic-redesign';
