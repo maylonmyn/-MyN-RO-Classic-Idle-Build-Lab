@@ -8,6 +8,7 @@
 - Seletor de equipamento por slot, busca, compatibilidade de classe/nível e filtros de armas de uma ou duas mãos.
 - Detalhes das builds em janela modal, com rolagem interna, fechamento pelo botão, toque fora, ESC e botão Voltar do Android.
 - Comparador de equipamentos sem limite artificial de 50 resultados e autocomplete sem corte de 250 itens.
+- Sugestões de lanças para Perfurar em Espiral priorizam peso (dano) e usam uma mão apenas como desempate, sem privilegiar escudo sobre dano.
 - Teste de emulador atualizado para validar o conteúdo e a abertura efetiva do popup.
 - Validação automática da estrutura do catálogo, recursos locais, sintaxe JavaScript e renderização das builds.
 
