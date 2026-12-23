@@ -33,7 +33,7 @@ window.runOCR=async function(){
 const originalRank=window.rankGear;
 window.rankGear=function(){
  if(!window.DB||!DB.itens?.length){if(originalRank)originalRank();return;}
- const slot=$('gearSlot')?.value||'arma',q=($('gearQuery')?.value||'').trim().toLocaleLowerCase('pt-BR'),mode=$('gearMode')?.value||'damage',compat=$('gearCompat')?.value||'compatible';
+ const slot=$('gearSlot')?.value||'arma',cardSlot=$('gearCardSlot')?.value||'',q=($('gearQuery')?.value||'').trim().toLocaleLowerCase('pt-BR'),mode=$('gearMode')?.value||'damage',compat=$('gearCompat')?.value||'compatible';
  const ch=getChar(),classId=ch?.class||$('p_class')?.value||$('calcClass')?.value||'',cl=DB.classes.find(c=>c.id===classId),className=cl?.nome||'',level=num($('gearLevel')?.value)||num(ch?.level);
  const results=[];
  for(const x of DB.itens){
