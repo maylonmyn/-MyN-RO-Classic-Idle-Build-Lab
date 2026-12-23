@@ -19,8 +19,9 @@ for(const b of DB.builds){
  context.showBuild(b.id);
  const html=$('buildDetail').innerHTML;
  if(!html.includes('Progressão completa')) throw Error('Detalhe incompleto: '+b.id);
- if(/<pre\\b/i.test(html)) throw Error('JSON bruto encontrado: '+b.id);
- const buildPhases=DB.montagens.filter(p=>p.build===b.id);\n if(buildPhases.length && !buildPhases.some(p=>html.includes(p.faseNome||p.fase))) throw Error('Etapas ausentes: '+b.id);
- phases+=DB.montagens.filter(p=>p.build===b.id).length;
+ if(/<pre\b/i.test(html)) throw Error('JSON bruto encontrado: '+b.id);
+ const buildPhases=DB.montagens.filter(p=>p.build===b.id);
+ if(buildPhases.length && !buildPhases.some(p=>html.includes(p.faseNome||p.fase))) throw Error('Etapas ausentes: '+b.id);
+ phases+=buildPhases.length;
 }
 console.log('Renderizador validado: '+DB.builds.length+' builds, '+phases+' montagens; sem blocos JSON brutos.');
