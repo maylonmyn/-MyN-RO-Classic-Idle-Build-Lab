@@ -50,7 +50,7 @@ jobs:
           node --check .github/scripts/validate-catalog.cjs
           node .github/scripts/validate-catalog.cjs
 
-      - name: Organizar arquivos Android
+      - name: Testar renderizador das builds\n        run: node .github/scripts/test-build-renderer.cjs\n\n      - name: Organizar arquivos Android
         shell: bash
         run: |
           set -e
@@ -78,7 +78,38 @@ jobs:
       - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
-          name: MyN-RO-Classic-Idle-Build-Lab-1.4.1
+          name: MyN-RO-Classic-Idle-Build-Lab-1.4.2
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+  emulator-smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar APK compilado
+        uses: actions/download-artifact@v4
+        with:
+          name: MyN-RO-Classic-Idle-Build-Lab-1.4.2
+      - name: Instalar e testar no emulador Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: Pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            set -e
+            adb install app-debug.apk
+            adb shell am force-stop br.com.myn.roclassicidle
+            adb shell am start -n br.com.myn.roclassicidle/.MainActivity
+            sleep 25
+            adb logcat -d -s MYN_SMOKE:I MYN_JS:E AndroidRuntime:E > emulator-smoke.log
+            cat emulator-smoke.log
+            grep -q 'MYN_SMOKE' emulator-smoke.log
+            grep -q '\\"builds\\":33' emulator-smoke.log
+            grep -q '\\"detailHasPre\\":false' emulator-smoke.log
+            grep -q '\\"detailHasProgress\\":true' emulator-smoke.log
+            if grep -q 'FATAL EXCEPTION' emulator-smoke.log; then exit 1; fi
