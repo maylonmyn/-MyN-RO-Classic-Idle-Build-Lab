@@ -123,16 +123,18 @@ jobs:
             adb install app-debug.apk
             adb shell am force-stop br.com.myn.roclassicidle
             adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
-            sleep 25
-            adb logcat -d -s MYN_HOME:V MYN_JS:E AndroidRuntime:E > emulator-home.log
+            sleep 45
+            adb logcat -d -v time MYN_HOME:V MYN_PAGE:V MYN_JS:E AndroidRuntime:E chromium:E > emulator-home.log
+            adb shell screencap -p /sdcard/myn-home.png || true
+            adb pull /sdcard/myn-home.png myn-home.png || true
             cat emulator-home.log
             grep -Fq '"homeActive":true' emulator-home.log
             grep -Fq '"activePage":"home"' emulator-home.log
             grep -Fq '"modalOpen":false' emulator-home.log
             adb shell am force-stop br.com.myn.roclassicidle
             adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke true
-            sleep 25
-            adb logcat -d -s MYN_SMOKE:V MYN_JS:E AndroidRuntime:E > emulator-smoke.log
+            sleep 30
+            adb logcat -d -v time MYN_SMOKE:V MYN_PAGE:V MYN_JS:E AndroidRuntime:E chromium:E > emulator-smoke.log
             cat emulator-smoke.log
             grep -q 'MYN_SMOKE' emulator-smoke.log
             grep -Fq '"builds":34' emulator-smoke.log
@@ -155,3 +157,15 @@ jobs:
             grep -Fq '"progressTab":true' emulator-smoke.log
             grep -Fq '"edenPlanner":true' emulator-smoke.log
             grep -Eq '"edenRewards":[1-9][0-9]*' emulator-smoke.log
+
+      - name: Guardar diagnóstico do emulador
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyN-emulator-audit-${{ github.run_number }}
+          path: |
+            myn-home.png
+            emulator-home.log
+            emulator-smoke.log
+          if-no-files-found: ignore
+          retention-days: 14
