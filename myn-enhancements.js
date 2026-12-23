@@ -66,5 +66,29 @@ window.mynAddGear=function(id,name,slot){
 $('gearLevel')?.addEventListener('focus',()=>{if(!$('gearLevel').value){const c=getChar();if(c?.level)$('gearLevel').value=c.level;}});
 $('calcClass')?.addEventListener('change',()=>setTimeout(()=>window.rankGear(),0));
 $('p_class')?.addEventListener('change',()=>setTimeout(()=>window.rankGear(),0));
-window.addEventListener('load',()=>setTimeout(()=>window.rankGear(),300));
+
+function installStatControls(){
+ const host=$('statsFields');if(!host)return;
+ host.querySelectorAll('.field input[type="number"]').forEach(input=>{
+  if(input.dataset.mynControls)return;input.dataset.mynControls='1';
+  const controls=document.createElement('div');controls.className='row';controls.style.gap='5px';controls.style.marginTop='4px';
+  controls.innerHTML='<button type="button" class="secondary" style="padding:3px 10px" aria-label="Diminuir">−</button><button type="button" class="secondary" style="padding:3px 10px" aria-label="Aumentar">+</button>';
+  const [minus,plus]=controls.querySelectorAll('button');
+  const change=delta=>{input.value=Math.max(0,num(input.value)+delta);input.dispatchEvent(new Event('input',{bubbles:true}));if(typeof window.saveChar==='function')window.saveChar();};
+  minus.addEventListener('click',()=>change(-1));plus.addEventListener('click',()=>change(1));input.insertAdjacentElement('afterend',controls);
+ });
+}
+const statHost=$('statsFields');
+if(statHost&&window.MutationObserver){new MutationObserver(installStatControls).observe(statHost,{childList:true,subtree:true});installStatControls();}
+window.addEventListener('load',()=>{
+ const saved=getChar();
+ if(saved?.class&&$('calcClass')){$('calcClass').value=saved.class;$('calcClass').dispatchEvent(new Event('change'));}
+ installStatControls();setTimeout(()=>window.rankGear(),300);
+});
+$('p_class')?.addEventListener('change',()=>{
+ const value=$('p_class').value;
+ if(value&&$('calcClass')){$('calcClass').value=value;$('calcClass').dispatchEvent(new Event('change'));}
+ setTimeout(()=>window.rankGear(),0);
+});
+
 })();
