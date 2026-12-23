@@ -74,7 +74,7 @@ public class MainActivity extends ComponentActivity {
                 return true;
             }
         });
-        webView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+        webView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0);
         webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { if (webView.canGoBack()) webView.goBack(); else finish(); }
