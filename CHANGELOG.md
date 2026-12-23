@@ -1,3 +1,11 @@
+## 1.4.13 — assistente de escolha de builds
+
+- Novo fluxo guiado em três passos: classe, objetivo e nível.
+- Resultados limitados à classe selecionada; destaca etapa que cobre o nível e informa quando só existe etapa aproximada.
+- Exibe atributos, habilidades e equipamentos registrados na etapa, com atalhos para detalhes/evolução e calculadora.
+- Filtros por objetivo e nome; permite carregar classe e nível do personagem salvo sem sobrescrever a ficha.
+- Mantém lacunas explícitas: não inventa builds para classes sem cadastro e não trata heurística de objetivo como prova de desempenho.
+
 # MyN · RO Classic Idle Build Lab — Histórico de versões
 
 ## 1.4.11 — experiência de builds e recompensas do Éden
