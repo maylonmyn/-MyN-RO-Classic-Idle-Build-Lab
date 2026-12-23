@@ -68,7 +68,8 @@ function loadBuild(){
  const phase=DB.montagens.filter(p=>p.build===id).sort((a,b)=>num(a.niveis?.[1])-num(b.niveis?.[1])).pop();
  if(!phase){alert('Não há montagem desta build na base.');return;}
  const next={};safe(phase.skills).forEach(s=>{next[s.name]=num(s.level)});
- levels=next;write();render();
+ if(phase.job&&DB.classes.some(c=>c.id===phase.job)){currentClass=phase.job;if($('p_class'))$('p_class').value=phase.job;if($('calcClass')){$('calcClass').value=phase.job;$('calcClass').dispatchEvent(new Event('change'));}}
+ levels=next;write();$('mynSkillPoints').value=String(tree.reduce((sum,node)=>sum+(!node.deMissao?num(next[node.skill]):0),0));render();
  $('mynSkillSummary').innerHTML+=' <span class="pill">Distribuição carregada da montagem '+esc(phase.faseNome||phase.fase)+'</span>';
 }
 function init(){
