@@ -37,3 +37,18 @@ plus.handlers.click();
 assert.match(skillEl('mynSkillList').innerHTML,/1\/10/);
 assert.match(skillEl('mynSkillSummary').innerHTML,/saldo não informado/);
 console.log('Skills: ponto adiciona corretamente com saldo não informado e atualiza nível OK.');
+
+const ocrElements=new Map();
+function ocrEl(id){if(!ocrElements.has(id))ocrElements.set(id,element(id));return ocrElements.get(id);}
+['imageInput','ocrBtn','ocrStatus','ocrCandidates'].forEach(ocrEl);
+ocrEl('imageInput').files=[{name:'captura.png'}];
+const canvas={width:0,height:0,getContext(){return {fillStyle:'',fillRect(){},drawImage(){},getImageData:()=>({data:new Uint8ClampedArray(canvas.width*canvas.height*4)}),putImageData(){}};}};
+const ocrCtx={DB:{classes:[{id:'Lord_Knight',nome:'Lorde'}]},console,localStorage:store(),document:{getElementById:id=>ocrElements.get(id)||null,createElement:()=>canvas},MutationObserver:class{observe(){}},createImageBitmap:async()=>({width:320,height:180,close(){}}),window:null,Tesseract:{createWorker:async lang=>({recognize:async()=>({data:{text:'Nick: LordeTeste\nBase Level: 65\nJob Level: 42\nHP: 12000\nSP: 800\nZeny: 15000\nSTR: 79',confidence:95}}),terminate:async()=>{}})}};
+ocrCtx.window=ocrCtx;ocrCtx.window.mynSelectedImage={name:'captura.png'};ocrCtx.addEventListener=()=>{};
+vm.runInNewContext(fs.readFileSync('myn-ocr-character-fix.js','utf8'),ocrCtx,{filename:'myn-ocr-character-fix.js'});
+await ocrCtx.runOCR();
+assert.equal(ocrCtx.mynOcrDraft.name,'LordeTeste');
+assert.equal(ocrCtx.mynOcrDraft.level,'65');
+assert.match(ocrEl('ocrStatus').textContent,/concluída/);
+assert.match(ocrEl('ocrCandidates').innerHTML,/LordeTeste/);
+console.log('OCR: arquivo de imagem processado, Nick e nível extraídos e candidatos renderizados OK.');
