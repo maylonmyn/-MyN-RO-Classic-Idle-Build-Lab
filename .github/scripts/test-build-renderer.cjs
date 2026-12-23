@@ -14,6 +14,9 @@ if(typeof context.renderClassPresets!=='function') throw Error('renderClassPrese
 context.renderClassPresets();
 const presets=$('classPresets').innerHTML;
 if(!presets || !presets.includes('Cavaleiro')) throw Error('Lista de classes não foi renderizada');
+const finalClasses=DB.classes.filter(c=>Number(c.grau)===2);
+if(finalClasses.length!==28) throw Error('Esperadas 28 classes finais, encontradas '+finalClasses.length);
+if((presets.match(/class="listitem"/g)||[]).length!==28) throw Error('A tela deve listar somente as 28 classes finais.');
 let phases=0;
 for(const b of DB.builds){
  context.showBuild(b.id);
