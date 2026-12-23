@@ -5,7 +5,7 @@ plugins {
 android {
     namespace 'br.com.myn.roclassicidle'
     compileSdk 35
-    defaultConfig {
+    signingConfigs {\n        release {\n            storeFile file(System.getenv('MYN_SIGNING_KEYSTORE_PATH') ?: 'release-key.jks')\n            storePassword System.getenv('MYN_SIGNING_STORE_PASSWORD') ?: ''\n            keyAlias System.getenv('MYN_SIGNING_KEY_ALIAS') ?: ''\n            keyPassword System.getenv('MYN_SIGNING_KEY_PASSWORD') ?: ''\n        }\n    }\n    defaultConfig {
         applicationId 'br.com.myn.roclassicidle'
         minSdk 23
         targetSdk 35
