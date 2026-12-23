@@ -102,7 +102,7 @@ jobs:
       - name: Baixar APK compilado
         uses: actions/download-artifact@v4
         with:
-          name: MyN-RO-Classic-Idle-Build-Lab-1.4.9
+          name: MyN-RO-Classic-Idle-Build-Lab-1.4.10
       - name: Instalar e testar no emulador Android
         uses: reactivecircus/android-emulator-runner@v2
         with:
