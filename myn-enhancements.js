@@ -1,11 +1,11 @@
-/* MyN 1.4.1 — melhorias de usabilidade, OCR e seleção de equipamentos. */
+/* MyN 1.4.2 — melhorias de usabilidade, OCR e seleção de equipamentos. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id), arr=v=>Array.isArray(v)?v:[], num=v=>{const n=Number(v);return Number.isFinite(n)?n:0;};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const getChar=()=>{try{return JSON.parse(localStorage.getItem('rocl_char')||'null')}catch(_){return null}};
 function prepare(image){
- const c=document.createElement('canvas'),scale=Math.min(3,Math.max(1.5,1800/Math.max(image.width,image.height)));
+ const c=document.createElement('canvas'),scale=Math.max(0.3,Math.min(2,1600/Math.max(image.width,image.height)));
  c.width=Math.round(image.width*scale);c.height=Math.round(image.height*scale);
  const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(image,0,0,c.width,c.height);
  const f=x.getImageData(0,0,c.width,c.height),d=f.data;
