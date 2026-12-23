@@ -41,6 +41,7 @@ window.rankGear=function(){
   const card=type.includes('carta')||key.includes('carta')||slots.includes('carta');
   const slotOk=slot==='carta'?card:(key.includes(slot)||slots.includes(slot)||(slot==='arma'&&/arma|espada|lança|adaga|machado|cajado|arco/i.test(type)));
   if(!slotOk)continue;
+  if(slot==='carta'&&cardSlot&&!arr(x.encaixaEmChaves).includes(cardSlot))continue;
   if(q&&!JSON.stringify([x.nome,x.id,x.tipo,x.bonus,x.descricao,x.etiquetas]).toLocaleLowerCase('pt-BR').includes(q))continue;
   const cs=arr(x.classes),ck=arr(x.classesChave),classOk=(!cs.length&&!ck.length)||cs.includes(className)||cs.includes(classId)||ck.includes(classId);
   const min=num(x.nivelMin),max=num(x.nivelMax),levelOk=!level||(level>=min&&(!max||level<=max)),hands=$('gearHands')?.value||'all',handOk=slot!=='arma'||hands==='all'||(hands==='two'?!!x.duasMaos:!x.duasMaos),ok=classOk&&levelOk&&handOk;
@@ -52,7 +53,7 @@ window.rankGear=function(){
  results.sort((a,b)=>Number(b.ok)-Number(a.ok)||b.score-a.score||String(a.x.nome).localeCompare(String(b.x.nome),'pt-BR'));
  $('gearResults').innerHTML=results.slice(0,50).map(({x,score,ok,classOk,levelOk,min,max})=>{
   const warnings=[!classOk?'Classe não confirmada':null,!levelOk?'Nível exigido: '+min+(max?'–'+max:'+'):null].filter(Boolean);
-  return '<div class="listitem"><div class="row between"><b>'+esc(x.nome)+'</b><span class="pill">ID '+esc(x.id)+'</span></div><div class="tiny">'+esc(x.tipo)+' · '+esc(x.slotChave||arr(x.slot).join(', '))+' · ATQ '+num(x.atk)+' · DEF '+num(x.def)+' · MATQ '+num(x.matk)+' · encaixes '+num(x.encaixes)+(x.duasMaos?' · duas mãos':' · uma mão')+'</div><div class="tiny">Nível: '+(min||'sem mínimo')+(max?'–'+max:'')+' · '+(ok?'<span class="green">Compatibilidade verificada</span>':'<span class="gold">Verifique restrições</span>')+'</div>'+(warnings.length?'<div class="tiny">'+esc(warnings.join(' · '))+'</div>':'')+'<div class="tiny">Bônus catalogados: '+esc(JSON.stringify(x.bonus||{}))+'</div><div class="tiny">Índice de triagem: '+score.toFixed(1)+' · heurístico, não representa dano real.</div><div class="actions"><button type="button" data-item-id="'+Number(x.id)+'" data-item-name="'+esc(x.nome)+'" data-item-slot="'+esc(x.slotChave||slot)+'">Adicionar à ficha</button></div></div>';
+  return '<div class="listitem"><div class="row between"><b>'+esc(x.nome)+'</b><span class="pill">ID '+esc(x.id)+'</span></div><div class="tiny">'+esc(x.tipo)+' · '+esc(x.slotChave||arr(x.slot).join(', '))+' · ATQ '+num(x.atk)+' · DEF '+num(x.def)+' · MATQ '+num(x.matk)+' · encaixes '+num(x.encaixes)+(x.duasMaos?' · duas mãos':' · uma mão')+(x.encaixaEm?' · carta para '+x.encaixaEm:'')+'</div><div class="tiny">Nível: '+(min||'sem mínimo')+(max?'–'+max:'')+' · '+(ok?'<span class="green">Compatibilidade verificada</span>':'<span class="gold">Verifique restrições</span>')+'</div>'+(warnings.length?'<div class="tiny">'+esc(warnings.join(' · '))+'</div>':'')+'<div class="tiny">Bônus catalogados: '+esc(JSON.stringify(x.bonus||{}))+'</div><div class="tiny">Índice de triagem: '+score.toFixed(1)+' · heurístico, não representa dano real.</div><div class="actions"><button type="button" data-item-id="'+Number(x.id)+'" data-item-name="'+esc(x.nome)+'" data-item-slot="'+esc(slot==='carta'&&cardSlot?('carta ('+cardSlot+')'):(x.slotChave||slot))+'">Adicionar à ficha</button></div></div>';
  }).join('')||'<div class="empty">Nenhum item corresponde aos filtros. Tente mostrar todos ou remova parte da busca.</div>';
  $('gearResults').querySelectorAll('button[data-item-id]').forEach(btn=>btn.addEventListener('click',()=>window.mynAddGear(Number(btn.dataset.itemId),btn.dataset.itemName,btn.dataset.itemSlot)));
 };
@@ -83,14 +84,15 @@ window.mynAddGear=function(id,name,slot){
  const lines=area.value.split(/\r?\n/).filter(Boolean);
  if(lines.some(v=>v.includes('(ID '+id+')'))){$('charMsg').textContent=name+' já está na ficha.';return;}
  const multi=['acessorio','carta','municao'];
- const idx=multi.includes(key)?-1:lines.findIndex(v=>v.toLocaleLowerCase('pt-BR').startsWith(key.toLocaleLowerCase('pt-BR')+':'));
+ const idx=(multi.includes(key)||key.startsWith('carta'))?-1:lines.findIndex(v=>v.toLocaleLowerCase('pt-BR').startsWith(key.toLocaleLowerCase('pt-BR')+':'));
  if(idx>=0)lines[idx]=line;else lines.push(line);area.value=lines.join('\n');
  if(typeof window.saveChar==='function')window.saveChar();
  $('charMsg').textContent=name+' adicionado à ficha. Confira a compatibilidade antes de equipar.';
 };
-['gearLevel','gearCompat'].forEach(id=>$(id)?.addEventListener(id==='gearLevel'?'input':'change',()=>window.rankGear()));
+['gearLevel','gearCompat','gearCardSlot'].forEach(id=>$(id)?.addEventListener(id==='gearLevel'?'input':'change',()=>window.rankGear()));
 $('gearLevel')?.addEventListener('focus',()=>{if(!$('gearLevel').value){const c=getChar();if(c?.level)$('gearLevel').value=c.level;}});
 $('calcClass')?.addEventListener('change',()=>setTimeout(()=>window.rankGear(),0));
+$('gearSlot')?.addEventListener('change',()=>{if($('gearCardSlotWrap'))$('gearCardSlotWrap').style.display=$('gearSlot').value==='carta'?'block':'none';});
 $('p_class')?.addEventListener('change',()=>{if($('calcClass')&&$('calcClass').value!==$('p_class').value){$('calcClass').value=$('p_class').value;$('calcClass').dispatchEvent(new Event('change'));}setTimeout(()=>window.rankGear(),0);});
 
 function installStatControls(){
