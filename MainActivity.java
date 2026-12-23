@@ -121,7 +121,7 @@ public class MainActivity extends ComponentActivity {
         getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){
             @Override public void handleOnBackPressed(){
                 webView.evaluateJavascript("(function(){var m=document.getElementById('mynBuildModal');if(m&&m.classList.contains('open')){var b=document.getElementById('mynBuildClose');if(b)b.click();return 'closed';}return 'normal';})()", value -> {
-                    if ("\\"closed\\"".equals(value)) return;
+                    if ("\"closed\"".equals(value)) return;
                     if(webView.canGoBack())webView.goBack();else finish();
                 });
             }
