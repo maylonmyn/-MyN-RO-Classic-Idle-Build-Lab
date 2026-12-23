@@ -38,8 +38,7 @@ download.addEventListener('click',()=>{
   status.textContent='Solicitando download seguro ao Android…';
   window.AndroidUpdater.startUpdateDownload(apk.url,apk.digest);
  }else{
-  status.textContent='Instalação integrada disponível somente no APK Android. Abrindo o arquivo no navegador.';
-  window.open(apk.url,'_blank','noopener');
+  status.textContent='Para validar o SHA-256 e preparar a instalação, use a versão APK do MyN. Nenhum download externo foi iniciado.';
  }
 });
 window.checkMyNUpdates=checkUpdates;
