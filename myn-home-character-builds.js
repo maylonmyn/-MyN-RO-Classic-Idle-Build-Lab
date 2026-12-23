@@ -58,7 +58,7 @@ function scoreBuild(build,p){
  const equipment=A(phase?.equipamento),current=String(p?.equips||'').toLowerCase();
  const missing=equipment.filter(g=>{const it=A(DB.itens).find(x=>String(x.id)===String(g.id));return !current.includes('(id '+g.id+')')&&!current.includes(String(it?.nome||g.nome||'').toLowerCase());});
  const currentSkills=String(p?.skills||'').toLowerCase();
- const skills=A(phase?.skills),skillGaps=skills.filter(x=>{const sk=A(DB.skills).find(y=>y.id===x.name);const label=(sk?.nome||x.name).toLowerCase();const line=currentSkills.split(/\\r?\\n/).find(l=>l.includes(label)||l.includes(String(x.name).toLowerCase()));const m=line?.match(/(\\d+)\\s*$/);return !m||N(m[1])<N(x.level);});
+ const skills=A(phase?.skills),skillGaps=skills.filter(x=>{const sk=A(DB.skills).find(y=>y.id===x.name);const label=(sk?.nome||x.name).toLowerCase();const line=currentSkills.split(/\r?\n/).find(l=>l.includes(label)||l.includes(String(x.name).toLowerCase()));const m=line?.match(/(\d+)\s*$/);return !m||N(m[1])<N(x.level);});
  const objective=String(p?.goal||'').toLowerCase(),role=A(build.papel).join(' ').toLowerCase();
  let objectiveFit=0;
  if(objective.includes('mvp')&&/mvp|boss|chefe/.test((build.nome+' '+build.resumo+' '+role).toLowerCase()))objectiveFit=8;
