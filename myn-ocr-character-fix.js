@@ -63,7 +63,7 @@ window.runOCR=async function(){
  try{
  $('ocrStatus').textContent='Preparando imagem para leitura…';
  const bitmap=await createImageBitmap(image),canvas=document.createElement('canvas');
- const scale=Math.min(3,Math.max(1.5,1800/Math.max(bitmap.width,bitmap.height)));
+ const scale=Math.max(0.3,Math.min(2,1600/Math.max(bitmap.width,bitmap.height)));
  canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
  const img=ctx.getImageData(0,0,canvas.width,canvas.height),d=img.data;
