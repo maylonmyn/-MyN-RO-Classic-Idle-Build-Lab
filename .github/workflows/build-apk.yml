@@ -52,8 +52,9 @@ jobs:
           node .github/scripts/validate-catalog.cjs
           node .github/scripts/validate-assets.cjs
 
-      - name: Testar renderizador das builds
-        run: node .github/scripts/test-build-renderer.cjs
+      - name: Testar renderizador das builds e dashboard do personagem
+        run: |
+          node .github/scripts/test-build-renderer.cjs
           node .github/scripts/test-character-dashboard.cjs
 
       - name: Organizar arquivos Android
