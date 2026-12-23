@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "source": "iRO Wiki — Eden Group Equipment Quests",
+  "sourceUrl": "https://irowiki.org/wiki/Eden_Equipment",
+  "validation": "Referência externa; ainda não confirmada contra o servidor RO Classic Idle.",
+  "note": "Recompensas de armas variam conforme a classe. Opções Boya por faixa são alternativas, não cumulativas.",
+  "ranges": [
+    {
+      "min": 12,
+      "max": 19,
+      "quest": "Boya A",
+      "items": [
+        5583,
+        2560,
+        15009,
+        2456
+      ]
+    },
+    {
+      "min": 20,
+      "max": 25,
+      "quest": "Boya B",
+      "items": [
+        5583,
+        2560,
+        15009,
+        2456
+      ]
+    },
+    {
+      "min": 26,
+      "max": 32,
+      "quest": "Boya A",
+      "items": [
+        "arma-eden-I",
+        15010,
+        2457
+      ]
+    },
+    {
+      "min": 33,
+      "max": 39,
+      "quest": "Boya B",
+      "items": [
+        "arma-eden-I",
+        15010,
+        2457
+      ]
+    },
+    {
+      "min": 40,
+      "max": 49,
+      "quest": "Boya A",
+      "items": [
+        "arma-eden-II",
+        5583,
+        15011,
+        2458
+      ]
+    },
+    {
+      "min": 50,
+      "max": 59,
+      "quest": "Boya B",
+      "items": [
+        "arma-eden-II",
+        5583,
+        15011,
+        2458
+      ]
+    },
+    {
+      "min": 60,
+      "max": 69,
+      "quest": "Boya C",
+      "items": [
+        "arma-eden-II",
+        5583,
+        15011,
+        2458
+      ]
+    },
+    {
+      "min": 60,
+      "max": 999,
+      "quest": "Instrutor Ur",
+      "requires": "segunda classe ou superior",
+      "items": [
+        "arma-eden-III",
+        18514,
+        15031,
+        2571,
+        2473
+      ]
+    }
+  ]
+}
