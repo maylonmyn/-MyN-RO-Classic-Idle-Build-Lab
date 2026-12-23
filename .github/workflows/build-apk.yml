@@ -9,7 +9,7 @@ on:
       - 'myn/**'
 
 concurrency:
-  group: myn-android-${{ github.event.pull_request.number || github.ref }}
+  group: myn-android-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 permissions:
