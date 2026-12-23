@@ -121,6 +121,7 @@ jobs:
           script: |
             set -e
             adb install app-debug.apk
+            adb logcat -c
             adb shell am force-stop br.com.myn.roclassicidle
             adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
             sleep 45
@@ -128,6 +129,7 @@ jobs:
             adb shell screencap -p /sdcard/myn-home.png || true
             adb pull /sdcard/myn-home.png myn-home.png || true
             cat emulator-home.log
+            grep -Fq 'HOME_OK' emulator-home.log
             grep -Fq '"homeActive":true' emulator-home.log
             grep -Fq '"activePage":"home"' emulator-home.log
             grep -Fq '"modalOpen":false' emulator-home.log
