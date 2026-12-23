@@ -139,7 +139,7 @@ public class MainActivity extends ComponentActivity {
                     request.setDescription("Baixando e validando o pacote Android…");
                     request.setMimeType("application/vnd.android.package-archive");
                     request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                    request.setAllowedOverMetered(true);
+                    if (android.os.Build.VERSION.SDK_INT >= 24) request.setAllowedOverMetered(true);
                     request.setAllowedOverRoaming(false);
                     request.setDestinationInExternalFilesDir(MainActivity.this,Environment.DIRECTORY_DOWNLOADS,"myn-update.apk");
                     pendingDownloadId=downloadManager.enqueue(request);
