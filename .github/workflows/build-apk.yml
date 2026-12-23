@@ -126,7 +126,6 @@ jobs:
             adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
             # Cold start on the software-rendered CI emulator can be very slow.
             # Wait up to 180s for a real HOME_OK signal instead of assuming a fixed startup time.
-            adb logcat -c
             for attempt in $(seq 1 18); do
               sleep 10
               adb logcat -d -v time > emulator-home-all.log
