@@ -37,6 +37,7 @@ function saveMulti(){
  if(typeof window.renderChar==='function')window.renderChar();
 }
 window.saveChar=saveMulti;
+window.restoreMyNCharacters=function(){selected=localStorage.getItem(ACTIVE)||'';refreshPicker();const p=active();if(p)fill(p);else fill(null);};
 function extractFields(raw){
  const t=String(raw||'').replace(/\r/g,'\n'), lines=t.split('\n').map(x=>x.trim()).filter(Boolean);
  const find=(labels,re)=>{for(const line of lines){if(labels.test(line)){const m=line.match(re);if(m)return m[1].replace(/[,.]/g,'')}}return''};
