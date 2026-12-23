@@ -15,7 +15,7 @@ function loadBuild(){
  const level=num($('p_level').value),phase=phases.find(p=>level&&level>=num(p.niveis?.[0])&&level<=num(p.niveis?.[1]))||phases[phases.length-1];
  const a=phase.atributos||{},map={str:a.str??a.for,agi:a.agi,vit:a.vit,int:a.int,dex:a.dex??a.des,luk:a.luk??a.sor};
  Object.entries(map).forEach(([k,v])=>{if(v!==undefined&&$(k+'_base'))$(k+'_base').value=num(v)});
- if(phase.job&&DB.classes.some(c=>c.id===phase.job))$('p_class').value=phase.job;
+ if(phase.job&&DB.classes.some(c=>c.id===phase.job)){$('p_class').value=phase.job;$('p_class').dispatchEvent(new Event('change'));if($('calcClass')){$('calcClass').value=phase.job;$('calcClass').dispatchEvent(new Event('change'));}}
  $('charMsg').textContent='Atributos da etapa '+(phase.faseNome||phase.fase)+' carregados. Confira e salve a ficha.';
  if(window.saveChar)window.saveChar();render();
 }
