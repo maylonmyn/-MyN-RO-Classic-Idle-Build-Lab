@@ -39,6 +39,7 @@ function saveMulti(){
 window.saveChar=saveMulti;
 window.restoreMyNCharacters=function(){selected=localStorage.getItem(ACTIVE)||'';refreshPicker();const p=active();if(p)fill(p);else fill(null);};
 async function ensureTesseract(){if(window.Tesseract)return window.Tesseract;const urls=['https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','https://unpkg.com/tesseract.js@5/dist/tesseract.min.js'];for(const src of urls){try{await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src=src;sc.async=true;sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc)});if(window.Tesseract)return window.Tesseract;}catch(_){}}throw new Error('Não foi possível carregar o mecanismo OCR. Verifique a conexão e tente novamente.');}
+async function decodeImage(file){if(typeof createImageBitmap==='function')return createImageBitmap(file);const url=URL.createObjectURL(file);return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve({width:img.naturalWidth,height:img.naturalHeight,close(){}});};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Não foi possível abrir esta imagem.'));};img.src=url;});}
 function extractFields(raw){
  const t=String(raw||'').replace(/\r/g,'\n'), lines=t.split('\n').map(x=>x.trim()).filter(Boolean);
  const find=(labels,re)=>{for(const line of lines){if(labels.test(line)){const m=line.match(re);if(m)return m[1].replace(/[,.]/g,'')}}return''};
@@ -62,13 +63,13 @@ window.runOCR=async function(){
  btn.disabled=true;let worker;
  try{
  $('ocrStatus').textContent='Preparando imagem para leitura…';
- const bitmap=await createImageBitmap(image),canvas=document.createElement('canvas');
+ const bitmap=await decodeImage(image),canvas=document.createElement('canvas');
  const scale=Math.max(0.3,Math.min(2,1600/Math.max(bitmap.width,bitmap.height)));
  canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
  const img=ctx.getImageData(0,0,canvas.width,canvas.height),d=img.data;
  for(let i=0;i<d.length;i+=4){const g=.299*d[i]+.587*d[i+1]+.114*d[i+2],v=Math.max(0,Math.min(255,(g-128)*1.55+128));d[i]=d[i+1]=d[i+2]=v}ctx.putImageData(img,0,0);
- const T=await ensureTesseract();worker=await T.createWorker('por',1,{logger:m=>{if(m.status)$('ocrStatus').textContent='OCR português: '+m.status+(m.progress?' · '+Math.round(m.progress*100)+'%':'')},workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js',langPath:'https://tessdata.projectnaptha.com/4.0.0'});
+ const T=await ensureTesseract();const options={logger:m=>{if(m.status)$('ocrStatus').textContent='OCR: '+m.status+(m.progress?' · '+Math.round(m.progress*100)+'%':'')},workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',langPath:'https://tessdata.projectnaptha.com/4.0.0'};try{worker=await T.createWorker('por',1,options);}catch(first){$('ocrStatus').textContent='Modelo português indisponível; tentando reconhecimento em inglês…';worker=await T.createWorker('eng',1,options);}
  const result=await worker.recognize(canvas,{tessedit_pageseg_mode:6});
  const data=extractFields(result.data.text||'');window.mynOcrDraft=data;
  const nick=data.name;const found=nick&&readAll().find(p=>norm(p.name)===norm(nick));
