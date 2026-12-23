@@ -10,10 +10,11 @@ function matchesSlot(x,slot){
 function refresh(){
  if(!DB.itens?.length||!$('gearQuery'))return;
  let list=$('mynItemSuggestions');if(!list){list=document.createElement('datalist');list.id='mynItemSuggestions';$('gearQuery').insertAdjacentElement('afterend',list);$('gearQuery').setAttribute('list','mynItemSuggestions');}
- const slot=$('gearSlot').value,cls=$('p_class')?.value||$('calcClass').value,level=num($('gearLevel').value)||num($('p_level').value),hands=$('gearHands')?.value||'all';
+ const slot=$('gearSlot').value,cardSlot=$('gearCardSlot')?.value||'',cls=$('p_class')?.value||$('calcClass').value,level=num($('gearLevel').value)||num($('p_level').value),hands=$('gearHands')?.value||'all';
  const className=DB.classes.find(c=>c.id===cls)?.nome||'';
  const items=DB.itens.filter(x=>{
   if(!matchesSlot(x,slot))return false;
+  if(slot==='carta'&&cardSlot&&!safe(x.encaixaEmChaves).includes(cardSlot))return false;
   const allowed=safe(x.classes),keys=safe(x.classesChave),classOk=!allowed.length&&!keys.length||allowed.includes(cls)||allowed.includes(className)||keys.includes(cls);
   const lvOk=!level||(level>=num(x.nivelMin)&&(!num(x.nivelMax)||level<=num(x.nivelMax)));
   const handOk=slot!=='arma'||hands==='all'||(hands==='two'?!!x.duasMaos:!x.duasMaos);
@@ -23,7 +24,8 @@ function refresh(){
 }
 function bind(){
  if(initialized||!DB.itens?.length)return;initialized=true;
- ['gearSlot','gearCompat','gearHands','gearLevel','calcClass','p_class'].forEach(id=>$(id)?.addEventListener('change',()=>{refresh();if(window.rankGear)window.rankGear()}));
+ ['gearSlot','gearCompat','gearHands','gearCardSlot','gearLevel','calcClass','p_class'].forEach(id=>$(id)?.addEventListener('change',()=>{refresh();if(window.rankGear)window.rankGear()}));
+ $('gearSlot')?.addEventListener('change',()=>{if($('gearCardSlotWrap'))$('gearCardSlotWrap').style.display=$('gearSlot').value==='carta'?'block':'none';refresh();});
  $('gearQuery')?.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{refresh();if(window.rankGear)window.rankGear()},180)});
  refresh();
 }
