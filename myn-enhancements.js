@@ -34,7 +34,7 @@ const originalRank=window.rankGear;
 window.rankGear=function(){
  if(!window.DB||!DB.itens?.length){if(originalRank)originalRank();return;}
  const slot=$('gearSlot')?.value||'arma',q=($('gearQuery')?.value||'').trim().toLocaleLowerCase('pt-BR'),mode=$('gearMode')?.value||'damage',compat=$('gearCompat')?.value||'compatible';
- const ch=getChar(),classId=$('calcClass')?.value||ch?.class||'',cl=DB.classes.find(c=>c.id===classId),className=cl?.nome||'',level=num($('gearLevel')?.value)||num(ch?.level);
+ const ch=getChar(),classId=ch?.class||$('p_class')?.value||$('calcClass')?.value||'',cl=DB.classes.find(c=>c.id===classId),className=cl?.nome||'',level=num($('gearLevel')?.value)||num(ch?.level);
  const results=[];
  for(const x of DB.itens){
   const slots=arr(x.slot).join(' ').toLocaleLowerCase('pt-BR'),key=String(x.slotChave||'').toLocaleLowerCase('pt-BR'),type=String(x.tipo||'').toLocaleLowerCase('pt-BR');
@@ -80,6 +80,7 @@ function installStatControls(){
 }
 const statHost=$('statsFields');
 if(statHost&&window.MutationObserver){new MutationObserver(installStatControls).observe(statHost,{childList:true,subtree:true});installStatControls();}
+const dbStatus=$('dbstatus');if(dbStatus&&window.MutationObserver)new MutationObserver(()=>{if(DB.classes?.length){const saved=getChar();if(saved?.class&&$('calcClass')){$('calcClass').value=saved.class;$('calcClass').dispatchEvent(new Event('change'));}window.rankGear();}}).observe(dbStatus,{childList:true,characterData:true,subtree:true});
 window.addEventListener('load',()=>{
  const saved=getChar();
  if(saved?.class&&$('calcClass')){$('calcClass').value=saved.class;$('calcClass').dispatchEvent(new Event('change'));}
