@@ -47,6 +47,7 @@ public class MainActivity extends ComponentActivity {
     @SuppressLint({"SetJavaScriptEnabled","UnspecifiedRegisterReceiverFlag"})
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        cleanupObsoleteAppFiles(); // Preserva filesDir, bancos, preferências e armazenamento WebView.
         getWindow().setStatusBarColor(android.graphics.Color.rgb(11,18,32));
         getWindow().setNavigationBarColor(android.graphics.Color.rgb(11,18,32));
         downloadManager = (DownloadManager)getSystemService(DOWNLOAD_SERVICE);
@@ -79,6 +80,7 @@ public class MainActivity extends ComponentActivity {
         else registerReceiver(downloadReceiver, filter);
 
         webView = new WebView(this);
+        webView.clearCache(true); // Limpa apenas cache HTTP; não apaga DOM Storage/localStorage.
         setContentView(webView);
         WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
@@ -151,6 +153,39 @@ public class MainActivity extends ComponentActivity {
                     updateMessage("Download iniciado. Você receberá uma notificação quando terminar.");
                 } catch(Exception e) { updateMessage("Não foi possível iniciar o download: "+e.getMessage()); }
             });
+        }
+    }
+
+    /**
+     * Limpeza segura após atualização. Nunca tocar em filesDir, databases, shared_prefs
+     * ou no armazenamento DOM do WebView: ali ficam os personagens e suas builds.
+     */
+    private void cleanupObsoleteAppFiles() {
+        try {
+            deleteCacheContents(getCacheDir());
+            File externalCache = getExternalCacheDir();
+            if (externalCache != null) deleteCacheContents(externalCache);
+            // Remove somente APK temporário antigo; nunca interfere em download recente/em andamento.
+            File downloads = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            File oldApk = downloads == null ? null : new File(downloads, "myn-update.apk");
+            if (oldApk != null && oldApk.isFile()
+                    && System.currentTimeMillis() - oldApk.lastModified() > 24L * 60L * 60L * 1000L) {
+                // A margem de 24h evita tocar em um instalador recém-baixado.
+                oldApk.delete();
+            }
+            Log.i("MYN_MIGRATION", "Limpeza segura concluída; dados dos personagens preservados.");
+        } catch (Exception e) {
+            Log.w("MYN_MIGRATION", "Limpeza de cache parcial; dados persistentes preservados.", e);
+        }
+    }
+    private void deleteCacheContents(File dir) {
+        if (dir == null || !dir.exists() || !dir.isDirectory()) return;
+        File[] children = dir.listFiles();
+        if (children == null) return;
+        for (File child : children) {
+            if (child.isDirectory()) deleteCacheContents(child);
+            // Apaga somente conteúdo sob cacheDir/externalCacheDir.
+            try { child.delete(); } catch (Exception ignored) {}
         }
     }
 
