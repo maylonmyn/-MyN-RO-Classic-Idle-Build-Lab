@@ -40,11 +40,57 @@ for (const b of builds) {
   if (!classIds.has(b.classe)) issues.push('Classe ausente na build ' + b.id + ': ' + b.classe);
   if (!montages.some(m => m.build === b.id)) issues.push('Build sem montagem: ' + b.id);
 }
+const mobIds = unique(arr(data.monstros?.monstros).map(x => String(x.id)), 'monstros');
+const mapIds = unique(arr(data.mapas?.mapas).map(x => String(x.id)), 'mapas');
+const mobsById = new Set(arr(data.monstros?.monstros).map(x => String(x.id)));
+const mapsById = new Set(arr(data.mapas?.mapas).map(x => String(x.id)));
+for (const skill of skills) {
+  for (const cls of arr(skill.classes)) {
+    for (const req of arr(cls.preReq)) {
+      if (!skillIds.has(req.skill)) issues.push('Pré-requisito de habilidade ausente: ' + skill.id + '/' + req.skill);
+    }
+  }
+}
+for (const mob of arr(data.monstros?.monstros)) {
+  for (const map of arr(mob.mapas)) {
+    if (!mapsById.has(String(map.mapa))) issues.push('Mapa ausente na rota do monstro: ' + mob.id + '/' + map.mapa);
+  }
+  for (const drop of arr(mob.drops)) {
+    if (!itemIds.has(String(drop.item))) issues.push('Drop de monstro ausente no catálogo: ' + mob.id + '/' + drop.item);
+  }
+}
+for (const map of arr(data.mapas?.mapas)) {
+  for (const mob of arr(map.monstros)) {
+    if (!mobsById.has(String(mob.mob))) issues.push('Monstro ausente no mapa: ' + map.id + '/' + mob.mob);
+  }
+  for (const item of arr(map.itensDestaque)) {
+    if (!itemIds.has(String(item))) issues.push('Item em destaque ausente no mapa: ' + map.id + '/' + item);
+  }
+}
+for (const build of builds) {
+  for (const phase of arr(build.fases)) {
+    for (const route of arr(phase.rota)) {
+      if (!mapsById.has(String(route.mapa))) issues.push('Mapa ausente na rota da build: ' + build.id + '/' + phase.id + '/' + route.mapa);
+      for (const mob of arr(route.alvos)) {
+        if (!mobsById.has(String(mob))) issues.push('Monstro ausente na rota da build: ' + build.id + '/' + phase.id + '/' + mob);
+      }
+    }
+    for (const gear of [...arr(phase.equipamento), ...arr(phase.cartas)]) {
+      if (!itemIds.has(String(gear.item))) issues.push('Equipamento/carta ausente na build: ' + build.id + '/' + phase.id + '/' + gear.item);
+    }
+  }
+}
 for (const m of montages) {
   if (!buildIds.has(m.build)) issues.push('Montagem órfã: ' + m.build + '/' + m.fase);
   if (m.job && !classIds.has(m.job)) issues.push('Classe de montagem ausente: ' + m.job);
+  const phaseLevels = arr(m.niveis);
+  if (phaseLevels.length !== 2 || Number(phaseLevels[0]) < 1 || Number(phaseLevels[1]) < Number(phaseLevels[0])) issues.push('Faixa de nível inválida na montagem: ' + m.build + '/' + m.fase);
   for (const sk of arr(m.skills)) {
     if (!skillIds.has(sk.name)) issues.push('Skill de montagem ausente: ' + m.build + '/' + m.fase + '/' + sk.name);
+    else {
+      const skill = skills.find(x => x.id === sk.name);
+      if (Number(sk.level) < 1 || Number(sk.level) > Number(skill.nivelMax || 1)) issues.push('Nível de habilidade fora do máximo catalogado: ' + m.build + '/' + m.fase + '/' + sk.name + '/' + sk.level);
+    }
   }
   for (const gear of arr(m.equipamento)) {
     if (!itemIds.has(String(gear.id))) issues.push('Item de montagem ausente: ' + m.build + '/' + m.fase + '/' + gear.id);
