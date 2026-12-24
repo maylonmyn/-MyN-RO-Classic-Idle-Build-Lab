@@ -2,14 +2,14 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const catalog=JSON.parse(fs.readFileSync('catalogo_lab.json','utf8'));
 const DB={itens:catalog.itens.itens,classes:catalog.classes.classes,builds:catalog.builds.builds,montagens:catalog.montagens.montagens};
-const ctx={DB,window:{},console,localStorage:{getItem(){return null;}}};ctx.window=ctx;
+const eden=JSON.parse(fs.readFileSync('myn-eden-rewards.json','utf8'));
+const ctx={DB,window:{},console,localStorage:{getItem(){return null;}},fetch:async()=>({ok:true,json:async()=>eden})};ctx.window=ctx;
 vm.runInNewContext(fs.readFileSync('myn-build-experience.js','utf8'),ctx);
 const api=ctx.MyNBuildExperience;assert.ok(api,'API de experiência carregada');
 async function main(){await api.loadEden();
 assert.equal(api.imageUrl(15009),'','não pode apontar para sprite local inexistente');
 assert.equal(api.imageUrl(0),'','ID inválido não gera imagem');
 for(const b of DB.builds){assert.ok(api.finalPhase(b.id),'build final ausente: '+b.id);}
-const ids=new Set(DB.itens.map(x=>String(x.id)));
 for(const range of [12,20,26,33,40,50,60,70]) {
  const entries=api.edenForLevel(range);assert.ok(entries.length,'faixa Éden ausente '+range);
 }
