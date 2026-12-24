@@ -16,4 +16,5 @@ expect(1422,'Lord_Knight',59,false,'Lança de Caça antes do nível mínimo');
 expect(1422,'Lord_Knight',60,true,'Lança de Caça no nível mínimo');
 expect(1463,'Mage',99,false,'Arma incompatível com a classe');
 expect(999999,'Lord_Knight',99,false,'Item ausente do catálogo');
-console.log('Regras de nível e classe de equipamentos conferidas.');
+for(const phase of data.montagens.montagens){for(const item of (phase.equipamento||[])){const catalog=data.itens.itens.find(x=>String(x.id)===String(item.id));if(!catalog)throw Error('Equipamento ausente: '+item.id);const min=Math.max(Number(item.nivelMin)||0,Number(catalog.nivelMin)||0);const at=gate({id:item.id},phase,min);if(!at.usable)throw Error('Item deveria estar disponível no nível mínimo: '+item.id+' / '+phase.build);if(min>1&&gate({id:item.id},phase,min-1).usable)throw Error('Item liberado antes do nível mínimo: '+item.id+' / '+phase.build);}}
+console.log('Regras de nível e classe conferidas em todas as montagens.');
