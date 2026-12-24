@@ -63,7 +63,7 @@ function addUI(){
  $('mgUseCharacter').addEventListener('click',useCharacter);
  styles();populateClasses();
 }
-function clamp(v){return Math.max(1,Math.min(99,N(v)||1));}
+function clamp(v){const n=N(v);return Number.isInteger(n)&&n>=1&&n<=99?n:1;}
 function safeCharacterLevel(v){const n=N(v);return Number.isInteger(n)&&n>=1&&n<=99?n:1;}
 function populateClasses(){
  const sel=$('mgClass');if(!sel||!window.DB?.classes)return;
