@@ -55,8 +55,14 @@ function scoreBuild(build,p){
  for(const k of Object.keys(target)){if(target[k]>0){distance+=Math.abs(N(stats[k]?.base)-target[k]);provided++;}}
  const level=N(p?.level),range=phase?.niveis||[];
  const inRange=!!phase&&level>=N(range[0])&&level<=N(range[1]);
- const equipment=A(phase?.equipamento),current=String(p?.equips||'').toLowerCase();
- const missing=equipment.filter(g=>{const it=A(DB.itens).find(x=>String(x.id)===String(g.id));return !current.includes('(id '+g.id+')')&&!current.includes(String(it?.nome||g.nome||'').toLowerCase());});
+ const equipment=A(phase?.equipamento),current=String(p?.equips||'').toLowerCase(),job=phase?.job||phase?.classe||'';
+ const locked=equipment.filter(g=>{
+  const it=A(DB.itens).find(x=>String(x.id)===String(g.id));if(!it)return true;
+  const min=Math.max(N(g.nivelMin),N(it.nivelMin)),maxs=[N(g.nivelMax),N(it.nivelMax)].filter(v=>v>0),max=maxs.length?Math.min(...maxs):0;
+  return !job||!A(it.classesChave).includes(job)||level<min||(max&&level>max);
+ });
+ const usable=equipment.filter(g=>!locked.includes(g));
+ const missing=usable.filter(g=>{const it=A(DB.itens).find(x=>String(x.id)===String(g.id));return !current.includes('(id '+g.id+')')&&!current.includes(String(it?.nome||g.nome||'').toLowerCase());});
  const currentSkills=String(p?.skills||'').toLowerCase();
  const savedSkillLevels=(()=>{try{return JSON.parse(localStorage.getItem('myn_skill_levels_'+p.class)||'{}')}catch(_){return {}}})();const skills=A(phase?.skills),skillGaps=skills.filter(x=>{const sk=A(DB.skills).find(y=>y.id===x.name);const label=(sk?.nome||x.name).toLowerCase();const line=currentSkills.split(/\r?\n/).find(l=>l.includes(label)||l.includes(String(x.name).toLowerCase()));const m=line?.match(/(\d+)\s*$/);return Math.max(N(savedSkillLevels[x.name]),N(m?.[1]))<N(x.level);});
  const objective=String(p?.goal||'').toLowerCase(),role=A(build.papel).join(' ').toLowerCase();
@@ -66,7 +72,7 @@ function scoreBuild(build,p){
  if(objective.includes('zeny')&&/farm|zeny|economia/.test((build.nome+' '+build.resumo+' '+role).toLowerCase()))objectiveFit=8;
  if(objective.includes('nível')&&/exp|nivel|progress/.test((build.nome+' '+build.resumo+' '+role).toLowerCase()))objectiveFit=8;
  const score=(build.recomendada?12:0)+(inRange?12:0)+objectiveFit-distance*.12-missing.length*.25-skillGaps.length*.15;
- return {build,phase,score,distance,provided,inRange,missing,skillGaps,target};
+ return {build,phase,score,distance,provided,inRange,missing,locked,skillGaps,target};
 }
 function renderCharacter(p){
  const out=$('mynHomeBuilds');if(!out)return;
@@ -78,8 +84,9 @@ function renderCharacter(p){
  out.innerHTML='<div class="row between"><h3 style="margin:0">Builds para '+E(className)+'</h3><span class="pill">'+builds.length+' catalogada(s)</span></div><p class="tiny">Análise de aderência usando classe, nível, atributos, objetivo, habilidades e equipamentos salvos. A pontuação ordena a compatibilidade com os dados disponíveis; não é simulação de DPS.</p>'+top.map((r,i)=>{
   const b=r.build,ph=r.phase,attrs=Object.entries(r.target).filter(([k,v])=>v>0).map(([k,v])=>'<span class="pill">'+k.toUpperCase()+': '+v+' (ficha '+N(p.stats?.[k]?.base)+')</span>').join('');
   const eq=r.missing.slice(0,4).map(g=>{const it=A(DB.itens).find(x=>String(x.id)===String(g.id));return (g.slot||'Equipamento')+': '+(it?.nome||g.nome||'ID '+g.id)}).join(' · ');
+  const future=r.locked.slice(0,4).map(g=>{const it=A(DB.itens).find(x=>String(x.id)===String(g.id));return (g.slot||'Equipamento')+': '+(it?.nome||g.nome||'ID '+g.id)}).join(' · ');
   const skills=r.skillGaps.slice(0,4).map(x=>{const sk=A(DB.skills).find(y=>y.id===x.name);return (sk?.nome||x.name)+' Nv. '+x.level}).join(' · ');
-  return '<div class="result" style="margin-top:9px"><div class="row between"><b>'+(i===0?'Mais compatível: ':'')+E(b.nome)+'</b><span class="pill">'+(r.inRange?'Etapa do nível atual':'Etapa mais próxima')+'</span></div><div class="tiny">'+E(b.resumo||'')+'</div><div class="tiny">Etapa: '+E(ph?.faseNome||ph?.fase||'sem montagem detalhada')+' · níveis '+E(A(ph?.niveis).join('–')||'não definidos')+'</div><div class="row" style="flex-wrap:wrap;margin-top:6px">'+attrs+'</div>'+(eq?'<div class="tiny" style="margin-top:6px"><b>Equipamentos ainda não identificados na ficha:</b> '+E(eq)+(r.missing.length>4?' · e mais '+(r.missing.length-4):'')+'</div>':'<div class="tiny">Equipamentos desta etapa já aparecem na ficha ou não há itens registrados.</div>')+(skills?'<div class="tiny"><b>Habilidades a conferir:</b> '+E(skills)+(r.skillGaps.length>4?' · e mais '+(r.skillGaps.length-4):'')+'</div>':'')+'<div class="actions"><button type="button" data-build-id="'+E(b.id)+'">Ver build completa e melhorias</button></div></div>';
+  return '<div class="result" style="margin-top:9px"><div class="row between"><b>'+(i===0?'Mais compatível: ':'')+E(b.nome)+'</b><span class="pill">'+(r.inRange?'Etapa do nível atual':'Etapa mais próxima')+'</span></div><div class="tiny">'+E(b.resumo||'')+'</div><div class="tiny">Etapa: '+E(ph?.faseNome||ph?.fase||'sem montagem detalhada')+' · níveis '+E(A(ph?.niveis).join('–')||'não definidos')+'</div><div class="row" style="flex-wrap:wrap;margin-top:6px">'+attrs+'</div>'+(eq?'<div class="tiny" style="margin-top:6px"><b>Equipamentos utilizáveis ainda não identificados na ficha:</b> '+E(eq)+(r.missing.length>4?' · e mais '+(r.missing.length-4):'')+'</div>':'<div class="tiny">Nenhum equipamento utilizável desta etapa está faltando na ficha.</div>')+(future?'<div class="tiny"><b>Futuros ou não confirmados — não equipar agora:</b> '+E(future)+(r.locked.length>4?' · e mais '+(r.locked.length-4):'')+'</div>':'')+(skills?'<div class="tiny"><b>Habilidades a conferir:</b> '+E(skills)+(r.skillGaps.length>4?' · e mais '+(r.skillGaps.length-4):'')+'</div>':'')+'<div class="actions"><button type="button" data-build-id="'+E(b.id)+'">Ver build completa e melhorias</button></div></div>';
  }).join('');
  out.querySelectorAll('button[data-build-id]').forEach(btn=>btn.addEventListener('click',()=>window.showBuild?.(btn.dataset.buildId)));
 }
