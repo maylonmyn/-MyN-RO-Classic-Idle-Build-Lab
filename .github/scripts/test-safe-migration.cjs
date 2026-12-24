@@ -13,6 +13,6 @@ const forbidden=['getFilesDir().delete','deleteDatabase(','deleteSharedPreferenc
 ok(forbidden.every(token=>!java.includes(token)),'nenhuma rotina apaga dados persistentes');
 ok(java.includes('Nunca tocar em filesDir, databases, shared_prefs'),'proteção explícita dos dados persistentes');
 ok(html.includes('myn_characters_v1') || backup.includes('myn_characters_v1'),'chave de personagens reconhecida pelo app');
-ok(sw.includes('myn-rocl-buildlab-v16'),'cache do service worker versionado');
-ok(gradle.includes("versionName '1.4.14'") && gradle.includes('versionCode 28'),'versão Android 1.4.12 configurada');
+ok(sw.includes('myn-rocl-buildlab-v17'),'cache do service worker versionado');
+ok(gradle.includes("versionName '2.0.0'") && gradle.includes('versionCode 29'),'versão Android 2.0.0 configurada');
 console.log('Migração segura validada.');
