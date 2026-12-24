@@ -36,7 +36,7 @@ function ensure(){
 function getPhase(build,p){
  const phases=A(DB.montagens).filter(x=>x.build===build.id);
  if(!phases.length)return null;
- const level=N(p?.level)||1;
+ const rawLevel=N(p?.level),level=Number.isInteger(rawLevel)&&rawLevel>=1&&rawLevel<=99?rawLevel:1;
  return phases.slice().sort((a,b)=>{
   const insideA=level>=N(a.niveis?.[0])&&level<=N(a.niveis?.[1]),insideB=level>=N(b.niveis?.[0])&&level<=N(b.niveis?.[1]);
   if(insideA!==insideB)return insideA?-1:1;
@@ -53,7 +53,7 @@ function scoreBuild(build,p){
  const phase=getPhase(build,p),target=attrsTarget(phase,build),stats=p?.stats||{};
  let distance=0,provided=0;
  for(const k of Object.keys(target)){if(target[k]>0){distance+=Math.abs(N(stats[k]?.base)-target[k]);provided++;}}
- const level=N(p?.level),range=phase?.niveis||[];
+ const rawLevel=N(p?.level),level=Number.isInteger(rawLevel)&&rawLevel>=1&&rawLevel<=99?rawLevel:1,range=phase?.niveis||[];
  const inRange=!!phase&&level>=N(range[0])&&level<=N(range[1]);
  const equipment=A(phase?.equipamento),current=String(p?.equips||'').toLowerCase(),job=phase?.job||phase?.classe||'';
  const locked=equipment.filter(g=>{
