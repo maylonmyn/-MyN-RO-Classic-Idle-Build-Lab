@@ -25,6 +25,9 @@ function refreshPicker(){
 }
 function saveMulti(){
  const p=window.getChar?.();if(!p)return;const nick=clean(p.name);if(!nick){$('charMsg').textContent='Informe o Nick antes de salvar. Cada personagem é identificado pelo Nick.';return;}
+ const baseText=String(p.level??'').trim(),jobText=String(p.joblevel??'').trim(),classData=(window.DB?.classes||[]).find(c=>c.id===p.class),jobMax=Number(classData?.nivelClasseMax)||70;
+ if(baseText&&(!Number.isInteger(Number(baseText))||Number(baseText)<1||Number(baseText)>99)){$('charMsg').textContent='Nível base inválido. Use um valor entre 1 e 99.';return;}
+ if(jobText&&(!Number.isInteger(Number(jobText))||Number(jobText)<1||Number(jobText)>jobMax)){$('charMsg').textContent='Nível de classe inválido para esta classe. O máximo cadastrado é '+jobMax+'.';return;}
  p.name=nick;p.updated=new Date().toISOString();const list=all(),i=list.findIndex(x=>norm(x.name)===norm(nick));
  if(i>=0)list[i]=p;else list.push(p);localStorage.setItem(KEY,JSON.stringify(list));localStorage.setItem('rocl_char',JSON.stringify(p));selected=nick;localStorage.setItem(ACTIVE,nick);refreshPicker();window.MynHomeBuilds?.refresh();$('charMsg').textContent=(i>=0?'Personagem atualizado: ':'Novo personagem cadastrado: ')+nick;window.renderChar?.();
 }
