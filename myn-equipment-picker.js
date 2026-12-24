@@ -12,6 +12,7 @@ function refresh(){
  let list=$('mynItemSuggestions');if(!list){list=document.createElement('datalist');list.id='mynItemSuggestions';$('gearQuery').insertAdjacentElement('afterend',list);$('gearQuery').setAttribute('list','mynItemSuggestions');}
  const slot=$('gearSlot').value,cardSlot=$('gearCardSlot')?.value||'',cls=$('p_class')?.value||$('calcClass').value,level=[num($('gearLevel').value),num($('p_level').value)].find(v=>Number.isInteger(v)&&v>=1&&v<=99)||0,hands=$('gearHands')?.value||'all';
  const className=DB.classes.find(c=>c.id===cls)?.nome||'',levelKnown=level>0,classKnown=!!cls;
+ $('gearQuery').placeholder=levelKnown?'Digite para buscar um item':'Informe o nível atual para filtrar itens';
  const items=DB.itens.filter(x=>{
   if(!matchesSlot(x,slot))return false;
   if(slot==='carta'&&cardSlot&&!safe(x.encaixaEmChaves).includes(cardSlot))return false;
