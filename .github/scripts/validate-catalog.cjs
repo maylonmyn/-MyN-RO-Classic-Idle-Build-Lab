@@ -31,6 +31,17 @@ for (const [key, actual] of Object.entries({
 })) {
   if (expected[key] !== actual) issues.push('Contagem divergente em ' + key + ': manifesto=' + expected[key] + ', real=' + actual);
 }
+const classNames = new Set(classes.map(x => x.nome));
+for (const item of items) {
+  for (const key of arr(item.classesChave)) if (!classMap.has(key)) issues.push('Classe de item ausente: ' + item.id + '/' + key);
+  for (const name of arr(item.classes)) if (!classNames.has(name)) issues.push('Nome de classe de item ausente: ' + item.id + '/' + name);
+}
+for (const skill of skills) {
+  for (const entry of arr(skill.classes)) if (!classMap.has(entry.classe)) issues.push('Classe de habilidade ausente: ' + skill.id + '/' + entry.classe);
+}
+for (const build of builds) {
+  if (!arr(build.papel).length) issues.push('Build sem função catalogada: ' + build.id);
+}
 for (const c of classes) {
   for (const node of arr(c.arvore)) {
     if (!skillIds.has(node.skill)) issues.push('Skill ausente na árvore ' + c.id + ': ' + node.skill);
