@@ -14,5 +14,5 @@ ok(forbidden.every(token=>!java.includes(token)),'nenhuma rotina apaga dados per
 ok(java.includes('Nunca tocar em filesDir, databases, shared_prefs'),'proteção explícita dos dados persistentes');
 ok(html.includes('myn_characters_v1') || backup.includes('myn_characters_v1'),'chave de personagens reconhecida pelo app');
 ok(sw.includes('myn-rocl-buildlab-v16'),'cache do service worker versionado');
-ok(gradle.includes("versionName '1.4.12'") && gradle.includes('versionCode 26'),'versão Android 1.4.12 configurada');
+ok(gradle.includes("versionName '1.4.14'") && gradle.includes('versionCode 28'),'versão Android 1.4.12 configurada');
 console.log('Migração segura validada.');
