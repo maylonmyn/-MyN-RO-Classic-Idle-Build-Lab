@@ -47,6 +47,42 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Validar dados, HTML e recursos locais
+        run: |
+          for f in myn-*.js sw.js; do node --check "$f"; done
+          for f in .github/scripts/*.cjs; do node --check "$f"; done
+          sh -n .github/scripts/android-emulator-smoke.sh
+          node .github/scripts/validate-catalog.cjs
+          node .github/scripts/validate-html.cjs
+          node .github/scripts/validate-assets.cjs
+          node .github/scripts/test-build-renderer.cjs
+          node .github/scripts/test-character-dashboard.cjs
+          node .github/scripts/test-safe-migration.cjs
+          node .github/scripts/test-character-input.cjs
+          node .github/scripts/test-ocr-parser.cjs
+          node .github/scripts/test-build-experience.cjs
+          node .github/scripts/test-guided-build-level-gates.cjs
+          node .github/scripts/test-wiki-details.cjs
+          node .github/scripts/test-local-build-experience.cjs
+
+      - name: Organizar arquivos Android
+        shell: bash
+        run: |
+          set -e
+          mkdir -p app/src/main/java/br/com/myn/roclassicidle
+          mkdir -p app/src/main/res/values app/src/main/res/drawable app/src/main/res/xml
+          mkdir -p app/src/main/assets/www
+          cp AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cp MainActivity.java app/src/main/java/br/com/myn/roclassicidle/MainActivity.java
+          cp styles.xml app/src/main/res/values/styles.xml
+          cp ic_myn.xml app/src/main/res/drawable/ic_myn.xml
+          cp file_paths.xml app/src/main/res/xml/file_paths.xml
+          find . -maxdepth 1 -type f \
+            \( -name "*.json" -o -name "*.html" -o -name "*.js" -o -name "*.css" -o -name "*.webmanifest" -o -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" -o -name "*.svg" -o -name "*.woff" -o -name "*.woff2" -o -name "*.ttf" -o -name "*.otf" \) \
+            -exec cp -t app/src/main/assets/www/ {} +
+          test -f app/src/main/assets/www/index.html
+          if [ -d assets ]; then mkdir -p app/src/main/assets/www/assets; cp -R assets/. app/src/main/assets/www/assets/; fi
+
       - name: Preparar chave privada temporária
         env:
           KEYSTORE: ${{ secrets.MYN_SIGNING_KEYSTORE_BASE64 }}
