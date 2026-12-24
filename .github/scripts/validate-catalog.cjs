@@ -84,12 +84,12 @@ for (const m of montages) {
   if (!buildIds.has(m.build)) issues.push('Montagem órfã: ' + m.build + '/' + m.fase);
   if (m.job && !classIds.has(m.job)) issues.push('Classe de montagem ausente: ' + m.job);
   const phaseLevels = arr(m.niveis);
-  if (phaseLevels.length !== 2 || Number(phaseLevels[0]) < 1 || Number(phaseLevels[1]) < Number(phaseLevels[0])) issues.push('Faixa de nível inválida na montagem: ' + m.build + '/' + m.fase);
+  if (phaseLevels.length !== 2 || !Number.isInteger(Number(phaseLevels[0])) || !Number.isInteger(Number(phaseLevels[1])) || Number(phaseLevels[0]) < 1 || Number(phaseLevels[1]) < Number(phaseLevels[0]) || Number(phaseLevels[1]) > 99) issues.push('Faixa de nível inválida na montagem: ' + m.build + '/' + m.fase);
   for (const sk of arr(m.skills)) {
     if (!skillIds.has(sk.name)) issues.push('Skill de montagem ausente: ' + m.build + '/' + m.fase + '/' + sk.name);
     else {
       const skill = skills.find(x => x.id === sk.name);
-      if (Number(sk.level) < 1 || Number(sk.level) > Number(skill.nivelMax || 1)) issues.push('Nível de habilidade fora do máximo catalogado: ' + m.build + '/' + m.fase + '/' + sk.name + '/' + sk.level);
+      if (!Number.isInteger(Number(sk.level)) || Number(sk.level) < 1 || Number(sk.level) > Number(skill.nivelMax || 1)) issues.push('Nível de habilidade fora do máximo catalogado: ' + m.build + '/' + m.fase + '/' + sk.name + '/' + sk.level);
     }
   }
   for (const gear of arr(m.equipamento)) {
