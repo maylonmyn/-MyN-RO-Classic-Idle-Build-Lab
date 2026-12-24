@@ -90,7 +90,7 @@ window.mynAddGear=function(id,name,slot){
  $('charMsg').textContent=name+' adicionado à ficha. Confira a compatibilidade antes de equipar.';
 };
 ['gearCompat','gearCardSlot'].forEach(id=>$(id)?.addEventListener('change',()=>window.rankGear()));
-$('gearLevel')?.addEventListener('focus',()=>{if(!$('gearLevel').value){const c=getChar(),level=num($('p_level')?.value)||num(c?.level);if(level){$('gearLevel').value=level;$('gearLevel').dataset.auto='1';}}});
+$('gearLevel')?.addEventListener('focus',()=>{if(!$('gearLevel').value){const c=getChar(),level=num($('p_level')?.value)||num(c?.level);if(level){$('gearLevel').value=level;$('gearLevel').dataset.auto='1';window.rankGear();$('gearLevel').dispatchEvent(new Event('change',{bubbles:true}));}}});
 $('gearLevel')?.addEventListener('input',()=>{$('gearLevel').dataset.auto='0';window.rankGear();});
 function syncAutoGearLevel(){const gear=$('gearLevel'),base=$('p_level');if(gear&&base&&(!gear.value||gear.dataset.auto==='1')){gear.value=base.value;gear.dataset.auto='1';}}
 $('p_level')?.addEventListener('input',()=>{syncAutoGearLevel();window.rankGear();});
