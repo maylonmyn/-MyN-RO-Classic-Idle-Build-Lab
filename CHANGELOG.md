@@ -56,3 +56,7 @@
 - Autocomplete de equipamentos e filtros por slot, classe, nível e mãos.
 - Backup local de ficha, distribuições de habilidades e saldos.
 - Cache offline dos recursos locais.
+
+## 1.4.14 — correção de OCR
+
+- Corrigido erro de sintaxe na exportação do parser OCR que bloqueava as validações e a compilação Android.
