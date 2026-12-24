@@ -2,12 +2,12 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const norm=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
 function install(){
  const select=$('p_class'),input=$('mynClassSearch'),list=$('mynClassMatches'),wrap=$('mynClassField');
  if(!select||!input||!list||!wrap||input.dataset.mynBound==='1')return;
  input.dataset.mynBound='1';
- const all=()=>Array.from(select.options).filter(o=>o.value).map(o=>({id:o.value,label:o.textContent.replace(/\\s*\\([^)]*\\)\\s*$/,'').trim()}));
+ const all=()=>Array.from(select.options).filter(o=>o.value).map(o=>({id:o.value,label:o.textContent.replace(/\s*\([^)]*\)\s*$/,'').trim()}));
  function choose(item){select.value=item.id;input.value=item.label;list.classList.add('hidden');select.dispatchEvent(new Event('change',{bubbles:true}));}
  function draw(){
   const q=norm(input.value);
