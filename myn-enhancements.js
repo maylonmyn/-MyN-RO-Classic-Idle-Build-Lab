@@ -34,7 +34,7 @@ const originalRank=window.rankGear;
 window.rankGear=function(){
  if(!window.DB||!DB.itens?.length){if(originalRank)originalRank();return;}
  const slot=$('gearSlot')?.value||'arma',cardSlot=$('gearCardSlot')?.value||'',q=($('gearQuery')?.value||'').trim().toLocaleLowerCase('pt-BR'),mode=$('gearMode')?.value||'damage',compat=$('gearCompat')?.value||'compatible';
- const ch=getChar(),classId=ch?.class||$('p_class')?.value||$('calcClass')?.value||'',cl=DB.classes.find(c=>c.id===classId),className=cl?.nome||'',level=num($('gearLevel')?.value)||num(ch?.level);
+ const ch=getChar(),classId=$('p_class')?.value||$('calcClass')?.value||ch?.class||'',cl=DB.classes.find(c=>c.id===classId),className=cl?.nome||'',level=num($('gearLevel')?.value)||num($('p_level')?.value)||num(ch?.level);
  const results=[];
  for(const x of DB.itens){
   const slots=arr(x.slot).join(' ').toLocaleLowerCase('pt-BR'),key=String(x.slotChave||'').toLocaleLowerCase('pt-BR'),type=String(x.tipo||'').toLocaleLowerCase('pt-BR');
@@ -44,7 +44,7 @@ window.rankGear=function(){
   if(slot==='carta'&&cardSlot&&!arr(x.encaixaEmChaves).includes(cardSlot))continue;
   if(q&&!JSON.stringify([x.nome,x.id,x.tipo,x.bonus,x.descricao,x.etiquetas]).toLocaleLowerCase('pt-BR').includes(q))continue;
   const cs=arr(x.classes),ck=arr(x.classesChave),classOk=(!cs.length&&!ck.length)||cs.includes(className)||cs.includes(classId)||ck.includes(classId);
-  const min=num(x.nivelMin),max=num(x.nivelMax),levelOk=!level||(level>=min&&(!max||level<=max)),hands=$('gearHands')?.value||'all',handOk=slot!=='arma'||hands==='all'||(hands==='two'?!!x.duasMaos:!x.duasMaos),ok=classOk&&levelOk&&handOk;
+  const min=num(x.nivelMin),max=num(x.nivelMax),levelOk=!!level&&level>=min&&(!max||level<=max),hands=$('gearHands')?.value||'all',handOk=slot!=='arma'||hands==='all'||(hands==='two'?!!x.duasMaos:!x.duasMaos),ok=classOk&&levelOk&&handOk;
   if(compat==='compatible'&&!ok)continue;if(!handOk)continue;
   let score=mode==='tank'?num(x.def)*4+num(x.atk)*.12+num(x.matk)*.08:num(x.atk)+num(x.matk)*.8+num(x.def)*.18;
   for(const [k,v] of Object.entries(x.bonus||{})){const rx=mode==='tank'?/(hp|vit|def|resist|reduz|dano.recebido|cura|bloqueio|esquiva)/i:/(atk|matk|dano|crit|skill|for|str|agi|dex|precis|element)/i;const val=typeof v==='number'?v:Number(String(v).match(/[+-]?\d+(?:\.\d+)?/)?.[0]||0);if(rx.test(k))score+=val*(mode==='tank'?4:3);}
@@ -91,6 +91,7 @@ window.mynAddGear=function(id,name,slot){
 };
 ['gearLevel','gearCompat','gearCardSlot'].forEach(id=>$(id)?.addEventListener(id==='gearLevel'?'input':'change',()=>window.rankGear()));
 $('gearLevel')?.addEventListener('focus',()=>{if(!$('gearLevel').value){const c=getChar();if(c?.level)$('gearLevel').value=c.level;}});
+$('p_level')?.addEventListener('input',()=>window.rankGear());
 $('calcClass')?.addEventListener('change',()=>setTimeout(()=>window.rankGear(),0));
 $('gearSlot')?.addEventListener('change',()=>{if($('gearCardSlotWrap'))$('gearCardSlotWrap').style.display=$('gearSlot').value==='carta'?'block':'none';});
 $('p_class')?.addEventListener('change',()=>{if($('calcClass')&&$('calcClass').value!==$('p_class').value){$('calcClass').value=$('p_class').value;$('calcClass').dispatchEvent(new Event('change'));}setTimeout(()=>window.rankGear(),0);});
