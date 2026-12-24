@@ -4,6 +4,7 @@ const gradle=fs.readFileSync('app/build.gradle','utf8');
 const html=fs.readFileSync('index.html','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
 const backup=fs.readFileSync('myn-backup-enhancements.js','utf8');
+const updater=fs.readFileSync('myn-updates.js','utf8');
 function ok(condition,message){if(!condition)throw new Error(message);console.log('OK:',message);}
 ok(java.includes('cleanupObsoleteAppFiles();'),'migração segura executada ao iniciar');
 ok(java.includes('cache_cleanup_2_0_done'),'limpeza temporária limitada à primeira abertura');
@@ -22,6 +23,8 @@ ok(html.includes('id="tools"') && html.includes('Consultor de builds'),'central 
 ok(html.includes('grid-template-columns:repeat(5,1fr)'),'navegação inferior mobile preparada para cinco destinos');
 ok(html.includes('wiki-masthead') && html.includes('wikiClassGallery') && html.includes('myn-wiki-experience.js'),'enciclopédia Wiki integrada ao aplicativo');
 ok(sw.includes("'./myn-guided-build.js'") && sw.includes("'./myn-wiki-experience.js'"),'scripts locais da experiência nova incluídos no cache offline');
+ok(sw.includes("e.request.mode==='navigate'")&&sw.includes("new Response('Offline'"),'fallback offline não devolve HTML como se fosse JSON ou imagem');
+ok(updater.includes('validateCatalog(stored.manifesto,stored)')&&updater.includes('savedVersion>bundledVersion'),'catálogo salvo é validado e comparado com o catálogo do APK');
 ok(html.includes('window.MyNWikiExperience?.render()'),'galeria atualizada depois do carregamento da base local');
 ok(java.includes('onShowFileChooser')&&java.includes('params.createIntent()')&&java.includes('fileCallback.onReceiveValue(result)'),'seletor Android de arquivos conectado ao WebView');
 ok(html.includes('id="mynCameraButton"')&&html.includes('capture="environment"')&&html.includes('id="mynGalleryButton"'),'OCR oferece captura pela câmera e importação de prints');
