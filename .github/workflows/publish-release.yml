@@ -82,6 +82,8 @@ jobs:
             -exec cp -t app/src/main/assets/www/ {} +
           test -f app/src/main/assets/www/index.html
           if [ -d assets ]; then mkdir -p app/src/main/assets/www/assets; cp -R assets/. app/src/main/assets/www/assets/; fi
+          if [ -d icons ]; then mkdir -p app/src/main/assets/www/icons; cp -R icons/. app/src/main/assets/www/icons/; fi
+          test -f app/src/main/assets/www/icons/icon.svg
 
       - name: Preparar chave privada temporária
         env:
