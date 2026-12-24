@@ -6,10 +6,10 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0b1220",
-  "theme_color": "#111827",
+  "background_color": "#090d17",
+  "theme_color": "#090d17",
   "lang": "pt-BR",
-  "description": "Laboratório pessoal de personagem, builds e PvE para RO Classic Idle. Edição MyN.",
+  "description": "Consultor de builds, personagens e catálogo Ragnarok Classic. Edição MyN.",
   "categories": [
     "games",
     "utilities"
