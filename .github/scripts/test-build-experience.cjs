@@ -1,7 +1,8 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),data=JSON.parse(fs.readFileSync('catalogo_lab.json','utf8'));
 const DB={itens:data.itens.itens,classes:data.classes.classes,builds:data.builds.builds,montagens:data.montagens.montagens};
-const c={DB,window:{},console,localStorage:{getItem(){return null;}}};c.window=c;
+const eden=JSON.parse(fs.readFileSync('myn-eden-rewards.json','utf8'));
+const c={DB,window:{},console,localStorage:{getItem(){return null;}},fetch:async()=>({ok:true,json:async()=>eden})};c.window=c;
 vm.runInNewContext(fs.readFileSync('myn-build-experience.js','utf8'),c);
 const a=c.MyNBuildExperience;if(!a)throw Error('API ausente');
 async function main(){await a.loadEden();
