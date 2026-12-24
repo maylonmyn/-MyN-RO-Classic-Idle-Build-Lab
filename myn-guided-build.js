@@ -41,8 +41,8 @@ function addUI(){
   <p class="muted">Informe sua classe, nível atual, objetivo final e função. O laboratório compara as etapas cadastradas e apresenta até duas opções da mesma classe e função.</p>
   <div class="mg-steps"><div class="mg-step"><b>1 · CLASSE</b><span>Somente builds da sua classe.</span></div><div class="mg-step"><b>2 · NÍVEL ATUAL</b><span>O que você pode usar agora.</span></div><div class="mg-step"><b>3 · NÍVEL FINAL</b><span>Onde a build deve chegar.</span></div><div class="mg-step"><b>4 · FUNÇÃO</b><span>Full Suporte ou Full Dano.</span></div></div>
   <div class="fields">
-   <div class="field"><label for="mgClass">Classe atual</label><select id="mgClass"><option value="">Selecione sua classe</option></select></div>
-   <div class="field"><label for="mgLevel">Nível base atual</label><input id="mgLevel" type="number" min="1" max="999" value="1" inputmode="numeric"></div>
+   <div class="field"><label for="mgClass">Classe final da build</label><select id="mgClass"><option value="">Selecione sua classe</option></select></div>
+   <p class="muted" style="font-size:11px;margin:0">Se ainda estiver na primeira classe, escolha a evolução que pretende seguir. O nível do personagem será mantido como nível atual.</p>\n   <div class="field"><label for="mgLevel">Nível base atual</label><input id="mgLevel" type="number" min="1" max="999" value="1" inputmode="numeric"></div>
    <div class="field"><label for="mgTarget">Nível base final desejado</label><input id="mgTarget" type="number" min="1" max="999" value="99" inputmode="numeric"></div>
    <div class="field"><label for="mgRole">Como quer jogar?</label><select id="mgRole"><option value="damage">Full Dano</option><option value="support">Full Suporte</option></select></div>
   </div>
@@ -67,10 +67,10 @@ function populateClasses(){
  const sel=$('mgClass');if(!sel||!window.DB?.classes)return;
  const finals=A(DB.classes).filter(c=>N(c.grau)===2).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
  sel.innerHTML='<option value="">Selecione uma classe</option>'+finals.map(c=>'<option value="'+E(c.id)+'">'+E(c.nome)+'</option>').join('');
- const p=character();if(p?.class&&finals.some(c=>c.id===p.class)){sel.value=p.class;selectedClass=p.class;$('mgLevel').value=clamp(p.level);selectedCurrent=clamp(p.level);}
+ const p=character();if(p){$('mgLevel').value=clamp(p.level);selectedCurrent=clamp(p.level);const final=finals.find(c=>c.id===p.class);if(final){sel.value=final.id;selectedClass=final.id;}else{$('mgStatus').textContent='Nível de '+(p.name||'seu personagem')+' carregado. Escolha a classe final que pretende seguir.';}}
 }
-function character(){try{const p=JSON.parse(localStorage.getItem('rocl_char')||'null');if(p)return p;}catch(_){}try{const a=JSON.parse(localStorage.getItem('myn_characters_v1')||'[]'),n=localStorage.getItem('myn_active_nick');return A(a).find(x=>norm(x.name)===norm(n))||a[0]||null;}catch(_){return null;}}
-function useCharacter(){const p=character();if(!p){$('mgStatus').textContent='Nenhum personagem salvo. Preencha classe e níveis manualmente.';return;}selectedClass=p.class||'';selectedCurrent=clamp(p.level);$('mgClass').value=selectedClass;$('mgLevel').value=selectedCurrent;$('mgTarget').value=Math.max(selectedCurrent,99);selectedTarget=Number($('mgTarget').value);$('mgStatus').textContent='Dados carregados de '+(p.name||'seu personagem')+'. Defina o nível final e a função desejada.';find();}
+function character(){let a=[];try{a=JSON.parse(localStorage.getItem('myn_characters_v1')||'[]');if(!Array.isArray(a))a=[];}catch(_){}const n=localStorage.getItem('myn_active_nick')||'';const active=A(a).find(x=>norm(x.name)===norm(n));if(active)return active;try{const p=JSON.parse(localStorage.getItem('rocl_char')||'null');if(p)return p;}catch(_){}return a[0]||null;}
+function useCharacter(){const p=character();if(!p){$('mgStatus').textContent='Nenhum personagem salvo. Preencha classe e níveis manualmente.';return;}const finals=A(DB.classes).filter(c=>N(c.grau)===2);const final=finals.find(c=>c.id===p.class);selectedClass=final?.id||'';selectedCurrent=clamp(p.level);$('mgClass').value=selectedClass;$('mgLevel').value=selectedCurrent;$('mgTarget').value=Math.max(selectedCurrent,99);selectedTarget=Number($('mgTarget').value);$('mgStatus').textContent='Nível carregado de '+(p.name||'seu personagem')+'. '+(final?'Defina o nível final e a função desejada.':'Escolha a classe final que pretende seguir; a classe atual não será presumida.');find();}
 function phaseAt(build,level){
  const ps=A(DB.montagens).filter(p=>p.build===build.id).sort((a,b)=>N(a.niveis?.[0])-N(b.niveis?.[0]));
  if(!ps.length)return {phase:null,exact:false};
