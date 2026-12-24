@@ -65,6 +65,7 @@ function parse(lines){
   const found=classes.find(c=>{const id=norm(c.id),name=norm(c.nome);return cleanLine===id||cleanLine===name||cleanLine===('classe '+id)||cleanLine===('classe '+name);});
   if(found){result.class=found.id;break;}
  }
+ if(result.class&&result.joblevel){const selected=classes.find(c=>c.id===result.class),maxJob=Number(selected?.nivelClasseMax)||70;if(Number(result.joblevel)>maxJob)delete result.joblevel;}
  return result;
 }
 function combine(a,b){const out={...a};for(const k of ['name','class','level','joblevel','hp','sp','zeny'])if(!out[k]&&b[k])out[k]=b[k];out.stats={...(a.stats||{})};for(const k of Object.keys(b.stats||{}))if(!out.stats[k])out.stats[k]=b.stats[k];return out;}
