@@ -97,14 +97,27 @@ function rankBuild(b){
  if(selectedTarget>=selectedCurrent)score+=5;
  return {b,now,end,score,explicitSupport,explicitDamage};
 }
+function gearEligibility(g,phase,level){
+ const it=A(DB.itens).find(y=>String(y.id)===String(g.id));
+ if(!it)return {usable:false,reason:'Item ausente do catálogo; requisito não confirmado.'};
+ const required=Math.max(N(g.nivelMin),N(it.nivelMin));
+ const job=phase?.job||phase?.classe||selectedClass;
+ const classes=A(it.classesChave);
+ if(!classes.length||!classes.includes(job))return {usable:false,reason:'Classe '+(job||'atual')+' não confirmada para este item.'};
+ if(N(level)<required)return {usable:false,reason:'Requer nível base '+required+'.'};
+ return {usable:true,reason:''};
+}
 function phaseSummary(r,which){
- const x=which==='now'?r.now:r.end,p=x.phase;
+ const x=which==='now'?r.now:r.end,p=x.phase,level=which==='now'?selectedCurrent:selectedTarget;
  if(!p)return '<div class="mg-phase"><b>'+(which==='now'?'AGORA':'NÍVEL FINAL')+'</b>Não há montagem cadastrada.</div>';
  const gear=A(p.equipamento),skills=A(p.skills),attrs=p.atributos||{};
  const tags=Object.entries(attrs).filter(([,v])=>N(v)>0).map(([k,v])=>'<span class="mg-tag">'+E(k.toUpperCase())+' '+E(v)+'</span>').join('');
  const skillText=skills.slice(0,4).map(s=>{const sk=A(DB.skills).find(y=>y.id===s.name);return (sk?.nome||s.name)+' Nv. '+s.level;});
- const itemText=gear.slice(0,5).map(g=>{const it=A(DB.itens).find(y=>String(y.id)===String(g.id));return (g.slot||'Item')+': '+(it?.nome||g.nome||'ID '+g.id);});
- return '<div class="mg-phase"><b>'+(which==='now'?'AGORA · Nv. '+selectedCurrent:'OBJETIVO · Nv. '+selectedTarget)+'</b><div class="mg-meta">'+E(p.faseNome||p.fase||'Etapa')+' · faixa cadastrada '+E(A(p.niveis).join('–')||'não informada')+(x.exact?' · nível coberto':' · etapa mais próxima')+'</div><div class="mg-tags">'+tags+'</div>'+(skillText.length?'<div class="mg-meta"><b>Habilidades:</b> '+E(skillText.join(' · '))+'</div>':'<div class="mg-meta">Habilidades não detalhadas nesta etapa.</div>')+(itemText.length?'<div class="mg-meta"><b>Equipamentos:</b> '+E(itemText.join(' · '))+'</div>':'<div class="mg-meta">Equipamentos não detalhados nesta etapa.</div>')+'</div>';
+ const classified=gear.map(g=>({g,state:gearEligibility(g,p,level)}));
+ const usable=classified.filter(x=>x.state.usable).slice(0,6).map(({g})=>{const it=A(DB.itens).find(y=>String(y.id)===String(g.id));return (g.slot||'Item')+': '+it.nome;});
+ const locked=classified.filter(x=>!x.state.usable).slice(0,6).map(({g,state})=>{const it=A(DB.itens).find(y=>String(y.id)===String(g.id));return (g.slot||'Item')+': '+(it?.nome||g.nome||'ID '+g.id)+' — '+state.reason;});
+ const refLevel=p.nivelBase??A(p.niveis)[1]??'não informado';
+ return '<div class="mg-phase"><b>'+(which==='now'?'AGORA · Nv. '+selectedCurrent:'OBJETIVO · Nv. '+selectedTarget)+'</b><div class="mg-meta">'+E(p.faseNome||p.fase||'Etapa')+' · faixa cadastrada '+E(A(p.niveis).join('–')||'não informada')+(x.exact?' · nível coberto':' · etapa mais próxima')+'</div>'+(tags?'<div class="mg-meta"><b>Atributos registrados na etapa (referência Nv. '+E(refLevel)+'):</b></div><div class="mg-tags">'+tags+'</div>':'')+(skillText.length?'<div class="mg-meta"><b>Habilidades planejadas para a etapa:</b> '+E(skillText.join(' · '))+'</div>':'<div class="mg-meta">Habilidades não detalhadas nesta etapa.</div>')+(usable.length?'<div class="mg-meta"><b>Equipamentos utilizáveis neste nível:</b> '+E(usable.join(' · '))+'</div>':'<div class="mg-meta"><b>Nenhum equipamento confirmado como utilizável neste nível.</b></div>')+(locked.length?'<div class="mg-meta"><b>Futuros ou não confirmados (não considerar equipáveis agora):</b> '+E(locked.join(' · '))+'</div>':'')+'</div>';
 }
 function find(){
  if(!window.DB?.builds||!$('mgResults'))return;
@@ -128,5 +141,5 @@ function init(){if(ready||!window.DB?.classes?.length||!window.DB?.builds)return
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 const status=$('dbstatus');if(status&&window.MutationObserver)new MutationObserver(init).observe(status,{childList:true,characterData:true,subtree:true});
 window.addEventListener('load',init);
-window.MynGuidedBuild={refresh:find,phaseAt,roleMatch};
+window.MynGuidedBuild={refresh:find,phaseAt,roleMatch,gearEligibility,phaseSummary};
 })();
