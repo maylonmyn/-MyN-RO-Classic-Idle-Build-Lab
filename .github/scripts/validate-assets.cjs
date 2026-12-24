@@ -11,11 +11,11 @@ const scripts=[...html.matchAll(/<script[^>]+src=[\"']([^\"']+)/g)].map(x=>x[1])
 const missing=assets.filter(src=>!fs.existsSync(path.resolve(src)));
 for(const src of scripts) if(!fs.existsSync(path.resolve(src))) missing.push(src);
 const uncached=scripts.filter(src=>!assets.includes(src));
-const sourceFiles=['index.html',...fs.readdirSync(process.cwd()).filter(name=>/^myn-.*\\.js$/.test(name)),'sw.js'];
+const sourceFiles=['index.html',...fs.readdirSync(process.cwd()).filter(name=>/^myn-.*\.js$/.test(name)),'sw.js'];
 const dynamicAssetRefs=[];
 for(const source of sourceFiles){
  const body=fs.readFileSync(source,'utf8');
- for(const match of body.matchAll(/['"]((?:\\.\\/)?assets\\/[^'"]+)['"]/g)){
+ for(const match of body.matchAll(/['"]((?:\.\/)?assets\/[^'"]+)['"]/g)){
   const relative=match[1].startsWith('./')?match[1]:'./'+match[1];
   if(!fs.existsSync(path.resolve(relative)))dynamicAssetRefs.push(source+': '+relative);
  }
