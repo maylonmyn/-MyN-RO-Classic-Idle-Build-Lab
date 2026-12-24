@@ -9,6 +9,10 @@ const assets=[...match[1].matchAll(/'([^']+)'/g)].map(x=>x[1]);
 const html=fs.readFileSync('index.html','utf8');
 const scripts=[...html.matchAll(/<script[^>]+src=[\"']([^\"']+)/g)].map(x=>x[1]).filter(src=>src.startsWith('./'));
 const missing=assets.filter(src=>!fs.existsSync(path.resolve(src)));
+if(!assets.includes('./myn-eden-rewards.json'))missing.push('./myn-eden-rewards.json (fora do cache offline)');
+const eden=JSON.parse(fs.readFileSync('myn-eden-rewards.json','utf8'));
+if(!Array.isArray(eden.ranges)||!eden.validation||!String(eden.validation).toLowerCase().includes('não confirmada'))missing.push('myn-eden-rewards.json (estrutura/aviso de validação inválido)');
+
 for(const src of scripts) if(!fs.existsSync(path.resolve(src))) missing.push(src);
 const uncached=scripts.filter(src=>!assets.includes(src));
 const sourceFiles=['index.html',...fs.readdirSync(process.cwd()).filter(name=>/^myn-.*\.js$/.test(name)),'sw.js'];
