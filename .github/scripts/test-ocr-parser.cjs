@@ -25,6 +25,10 @@ assert.equal(parsed.joblevel,'50','nível de classe');
 assert.equal(parsed.hp,'12345','HP');
 assert.equal(parsed.sp,'678','SP');
 assert.equal(parsed.zeny,'1234567','Zeny');
+const invalidLevels=api.parse(['Nick: Teste','Base Level: 150','Job Level: 99','STR 100']);
+assert.equal(invalidLevels.level,undefined,'OCR deve rejeitar nível base acima de 99');
+assert.equal(invalidLevels.joblevel,undefined,'OCR deve rejeitar nível de classe acima de 70');
+assert.equal(invalidLevels.stats.str,undefined,'OCR deve rejeitar atributo base acima de 99');
 assert.deepEqual(JSON.parse(JSON.stringify(parsed.stats)),{
  str:{base:80,bonus:2},agi:{base:45,bonus:1},vit:{base:60},int:{base:20},dex:{base:70,bonus:3},luk:{base:10}
 });
