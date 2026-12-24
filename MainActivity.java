@@ -252,6 +252,9 @@ public class MainActivity extends ComponentActivity {
             install.setDataAndType(content,"application/vnd.android.package-archive");
             install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(install);
+            // O Android pode chamar onResume e onActivityResult ao retornar do instalador.
+            // Limpar a referência antes de sair evita abrir o mesmo instalador repetidamente.
+            pendingInstallFile = null;
             updateMessage("APK validado. Confirme a instalação na tela do Android.");
         } catch(Exception e){Log.e("MYN_UPDATE","Installer launch failed",e);updateMessage("Não foi possível abrir o instalador: "+e.getMessage());}
     }
