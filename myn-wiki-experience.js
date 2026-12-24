@@ -10,7 +10,7 @@ function setCategory(type){
  if(typeof window.searchWiki==='function')window.searchWiki();
 }
 function render(){
- const db=window.DB;if(!db||!db.classes||!db.classes.length){setTimeout(render,250);return;}
+ const db=window.DB;if(!db||!db.classes||!db.classes.length)return;
  const counts={classes:db.classes.length,skills:(db.skills||[]).length,items:(db.itens||[]).length,mobs:(db.monstros||[]).length,maps:(db.mapas||[]).length,builds:(db.builds||[]).length};
  const pairs=[['wikiClassCount',counts.classes],['wikiSkillCount',counts.skills],['wikiItemCount',counts.items],['wikiClassesTile',counts.classes+' registros'],['wikiSkillsTile',counts.skills+' registros'],['wikiItemsTile',counts.items+' registros'],['wikiMobsTile',counts.mobs+' registros'],['wikiMapsTile',counts.maps+' registros'],['wikiBuildsTile',counts.builds+' registros']];
  pairs.forEach(([id,value])=>{const el=$(id);if(el)el.textContent=Number.isFinite(value)?value.toLocaleString('pt-BR'):value;});
