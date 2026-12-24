@@ -41,7 +41,7 @@ function renderWikiDetail(type,index){
  if(type==='classes'){
   const from=list(x.de).map(id=>DB.classes.find(c=>c.id===id)?.nome||id),to=list(x.para).map(id=>DB.classes.find(c=>c.id===id)?.nome||id);
   const tree=list(x.arvore).map(k=>'<li><b>'+esc(k.nome||k.skill)+'</b><span> Nv. máx. '+esc(k.nivelMax??'—')+'</span>'+(list(k.preReq).length?'<small>Pré-requisitos: '+esc(k.preReq.map(p=>(p.skill||p.nome)+' Nv. '+p.nivel).join(', '))+'</small>':'')+'</li>').join('');
-  body=image(x.retrato,x.nome,'wiki-detail-portrait')+'<div class="wiki-detail-meta">'+esc(x.grau===0?'Classe inicial':x.grau===1?'1ª classe':x.grau===2?'2ª classe':'Classe especial')+' · '+esc(x.familia||x.id)+' · nível de classe máximo '+esc(x.nivelClasseMax??'—')+'</div>'+section('Evolução',from.length||to.length?'<p>Vem de: '+esc(from.join(', ')||'—')+'</p><p>Evolui para: '+esc(to.join(', ')||'—')+'</p>':'')+section('Armas permitidas',chips(x.armas))+section('Árvore de habilidades','<ul class="wiki-tree">'+tree+'</ul>');
+  body='<div class="wiki-detail-meta">'+esc(x.grau===0?'Classe inicial':x.grau===1?'1ª classe':x.grau===2?'2ª classe':'Classe especial')+' · '+esc(x.familia||x.id)+' · nível de classe máximo '+esc(x.nivelClasseMax??'—')+'</div>'+section('Evolução',from.length||to.length?'<p>Vem de: '+esc(from.join(', ')||'—')+'</p><p>Evolui para: '+esc(to.join(', ')||'—')+'</p>':'')+section('Armas permitidas',chips(x.armas))+section('Árvore de habilidades','<ul class="wiki-tree">'+tree+'</ul>');
  }else if(type==='skills'){
   const desc=list(x.descricao).length?'<ul>'+lines(x.descricao)+'</ul>':'<p>Descrição não cadastrada.</p>';
   const cls=list(x.classes).map(c=>c.nome||c.classe);
