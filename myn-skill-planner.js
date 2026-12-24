@@ -84,6 +84,7 @@ function init(){
  if(initialized||!DB.classes?.length||!DB.skills?.length)return;initialized=true;
  currentClass=charClass();levels=read();$('mynSkillPoints').value=localStorage.getItem(budgetKey(currentClass))||'0';render();
  $('p_class')?.addEventListener('change',()=>{write();currentClass=charClass();levels=read();$('mynSkillPoints').value=localStorage.getItem(budgetKey(currentClass))||'0';render()});
+ $('p_joblevel')?.addEventListener('input',render);
  $('calcClass')?.addEventListener('change',()=>{if(!$('p_class').value)$('p_class').value=$('calcClass').value;write();currentClass=charClass();levels=read();render()});
  $('mynSkillSearch')?.addEventListener('input',render);
  $('mynSkillPoints')?.addEventListener('input',()=>{localStorage.setItem(budgetKey(currentClass),$('mynSkillPoints').value);render()});
