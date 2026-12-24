@@ -105,10 +105,12 @@ function gearEligibility(g,phase,level){
  const it=A(DB.itens).find(y=>String(y.id)===String(g.id));
  if(!it)return {usable:false,reason:'Item ausente do catálogo; requisito não confirmado.'};
  const required=Math.max(N(g.nivelMin),N(it.nivelMin));
+ const maximums=[N(g.nivelMax),N(it.nivelMax)].filter(v=>v>0),maximum=maximums.length?Math.min(...maximums):0;
  const job=phase?.job||phase?.classe||selectedClass;
  const classes=A(it.classesChave);
  if(!classes.length||!classes.includes(job))return {usable:false,reason:'Classe '+(job||'atual')+' não confirmada para este item.'};
  if(N(level)<required)return {usable:false,reason:'Requer nível base '+required+'.'};
+ if(maximum&&N(level)>maximum)return {usable:false,reason:'Disponível somente até o nível base '+maximum+'.'};
  return {usable:true,reason:''};
 }
 function phaseSummary(r,which){
