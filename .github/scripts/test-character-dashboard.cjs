@@ -8,7 +8,7 @@ function store(seed={}){const m=new Map(Object.entries(seed));return {getItem:k=
 function element(id){return {id,innerHTML:'',textContent:'',value:'',style:{},dataset:{},files:[],handlers:{},addEventListener(n,f){this.handlers[n]=f;},querySelectorAll(){return[];},insertAdjacentElement(_,x){elements.set(x.id,x);}};}
 const elements=new Map();
 const home=element('homeChar');elements.set('homeChar',home);elements.set('dbstatus',element('dbstatus'));
-const chars=[{name:'LordeTeste',class:'Lord_Knight',level:65,joblevel:42,goal:'Preparação para MVP',mode:'Solo',equips:'Arma: Lança de Caça (ID 1422)',skills:'Perfurar em Espiral: 5',stats:{str:{base:79},agi:{base:9},vit:{base:42},int:{base:1},dex:{base:32},luk:{base:1}}},{name:'MagoTeste',class:'Mage',level:30,joblevel:25,goal:'Subir de nível',stats:{}}];
+const chars=[{name:'LordeTeste',class:'Lord_Knight',level:65,joblevel:42,goal:'Preparação para MVP',mode:'Solo',equips:'Arma: Lança de Caça (ID 1422)',skills:'Perfurar em Espiral: 5',stats:{str:{base:79},agi:{base:9},vit:{base:42},int:{base:1},dex:{base:32},luk:{base:1}}},{name:'MagoTeste',class:'Mage',level:30,joblevel:25,goal:'Subir de nível',stats:{}},{name:'SniperTeste',class:'Sniper',level:80,joblevel:45,goal:'Build de arco',stats:{}}];
 const ls=store({myn_characters_v1:JSON.stringify(chars),myn_active_nick:'LordeTeste',rocl_char:JSON.stringify(chars[0])});
 const loadCallbacks=[];
 const ctx={DB,console,localStorage:ls,document:{getElementById:id=>elements.get(id)||null,createElement:()=>{const p=element('');let html='';Object.defineProperty(p,'innerHTML',{get(){return html},set(v){html=v;elements.set('mynHomeBuilds',element('mynHomeBuilds'));elements.set('mynCharacterSelect',element('mynCharacterSelect'));}});return p;}},MutationObserver:class{observe(){}},setTimeout:f=>f(),window:null};
@@ -21,6 +21,10 @@ assert.match(elements.get('mynHomeBuilds').innerHTML,/Etapa do nível atual/);
 ctx.MynHomeBuilds.activate(chars[1]);
 assert.equal(ls.getItem('myn_active_nick'),'MagoTeste');
 assert.equal(JSON.parse(ls.getItem('rocl_char')).name,'MagoTeste');
+ctx.MynHomeBuilds.activate(chars[2]);
+assert.match(elements.get('mynHomeBuilds').innerHTML,/Futuros ou não confirmados — não equipar agora/);
+assert.match(elements.get('mynHomeBuilds').innerHTML,/Luvas de Orleans/);
+assert.equal(JSON.parse(ls.getItem('rocl_char')).name,'SniperTeste');
 console.log('Dashboard: seleção de personagem, builds por classe, etapa por nível e persistência OK.');
 const skillElements=new Map();
 function skillEl(id){if(!skillElements.has(id))skillElements.set(id,element(id));return skillElements.get(id);}
