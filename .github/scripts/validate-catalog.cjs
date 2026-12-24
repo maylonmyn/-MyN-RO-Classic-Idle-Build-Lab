@@ -4,6 +4,11 @@ const path = require('node:path');
 const file = path.join(process.cwd(), 'catalogo_lab.json');
 const data = JSON.parse(fs.readFileSync(file, 'utf8'));
 const issues = [];
+const normalizedSources = [['manifesto','manifesto.json'],['itens','itens.json'],['monstros','monstros.json'],['mapas','mapas.json'],['skills','skills.json'],['classes','classes.json'],['tabelas','tabelas.json'],['builds','builds.json'],['montagens','montagens.json'],['indice','indice.json'],['patch-notes','patch-notes.json']];
+for (const [key, sourceFile] of normalizedSources) {
+  const normalized = JSON.parse(fs.readFileSync(path.join(process.cwd(), sourceFile), 'utf8'));
+  if (JSON.stringify(data[key]) !== JSON.stringify(normalized)) issues.push('Catálogo consolidado desatualizado em relação a ' + sourceFile);
+}
 const arr = value => Array.isArray(value) ? value : [];
 const unique = (values, label) => {
   const seen = new Set();
