@@ -17,7 +17,8 @@ function phaseCard(p){
  const skills=safe(p.skills).map(s=>{const sk=skill(s.name);return (sk?.nome||s.name)+' Nv. '+num(s.level);});
  const gear=safe(p.equipamento).map(g=>{
   const it=item(g.id),cards=safe(g.cartasIds).map(id=>{const c=item(id);return c?(c.nome+' (ID '+id+')'):('ID '+id);});
-  const stats=it?'ATQ '+num(it.atk)+' · DEF '+num(it.def)+' · Peso '+num(it.peso)+' · encaixes '+num(it.encaixes)+' · nível '+num(it.nivelMin):'';
+  const minLevel=Math.max(num(g.nivelMin),num(it?.nivelMin)),maxValues=[num(g.nivelMax),num(it?.nivelMax)].filter(v=>v>0),maxLevel=maxValues.length?Math.min(...maxValues):0;
+  const stats=it?'ATQ '+num(it.atk)+' · DEF '+num(it.def)+' · Peso '+num(it.peso)+' · encaixes '+num(it.encaixes)+' · nível '+(minLevel||'sem mínimo')+(maxLevel?'–'+maxLevel:''):'';
   const src=sourceText(it);
   return '<div class="result"><b>'+esc(g.slot||'Equipamento')+': '+esc(it?.nome||g.nome||('ID '+g.id))+'</b><div class="tiny">ID '+esc(g.id)+' · '+esc(it?.tipo||'')+' · '+esc(stats)+(it?.duasMaos?' · duas mãos':'')+'</div>'+(cards.length?'<div class="tiny">Cartas: '+esc(cards.join(', '))+'</div>':'')+(src?'<div class="tiny">Origem catalogada: '+esc(src)+'</div>':'')+'</div>';
  }).join('');
