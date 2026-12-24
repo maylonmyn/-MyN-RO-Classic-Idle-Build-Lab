@@ -18,6 +18,8 @@ assert(picker.includes('nivelClasseMax')&&picker.includes("$('p_joblevel')"),'li
 assert(html.includes('id="p_joblevel" type="number" min="1" max="70"'),'nível de classe deve ter limite seguro de 70');
 assert(gearPicker.includes('levelKnown=level>0')&&gearPicker.includes("$('p_level')?.addEventListener('input'"),'autocomplete exige nível atual e reage a alterações');
 assert(gearRank.includes("classId=$('p_class')?.value")&&gearRank.includes("num($('p_level')?.value)"),'ranking usa classe e nível atuais ainda não salvos');
+assert(gearRank.includes('syncAutoGearLevel')&&gearRank.includes("gear.dataset.auto==='1'"),'nível automático do equipamento acompanha a troca de personagem');
+assert(ocr.includes("$('p_level').dispatchEvent(new Event('input'"),'troca de personagem atualiza os filtros de nível');
 assert(html.includes('myn-class-search.js')&&html.includes('myn-portuguese-ui.js'),'novos recursos devem ser carregados');
 assert(pt.includes('Configuração')&&pt.includes('Coleta'),'interface deve traduzir termos');
 assert(sw.includes('myn-class-search.js')&&sw.includes('myn-portuguese-ui.js'),'arquivos devem estar no cache offline');
