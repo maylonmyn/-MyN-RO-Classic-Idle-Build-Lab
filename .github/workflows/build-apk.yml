@@ -171,7 +171,7 @@ jobs:
             grep -Fq '"compareTab":true' emulator-smoke.log
             grep -Fq '"progressTab":true' emulator-smoke.log
             grep -Fq '"edenPlanner":true' emulator-smoke.log
-            grep -Eq '"edenRewards":[1-9][0-9]*' emulator-smoke.log
+            grep -Fq '"edenCaveat":true' emulator-smoke.log
 
       - name: Guardar diagnóstico do emulador
         if: always()
