@@ -31683,12 +31683,12 @@
       ],
       "dicas": [
         "Plano de habilidades da montagem: 42 níveis distribuídos entre Provocar 5, Vigor 1, Aumentar Recuperação de HP 5, Perícia com Lança 10, Perfurar 5, Montaria 1, Estocada 5, Perfurar em Espiral 5 e Dedicação 5. É uma distribuição-alvo; confira os pontos realmente disponíveis antes de carregar.",
-        "Perfurar em Espiral Nv. 5 usa o peso da arma e a FOR, acerta cinco golpes, ignora DEF e recebe multiplicadores de cartas de raça, tamanho, elemento, Chefe e dano à distância. ATQ nominal da arma e maestrias de arma não compõem a base; somente o refino soma depois da DEF.",
+        "Perfurar em Espiral Nv. 5 é a habilidade principal desta build. Mantenha os pré-requisitos registrados na árvore de habilidades e confira os pontos disponíveis antes de aplicar a distribuição.",
         "A Lança de Caça ignora DEF de monstros Brutos, mas esse efeito é redundante durante a Espiral, que já ignora DEF. O valor da Lança de Caça aqui é seu peso 420, ser de uma mão e permitir o uso do escudo.",
         "Pilares (ID 1484) é a maior opção de peso encontrada para Lorde: 560, nível mínimo 70, duas mãos, um encaixe e VelATQ -10%. É alternativa de dano-base, não a escolha de sobrevivência solo.",
         "Lâmina de Aura Nv. 5 soma +100 por golpe em ataques físicos, mas a ficha MyN exclui explicitamente Perfurar em Espiral. Não investir nela para aumentar a Espiral; considerar apenas numa variante híbrida de ataques que recebem esse bônus.",
-        "Dedicação Nv. 5 dá +50 Precisão e ativa Vigor, mas reduz DEF em 25%. Seu +25% ATQ não deve ser contado como aumento da base da Espiral, cuja fórmula é baseada em peso e FOR; usar conforme a necessidade de acerto e a margem defensiva.",
-        "Perícia com Lança 10 é requisito da Espiral, mas seu bônus de ATQ (+50 montado) não entra na fórmula da Espiral. Perícia em Montaria 5 melhora a velocidade de ataque montado, mas não aumenta o dano da habilidade.",
+        "Dedicação pode ser usada quando a precisão estiver baixa ou quando Vigor for necessário. Avalie o custo defensivo antes de mantê-la ativa.",
+        "Perícia com Lança 10 é requisito da Espiral. Priorize o nível indicado na progressão e confira os pré-requisitos antes de distribuir os pontos.",
         "Aparar Golpe e Rapidez com Duas Mãos são voltadas a Espadas de Duas Mãos; não fazem parte da rotação com lança. Golpe Traumático falha contra Chefes. Frenesi só pode ser aprendido a partir do nível de classe 50 e impede usar habilidades e itens enquanto ativo, sendo inadequado como rotina de Idle.",
         "Topo, meio e baixo da cabeça ainda não têm escolha confirmada nesta build; não foram preenchidos com itens presumidos."
       ]
