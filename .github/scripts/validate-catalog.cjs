@@ -36,6 +36,10 @@ for (const [key, actual] of Object.entries({
 })) {
   if (expected[key] !== actual) issues.push('Contagem divergente em ' + key + ': manifesto=' + expected[key] + ', real=' + actual);
 }
+for (const item of items) {
+  const minLevel = Number(item.nivelMin) || 0, maxLevel = Number(item.nivelMax) || 0;
+  if (minLevel > 99 || maxLevel > 99 || (maxLevel > 0 && minLevel > maxLevel)) issues.push('Requisito de nível inválido no item: ' + item.id);
+}
 const classNames = new Set(classes.map(x => x.nome));
 for (const item of items) {
   for (const key of arr(item.classesChave)) if (!classMap.has(key)) issues.push('Classe de item ausente: ' + item.id + '/' + key);
