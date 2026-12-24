@@ -43,9 +43,9 @@ function parse(lines){
   const ignored=new Set(['status','personagem','atributos','atributo','equipamentos','habilidades','inventario','zeny','hp','sp','classe','nivel','base','job','basic','character','information','informacoes']);
   const known=(window.DB?.classes||[]).flatMap(x=>[norm(x.id),norm(x.nome)]);
   for(const line of lines.slice(0,6)){
-   const candidate=clean(line.trim().split(/\\s{2,}/)[0]);
-   const letters=(candidate.match(/[\\p{L}]/gu)||[]).length;
-   if(candidate.length>=3&&candidate.length<=24&&letters>=3&&!ignored.has(norm(candidate))&&!known.includes(norm(candidate))&&!/\\d/.test(candidate)){result.name=candidate;break;}
+   const candidate=clean(line.trim().split(/\s{2,}/)[0]);
+   const letters=(candidate.match(/[\p{L}]/gu)||[]).length;
+   if(candidate.length>=3&&candidate.length<=24&&letters>=3&&!ignored.has(norm(candidate))&&!known.includes(norm(candidate))&&!/\d/.test(candidate)){result.name=candidate;break;}
   }
  }
  const scalar=[
