@@ -175,25 +175,29 @@ public class MainActivity extends ComponentActivity {
     }
 
     /**
-     * Limpeza segura após atualização. Nunca tocar em filesDir, databases, shared_prefs
-     * ou no armazenamento DOM do WebView: ali ficam os personagens e suas builds.
+     * Limpeza temporária única da versão 2.0.0.
+     * Não apaga filesDir, bancos, preferências do usuário ou o armazenamento DOM do WebView.
+     * A única preferência gravada é a flag técnica desta migração.
      */
-    private void cleanupObsoleteAppFiles() {
+    private boolean cleanupObsoleteAppFiles() {
+        android.content.SharedPreferences migration = getSharedPreferences("myn_migration", MODE_PRIVATE);
+        if (migration.getBoolean("cache_cleanup_2_0_done", false)) return false;
         try {
             deleteCacheContents(getCacheDir());
             File externalCache = getExternalCacheDir();
             if (externalCache != null) deleteCacheContents(externalCache);
-            // Remove somente APK temporário antigo; nunca interfere em download recente/em andamento.
             File downloads = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
             File oldApk = downloads == null ? null : new File(downloads, "myn-update.apk");
             if (oldApk != null && oldApk.isFile()
                     && System.currentTimeMillis() - oldApk.lastModified() > 24L * 60L * 60L * 1000L) {
-                // A margem de 24h evita tocar em um instalador recém-baixado.
                 oldApk.delete();
             }
-            Log.i("MYN_MIGRATION", "Limpeza segura concluída; dados dos personagens preservados.");
+            migration.edit().putBoolean("cache_cleanup_2_0_done", true).apply();
+            Log.i("MYN_MIGRATION", "Limpeza temporária única concluída; dados dos personagens preservados.");
+            return true;
         } catch (Exception e) {
             Log.w("MYN_MIGRATION", "Limpeza de cache parcial; dados persistentes preservados.", e);
+            return false;
         }
     }
     private void deleteCacheContents(File dir) {
