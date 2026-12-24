@@ -1,11 +1,23 @@
 # MyN · RO Classic Idle Build Lab — Histórico de versões
 
+## 2.0.1 — Auditoria e correções finais
+
+- Recomendações de equipamento agora respeitam classe e nível base válido (1–99), separando itens futuros ou fora da faixa.
+- Nível de classe acompanha o limite registrado para a classe; OCR e salvamento rejeitam níveis incompatíveis.
+- Busca de classes normaliza acentos e atualiza o limite de nível de classe.
+- Catálogo consolidado é validado contra todos os arquivos normalizados; requisitos de itens, classes, habilidades, pré-requisitos, mapas, monstros e builds são conferidos.
+- Catálogo salvo no aparelho é validado antes de ser preferido ao pacote do APK; fallback offline não entrega HTML como JSON ou imagem.
+- Comparações de equipamento usam apenas dados locais e deixam de apresentar fórmulas de dano não necessárias.
+- Referência do Éden permanece identificada como não confirmada para o servidor RO Classic Idle e aceita somente níveis base até 99.
+- Auditoria de HTML, IDs, recursos locais, scripts e arquivo de smoke Android adicionada; release assinado prepara os mesmos recursos do APK de teste.
+- Cache offline v20; versão Android 2.0.1 (versionCode 30).
+
 ## 2.0.0 — Reconstrução da experiência
 - Nova identidade visual e navegação principal com foco no consultor de builds.
 - Nova central inicial com personagem ativo, próximo passo, métricas do catálogo e estado dos dados.
 - Ferramentas secundárias reorganizadas em uma central própria.
 - Navegação móvel inferior com suporte à área segura do Android.
-- Cache offline atualizado para v18; versão Android 2.0.0 (versionCode 29).
+- Cache offline atualizado para v19; versão Android 2.0.0 (versionCode 29).
 - Enciclopédia reorganizada por categoria, com páginas de detalhes para classes, skills, itens, monstros, mapas e builds.
 - Retratos e ícones da Wiki associados aos registros quando disponíveis.
 - Consultor separa equipamentos utilizáveis no nível atual dos itens futuros ou incompatíveis por classe.
