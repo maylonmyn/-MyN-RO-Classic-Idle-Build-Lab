@@ -3,6 +3,9 @@ const ocr=fs.readFileSync('myn-ocr-character-fix.js','utf8');
 const picker=fs.readFileSync('myn-class-search.js','utf8');
 const gearPicker=fs.readFileSync('myn-equipment-picker.js','utf8');
 const gearRank=fs.readFileSync('myn-enhancements.js','utf8');
+const skillPlanner=fs.readFileSync('myn-skill-planner.js','utf8');
+const guided=fs.readFileSync('myn-guided-build.js','utf8');
+const buildCatalog=fs.readFileSync('myn-build-catalog.js','utf8');
 const pt=fs.readFileSync('myn-portuguese-ui.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
@@ -12,6 +15,8 @@ assert(ocr.includes("tessedit_pageseg_mode:'11'")&&ocr.includes("tessedit_pagese
 assert(ocr.includes('Nick identificado')&&ocr.includes('myn_characters_v1'),'OCR deve identificar personagem pelo Nick');
 assert(ocr.includes('campos não reconhecidos foram mantidos'),'OCR deve preservar campos não lidos');
 assert(ocr.includes('Nível base inválido')&&ocr.includes('Nível de classe inválido')&&ocr.includes('nivelClasseMax'),'salvamento deve bloquear níveis incompatíveis com o catálogo local');
+assert(skillPlanner.includes('não confirma disponibilidade atual')&&skillPlanner.includes('Job Level'),'planejador deve distinguir plano de habilidades de pontos disponíveis');
+assert(guided.includes('confirme Job Level, pré-requisitos e saldo de pontos')&&buildCatalog.includes('Níveis de habilidade são metas da etapa'),'builds devem identificar habilidades como metas, não uso confirmado');
 assert(picker.includes("startsWith(q)")&&picker.includes("mynClassMatches"),'seletor deve filtrar conforme digitação');
 assert(picker.includes("replace(/[\\u0300-\\u036f]/g")&&picker.includes("replace(/\\s*\\([^)]*\\)\\s*$/"),'seletor deve normalizar acentos e rótulos de classe');
 assert(picker.includes('nivelClasseMax')&&picker.includes("$('p_joblevel')"),'limite de nível de classe deve acompanhar a classe escolhida');
