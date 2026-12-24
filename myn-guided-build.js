@@ -94,9 +94,12 @@ function rankBuild(b){
  let score=(now.exact?30:0)+(end.exact?30:0);
  if(selectedRole==='support')score+=explicitSupport?30:0;
  else score+=explicitDamage?20:0;
+ const currentGearTotal=now.phase?A(now.phase.equipamento).length:0;
+ const currentGearUsable=now.phase?A(now.phase.equipamento).filter(g=>gearEligibility(g,now.phase,selectedCurrent).usable).length:0;
  if(now.phase&&end.phase&&now.phase.id===end.phase.id)score+=5;
+ score+=currentGearUsable*2;
  if(selectedTarget>=selectedCurrent)score+=5;
- return {b,now,end,score,explicitSupport,explicitDamage};
+ return {b,now,end,score,explicitSupport,explicitDamage,currentGearUsable,currentGearTotal};
 }
 function gearEligibility(g,phase,level){
  const it=A(DB.itens).find(y=>String(y.id)===String(g.id));
@@ -133,7 +136,7 @@ function find(){
  $('mgCount').textContent=filtered.length+' opção(ões) encontradas';
  $('mgResults').innerHTML=filtered.map((x,i)=>{
   const b=x.b;
-  return '<article class="mg-build '+(i===0?'best':'')+'"><div class="row between"><h3>'+(i===0?'★ Opção 1 · ':'Opção 2 · ')+E(b.nome)+'</h3><span class="pill">'+E(roleLabel())+'</span></div><div class="mg-meta">'+E(cls?.nome||selectedClass)+' · '+E(A(b.papel).join(' · ')||'Papel não especificado')+'</div>'+(b.resumo?'<p class="mg-why">'+E(b.resumo)+'</p>':'')+phaseSummary(x,'now')+phaseSummary(x,'end')+'<div class="mg-why"><b>Por que foi selecionada:</b> '+(x.now.exact?'tem etapa para o nível atual':'usa a etapa mais próxima do nível atual')+'; '+(x.end.exact?'tem etapa para o nível final':'usa a etapa mais próxima do nível final')+'.</div><div class="mg-actions"><button type="button" data-open="'+E(b.id)+'">Ver build e mudanças</button><button type="button" class="secondary" data-calc="'+E(b.id)+'">Simular build</button></div></article>';
+  return '<article class="mg-build '+(i===0?'best':'')+'"><div class="row between"><h3>'+(i===0?'★ Opção 1 · ':'Opção 2 · ')+E(b.nome)+'</h3><span class="pill">'+E(roleLabel())+'</span></div><div class="mg-meta">'+E(cls?.nome||selectedClass)+' · '+E(A(b.papel).join(' · ')||'Papel não especificado')+'</div>'+(b.resumo?'<p class="mg-why">'+E(b.resumo)+'</p>':'')+phaseSummary(x,'now')+phaseSummary(x,'end')+'<div class="mg-why"><b>Por que foi selecionada:</b> '+(x.now.exact?'tem etapa para o nível atual':'usa a etapa mais próxima do nível atual')+'; '+(x.end.exact?'tem etapa para o nível final':'usa a etapa mais próxima do nível final')+'; '+x.currentGearUsable+' de '+x.currentGearTotal+' equipamentos compatíveis com o nível atual.</div><div class="mg-actions"><button type="button" data-open="'+E(b.id)+'">Ver build e mudanças</button><button type="button" class="secondary" data-calc="'+E(b.id)+'">Simular build</button></div></article>';
  }).join('')||'<div class="empty">Nenhuma build desta função foi catalogada para esta classe. O catálogo não será completado com dados inventados.</div>';
  $('mgResults').querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{if(window.showBuild)window.showBuild(b.dataset.open);else window.go?.('builds');}));
  $('mgResults').querySelectorAll('[data-calc]').forEach(b=>b.addEventListener('click',()=>{const x=A(DB.builds).find(v=>v.id===b.dataset.calc);window.go?.('calculator');if(x&&$('calcClass')){$('calcClass').value=x.classe;$('calcClass').dispatchEvent(new Event('change'));setTimeout(()=>{if($('calcBuild')){$('calcBuild').value=x.id;window.loadBuildCalc?.();}},0);}}));
