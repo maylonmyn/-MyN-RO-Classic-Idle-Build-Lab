@@ -49,8 +49,8 @@ function render(){
  if(!cl){$('mynSkillSummary').textContent='Selecione uma classe válida na ficha do personagem.';$('mynSkillList').innerHTML='';return;}
  tree=classTree(cl).filter(n=>n.aceitaPeloMotor!==false);
  const query=($('mynSkillSearch').value||'').trim().toLocaleLowerCase('pt-BR');
- const used=pointsUsed(),available=num($('mynSkillPoints').value),spent=tree.filter(n=>!n.deMissao).reduce((s,n)=>s+num(levels[n.skill]),0);
- $('mynSkillSummary').innerHTML='<b>'+esc(cl.nome)+'</b> · '+tree.length+' habilidades na árvore · '+spent+' ponto(s) distribuído(s) · '+(available===0?'saldo não informado; distribuição liberada sem bloqueio de orçamento.':(available>=spent?(available-spent)+' ponto(s) restante(s).':'Orçamento excedido em '+(spent-available)+' ponto(s).'));
+ const used=pointsUsed(),available=num($('mynSkillPoints').value),spent=tree.filter(n=>!n.deMissao).reduce((s,n)=>s+num(levels[n.skill]),0),jobLevel=num($('p_joblevel')?.value),jobInfo=jobLevel?'Job Level '+jobLevel+' informado. ':'Job Level não informado. ';
+ $('mynSkillSummary').innerHTML='<b>'+esc(cl.nome)+'</b> · '+tree.length+' habilidades na árvore · '+spent+' ponto(s) distribuído(s) · '+jobInfo+(available===0?'Saldo de pontos não informado; esta distribuição é um plano e não confirma disponibilidade atual.':(available>=spent?(available-spent)+' ponto(s) restante(s) no saldo informado.':'Orçamento excedido em '+(spent-available)+' ponto(s).'));
  const rows=tree.filter(node=>{
   const sk=skillById(node.skill),name=node.nome||sk?.nome||node.skill;
   return !query||(name+' '+node.skill+' '+safe(sk?.descricao).join(' ')).toLocaleLowerCase('pt-BR').includes(query);
