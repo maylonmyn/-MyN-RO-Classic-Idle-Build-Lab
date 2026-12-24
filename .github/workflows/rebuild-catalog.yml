@@ -1,4 +1,7 @@
 name: Rebuild bundled MyN catalog
+concurrency:
+  group: myn-catalog-${{ github.ref }}
+  cancel-in-progress: true
 on:
   workflow_dispatch:
   push:
