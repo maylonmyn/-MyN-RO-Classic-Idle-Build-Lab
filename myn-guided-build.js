@@ -43,8 +43,8 @@ function addUI(){
   <p class="muted" style="font-size:11px;margin:0">Se ainda estiver na primeira classe, escolha a evolução que pretende seguir. O nível do personagem será mantido como nível atual.</p>
   <div class="fields">
    <div class="field"><label for="mgClass">Classe final da build</label><select id="mgClass"><option value="">Selecione sua classe</option></select></div>
-   <div class="field"><label for="mgLevel">Nível base atual</label><input id="mgLevel" type="number" min="1" max="999" value="1" inputmode="numeric"></div>
-   <div class="field"><label for="mgTarget">Nível base final desejado</label><input id="mgTarget" type="number" min="1" max="999" value="99" inputmode="numeric"></div>
+   <div class="field"><label for="mgLevel">Nível base atual</label><input id="mgLevel" type="number" min="1" max="99" value="1" inputmode="numeric"></div>
+   <div class="field"><label for="mgTarget">Nível base final desejado</label><input id="mgTarget" type="number" min="1" max="99" value="99" inputmode="numeric"></div>
    <div class="field"><label for="mgRole">Como quer jogar?</label><select id="mgRole"><option value="damage">Full Dano</option><option value="support">Full Suporte</option></select></div>
   </div>
   <div class="field" style="margin-top:10px"><label for="mgSearch">Filtrar pelo nome (opcional)</label><input id="mgSearch" type="search" placeholder="Ex.: arco, cura, canção…"></div>
@@ -63,7 +63,7 @@ function addUI(){
  $('mgUseCharacter').addEventListener('click',useCharacter);
  styles();populateClasses();
 }
-function clamp(v){return Math.max(1,Math.min(999,N(v)||1));}
+function clamp(v){return Math.max(1,Math.min(99,N(v)||1));}
 function populateClasses(){
  const sel=$('mgClass');if(!sel||!window.DB?.classes)return;
  const finals=A(DB.classes).filter(c=>N(c.grau)===2).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
