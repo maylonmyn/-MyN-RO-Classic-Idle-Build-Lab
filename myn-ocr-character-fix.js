@@ -12,6 +12,7 @@ function fill(p){
  p=p||{};if(p.name)localStorage.setItem('rocl_char',JSON.stringify(p));else localStorage.removeItem('rocl_char');
  ['name','class','level','joblevel','hp','sp','zeny','goal','mode','equips','skills','notes'].forEach(k=>{if($('p_'+k))$('p_'+k).value=p[k]??''});
  ['str','agi','vit','int','dex','luk'].forEach(k=>{if($(k+'_base')){$(k+'_base').value=p.stats?.[k]?.base??0;$(k+'_bonus').value=p.stats?.[k]?.bonus??0}});
+ if($('p_level'))$('p_level').dispatchEvent(new Event('input',{bubbles:true}));
  if($('p_class'))$('p_class').dispatchEvent(new Event('change',{bubbles:true}));
  window.renderChar?.();window.MynHomeBuilds?.refresh();
 }
