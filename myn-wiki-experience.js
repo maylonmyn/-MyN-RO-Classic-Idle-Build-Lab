@@ -19,7 +19,7 @@ function render(){
   gallery.innerHTML=classes.map(c=>{
    const portrait=typeof c.retrato==='string'&&c.retrato.startsWith('/ragidle/classes/')?'https://roclassicidle.com.br'+c.retrato:'';
    const safeName=String(c.nome||c.id).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-   return '<button class="wiki-class-card" type="button" data-class-name="'+esc(c.nome||c.id)+'">'+(portrait?'<img loading="lazy" alt="" src="'+portrait+'" onerror="this.style.display=\'none\'">':'')+'<b>'+safeName+'</b><small>'+(c.grau===1?'1ª classe':c.grau===2?'2ª classe':'Transclasse')+'</small></button>';
+   return '<button class="wiki-class-card" type="button" data-class-name="'+esc(c.nome||c.id)+'">'+(portrait?'<img loading="lazy" alt="" src="'+esc(portrait)+'" onerror="this.style.display=\'none\'">':'')+'<b>'+safeName+'</b><small>'+(c.grau===1?'1ª classe':c.grau===2?'2ª classe':'Transclasse')+'</small></button>';
   }).join('');
   gallery.querySelectorAll('[data-class-name]').forEach(btn=>btn.addEventListener('click',()=>{const q=$('wikiQuery');if($('wikiType'))$('wikiType').value='classes';if(q)q.value=btn.dataset.className;if(typeof window.go==='function')window.go('wiki');if(typeof window.searchWiki==='function')window.searchWiki();}));
  }
