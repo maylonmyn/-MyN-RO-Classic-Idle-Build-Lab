@@ -71,7 +71,9 @@ function changeClass(){
 }
 function loadBuild(){
  const id=$('calcBuild')?.value;if(!id){alert('Selecione uma build no otimizador primeiro.');return;}
- const phase=DB.montagens.filter(p=>p.build===id).sort((a,b)=>num(a.niveis?.[1])-num(b.niveis?.[1])).pop();
+ const phases=DB.montagens.filter(p=>p.build===id).sort((a,b)=>num(a.niveis?.[0])-num(b.niveis?.[0]));
+ const level=Math.max(1,num($('p_level')?.value)||1);
+ const phase=phases.find(p=>level>=num(p.niveis?.[0])&&level<=num(p.niveis?.[1]))||phases.slice().sort((a,b)=>{const da=level<num(a.niveis?.[0])?num(a.niveis?.[0])-level:level>num(a.niveis?.[1])?level-num(a.niveis?.[1]):0;const db=level<num(b.niveis?.[0])?num(b.niveis?.[0])-level:level>num(b.niveis?.[1])?level-num(b.niveis?.[1]):0;return da-db;})[0];
  if(!phase){alert('Não há montagem desta build na base.');return;}
  const next={};safe(phase.skills).forEach(s=>{next[s.name]=num(s.level)});
  if(phase.job&&DB.classes.some(c=>c.id===phase.job)){currentClass=phase.job;if($('p_class'))$('p_class').value=phase.job;if($('calcClass')){$('calcClass').value=phase.job;$('calcClass').dispatchEvent(new Event('change'));}}
