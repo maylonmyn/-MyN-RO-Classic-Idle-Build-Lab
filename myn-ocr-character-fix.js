@@ -109,6 +109,7 @@ window.runOCR=async function(){
  }catch(e){$('ocrStatus').textContent='Falha na leitura: '+(e?.message||e);}finally{if(worker)try{await worker.terminate()}catch(_){}btn.disabled=false;}
 };
 window.extractOCR=function(){const d=parse(String($('ocrText')?.value||'').split(/\r?\n/));window.mynOcrDraft=d;$('ocrCandidates').textContent='Texto conferido. Para ler uma captura, use “Ler texto da imagem”.';};
-window.applyCandidate=function(){};\nwindow.MynOCRParser={parse,linesFrom,combine};
+window.applyCandidate=function(){};
+window.MynOCRParser={parse,linesFrom,combine};
 window.addEventListener('load',()=>{const section=$('character');if(section&&!$('mynCharacterPicker')){const box=document.createElement('div');box.id='mynCharacterPicker';box.className='card';box.innerHTML='<h2>Personagens salvos</h2>';section.prepend(box);}const legacy=old();let list=all();if(!list.length&&legacy?.name){list=[legacy];localStorage.setItem(KEY,JSON.stringify(list));}selected=localStorage.getItem(ACTIVE)||legacy?.name||'';refreshPicker();const p=active();if(p)fill(p);});
 })();
