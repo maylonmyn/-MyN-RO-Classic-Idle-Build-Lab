@@ -110,7 +110,24 @@ public class MainActivity extends ComponentActivity {
                 super.onPageStarted(view,url,favicon);
                 Log.i("MYN_PAGE","started url="+url);
             }
-            @Override public void onPageFinished(WebView view, String url) { super.onPageFinished(view,url); boolean smokeHome=getIntent()!=null && getIntent().getBooleanExtra("myn_smoke_home",false); boolean smokeBuild=getIntent()!=null && getIntent().getBooleanExtra("myn_smoke",false); Log.i("MYN_HOME","onPageFinished url="+url+" smokeHome="+smokeHome+" smokeBuild="+smokeBuild); if (smokeBuild) pollMyNSmoke(view,0); else if (smokeHome) pollMyNHomeSmoke(view,0); }
+            @Override public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view,url);
+                boolean smokeHome=getIntent()!=null && getIntent().getBooleanExtra("myn_smoke_home",false);
+                boolean smokeBuild=getIntent()!=null && getIntent().getBooleanExtra("myn_smoke",false);
+                Log.i("MYN_PAGE","finished url="+url+" smokeHome="+smokeHome+" smokeBuild="+smokeBuild);
+            }
+            @Override public void onPageCommitVisible(WebView view,String url) {
+                super.onPageCommitVisible(view,url);
+                Log.i("MYN_PAGE","commit-visible url="+url);
+            }
+            @Override public void onReceivedError(WebView view,WebResourceRequest request,android.webkit.WebResourceError error) {
+                super.onReceivedError(view,request,error);
+                if(request.isForMainFrame())Log.e("MYN_PAGE","main-frame error code="+error.getErrorCode()+" description="+error.getDescription()+" url="+request.getUrl());
+            }
+            @Override public void onReceivedHttpError(WebView view,WebResourceRequest request,android.webkit.WebResourceResponse response) {
+                super.onReceivedHttpError(view,request,response);
+                if(request.isForMainFrame())Log.e("MYN_PAGE","main-frame HTTP error status="+response.getStatusCode()+" url="+request.getUrl());
+            }
         });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage message) {
@@ -129,12 +146,14 @@ public class MainActivity extends ComponentActivity {
         Log.i("MYN_PAGE","launching local app assets; smokeHome="+(getIntent()!=null && getIntent().getBooleanExtra("myn_smoke_home",false)));
         Log.i("MYN_BOOT","loading local index.html");
         webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
-        if(getIntent()!=null && getIntent().getBooleanExtra("myn_smoke_home",false)) {
-            // Start independently of onPageFinished so a stalled main-frame load is diagnosed too.
+        boolean smokeHome=getIntent()!=null && getIntent().getBooleanExtra("myn_smoke_home",false);
+        boolean smokeBuild=getIntent()!=null && getIntent().getBooleanExtra("myn_smoke",false);
+        if(smokeHome||smokeBuild) {
+            // Poll independently of page callbacks so a stalled WebView is diagnosed instead of timing out silently.
             new Handler(Looper.getMainLooper()).postDelayed(() -> {
                 if(webView!=null) {
-                    Log.i("MYN_HOME","independent home smoke poll started");
-                    pollMyNHomeSmoke(webView,0);
+                    if(smokeBuild){Log.i("MYN_SMOKE","independent functional smoke poll started");pollMyNSmoke(webView,0);}
+                    else {Log.i("MYN_HOME","independent home smoke poll started");pollMyNHomeSmoke(webView,0);}
                 }
             },1500);
         }
@@ -249,7 +268,7 @@ public class MainActivity extends ComponentActivity {
     }
     private void pollMyNSmoke(WebView view,int attempt) {
         String js="(function(){var d=typeof DB!=='undefined'?DB:null;var detail=document.getElementById('mynBuildModalContent')||document.getElementById('buildDetail');if(d&&d.builds&&d.builds.length&&window.showBuild&&detail){window.showBuild(d.builds[0].id);var wikiDetail=document.getElementById('wikiDetail');if(typeof window.showWiki==='function')window.showWiki('classes',1);var wikiDetailStructured=!!(wikiDetail&&wikiDetail.innerHTML.includes('Árvore de habilidades')&&!/<pre/i.test(wikiDetail.innerHTML));var wikiGalleryCount=document.querySelectorAll('#wikiClassGallery .wiki-class-card').length;var levelGate=typeof window.MynGuidedBuild?.gearEligibility==='function';var cs=document.getElementById('p_class');if(cs){cs.value='Lord_Knight';cs.dispatchEvent(new Event('change'));}var skills=document.getElementById('mynSkillList'),skillCount=skills?skills.querySelectorAll('.listitem').length:0;var slot=document.getElementById('gearSlot'),compat=document.getElementById('gearCompat'),hands=document.getElementById('gearHands'),query=document.getElementById('gearQuery'),gear=document.getElementById('gearResults');if(slot&&compat&&hands&&gear&&typeof window.rankGear==='function'){slot.value='arma';compat.value='all';hands.value='all';if(query)query.value='';window.rankGear();}var gearCount=gear?gear.querySelectorAll('.listitem').length:0;if(query&&gear&&typeof window.rankGear==='function'){query.value='Pilares';window.rankGear();var searchCount=gear.querySelectorAll('.listitem').length;query.value='';window.rankGear();}else var searchCount=0;return {status:document.getElementById('dbstatus')?.textContent,builds:d.builds.length,classes:d.classes.length,presets:(document.getElementById('classPresets')?.innerText||'').length,detailLength:detail.innerHTML.length,detailHasPre:/<pre/i.test(detail.innerHTML),detailHasProgress:/Progressão completa/.test(detail.innerHTML),modalOpen:!!document.getElementById('mynBuildModal')?.classList.contains('open'),gearCount:gearCount,gearSearchCount:searchCount,skillCount:skillCount,backupExport:typeof window.exportBackup==='function',ocrFunction:typeof window.runOCR==='function',nativeUpdater:typeof AndroidUpdater!=='undefined'&&typeof AndroidUpdater.startUpdateDownload==='function',catalogUpdater:typeof window.MyNCatalogUpdater!=='undefined'&&typeof window.MyNCatalogUpdater.syncCatalog==='function',buildExperience:typeof window.MyNBuildExperience==='object',classTabs:!!document.querySelector('#mynBuildExperience .mbe-tabs'),finalTab:!!document.querySelector('#mynBuildExperience [data-tab=\"final\"]'),compareTab:!!document.querySelector('#mynBuildExperience [data-tab=\"compare\"]'),progressTab:!!document.querySelector('#mynBuildExperience [data-tab=\"progress\"]'),edenPlanner:!!document.getElementById('mbeEden'),wikiAvailable:typeof window.showWiki==='function',wikiDetailStructured:wikiDetailStructured,wikiGalleryCount:wikiGalleryCount,levelGate:levelGate,edenRewards:(function(){var l=document.getElementById('mbeEdenLevel');if(l){l.value='12';l.dispatchEvent(new Event('change'));}return document.querySelectorAll('#mbeEden [data-eden]').length;})()};}return {status:document.getElementById('dbstatus')?.textContent||'aguardando',ready:false};})()";
-        view.evaluateJavascript(js,value->{if(value!=null&&value.contains("\"builds\":"))Log.i("MYN_SMOKE",value);else if(attempt>=20)Log.e("MYN_SMOKE",value==null?"sem resposta do WebView":value);else new Handler(Looper.getMainLooper()).postDelayed(()->pollMyNSmoke(view,attempt+1),1000);});
+        view.evaluateJavascript(js,value->{if(value!=null&&value.contains("\"builds\":"))Log.i("MYN_SMOKE",value);else if(attempt>=90)Log.e("MYN_SMOKE",value==null?"sem resposta do WebView":value);else new Handler(Looper.getMainLooper()).postDelayed(()->pollMyNSmoke(view,attempt+1),1000);});
     }
     @Override protected void onActivityResult(int requestCode,int resultCode,Intent data) {
         super.onActivityResult(requestCode,resultCode,data);
