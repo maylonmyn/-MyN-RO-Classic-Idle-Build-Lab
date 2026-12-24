@@ -1,3 +1,16 @@
+# MyN · RO Classic Idle Build Lab — Histórico de versões
+
+## 2.0.0 — Reconstrução da experiência
+- Nova identidade visual e navegação principal com foco no consultor de builds.
+- Nova central inicial com personagem ativo, próximo passo, métricas do catálogo e estado dos dados.
+- Ferramentas secundárias reorganizadas em uma central própria.
+- Navegação móvel inferior com suporte à área segura do Android.
+- Cache offline atualizado para v18; versão Android 2.0.0 (versionCode 29).
+- Enciclopédia reorganizada por categoria, com páginas de detalhes para classes, skills, itens, monstros, mapas e builds.
+- Retratos e ícones da Wiki associados aos registros quando disponíveis.
+- Consultor separa equipamentos utilizáveis no nível atual dos itens futuros ou incompatíveis por classe.
+- Backup passa a incluir o plano do Éden e a limpeza local remove também esse plano.
+
 ## 1.4.14 — duas opções de build por função e progressão
 
 - Assistente guiado passa a receber classe, nível atual, nível final e função (Full Dano ou Full Suporte).
@@ -13,8 +26,6 @@
 - Exibe atributos, habilidades e equipamentos registrados na etapa, com atalhos para detalhes/evolução e calculadora.
 - Filtros por objetivo e nome; permite carregar classe e nível do personagem salvo sem sobrescrever a ficha.
 - Mantém lacunas explícitas: não inventa builds para classes sem cadastro e não trata heurística de objetivo como prova de desempenho.
-
-# MyN · RO Classic Idle Build Lab — Histórico de versões
 
 ## 1.4.11 — experiência de builds e recompensas do Éden
 
@@ -60,15 +71,3 @@
 ## 1.4.14 — correção de OCR
 
 - Corrigido erro de sintaxe na exportação do parser OCR que bloqueava as validações e a compilação Android.
-
-
-## 2.0.0 — Reconstrução da experiência
-- Nova identidade visual e navegação principal com foco no consultor de builds.
-- Nova central inicial com personagem ativo, próximo passo, métricas do catálogo e estado dos dados.
-- Ferramentas secundárias reorganizadas em uma central própria.
-- Navegação móvel inferior com suporte à área segura do Android.
-- Cache offline atualizado para v18; versão Android 2.0.0 (versionCode 29).
-- Enciclopédia reorganizada por categoria, com páginas de detalhes para classes, skills, itens, monstros, mapas e builds.
-- Retratos e ícones da Wiki associados aos registros quando disponíveis.
-- Consultor separa equipamentos utilizáveis no nível atual dos itens futuros ou incompatíveis por classe.
-- Backup passa a incluir o plano do Éden e a limpeza local remove também esse plano.
