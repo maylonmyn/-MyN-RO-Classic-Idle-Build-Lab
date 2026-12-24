@@ -23,4 +23,6 @@ ok(html.includes('grid-template-columns:repeat(5,1fr)'),'navegação inferior mo
 ok(html.includes('wiki-masthead') && html.includes('wikiClassGallery') && html.includes('myn-wiki-experience.js'),'enciclopédia Wiki integrada ao aplicativo');
 ok(sw.includes("'./myn-guided-build.js'") && sw.includes("'./myn-wiki-experience.js'"),'scripts locais da experiência nova incluídos no cache offline');
 ok(html.includes('window.MyNWikiExperience?.render()'),'galeria atualizada depois do carregamento da base local');
+ok(java.includes('onShowFileChooser')&&java.includes('params.createIntent()')&&java.includes('fileCallback.onReceiveValue(result)'),'seletor Android de arquivos conectado ao WebView');
+ok(html.includes('id="mynCameraButton"')&&html.includes('capture="environment"')&&html.includes('id="mynGalleryButton"'),'OCR oferece captura pela câmera e importação de prints');
 console.log('Migração segura e estrutura visual 2.0 validadas.');
