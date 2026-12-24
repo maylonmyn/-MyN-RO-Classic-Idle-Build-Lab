@@ -139,6 +139,7 @@ jobs:
             grep -Fq '"homeActive":true' emulator-home.log
             grep -Fq '"activePage":"home"' emulator-home.log
             grep -Fq '"modalOpen":false' emulator-home.log
+            grep -Fq '"wikiAvailable":true' emulator-home.log
             adb shell am force-stop br.com.myn.roclassicidle
             adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke true
             # Allow WebView and the local catalogue to finish loading on the CI emulator.
@@ -162,6 +163,10 @@ jobs:
             grep -Fq '"catalogUpdater":true' emulator-smoke.log
             grep -Fq '"buildExperience":true' emulator-smoke.log
             grep -Fq '"classTabs":true' emulator-smoke.log
+            grep -Fq '"wikiAvailable":true' emulator-smoke.log
+            grep -Fq '"wikiDetailStructured":true' emulator-smoke.log
+            grep -Eq '"wikiGalleryCount":[1-9][0-9]*' emulator-smoke.log
+            grep -Fq '"levelGate":true' emulator-smoke.log
             grep -Fq '"finalTab":true' emulator-smoke.log
             grep -Fq '"compareTab":true' emulator-smoke.log
             grep -Fq '"progressTab":true' emulator-smoke.log
