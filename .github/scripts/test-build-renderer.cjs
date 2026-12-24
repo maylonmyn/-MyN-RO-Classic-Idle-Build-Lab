@@ -34,5 +34,5 @@ if(!lordePhase||lordePhase.equipamento.length!==7) throw Error('Montagem do Lord
 context.showBuild('Lord_Knight/espiral-mvp');
 const lordeHtml=$('buildDetail').innerHTML;
 if(!lordeHtml.includes('Comparativo de lanças do catálogo local')||!lordeHtml.includes('Classes catalogadas')||!lordeHtml.includes('Nv. mín.')) throw Error('Comparativo local de lanças do Lorde não foi renderizado.');
-if(lordeHtml.includes('Peso × 14')||lordeHtml.includes('A parcela do peso nos cinco golpes')) throw Error('A tabela não deve exibir fórmulas de dano.');
+if(/fórmula|Peso × 14|parcela do peso nos cinco golpes/i.test(lordeHtml)) throw Error('Detalhes de fórmula de dano não devem ser exibidos.');
 console.log('Renderizador validado: '+DB.builds.length+' builds, '+phases+' montagens; sem blocos JSON brutos.');
