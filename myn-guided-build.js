@@ -40,9 +40,10 @@ function addUI(){
   <h2 style="margin-top:8px">Monte sua build do agora até o nível final</h2>
   <p class="muted">Informe sua classe, nível atual, objetivo final e função. O laboratório compara as etapas cadastradas e apresenta até duas opções da mesma classe e função.</p>
   <div class="mg-steps"><div class="mg-step"><b>1 · CLASSE</b><span>Somente builds da sua classe.</span></div><div class="mg-step"><b>2 · NÍVEL ATUAL</b><span>O que você pode usar agora.</span></div><div class="mg-step"><b>3 · NÍVEL FINAL</b><span>Onde a build deve chegar.</span></div><div class="mg-step"><b>4 · FUNÇÃO</b><span>Full Suporte ou Full Dano.</span></div></div>
+  <p class="muted" style="font-size:11px;margin:0">Se ainda estiver na primeira classe, escolha a evolução que pretende seguir. O nível do personagem será mantido como nível atual.</p>
   <div class="fields">
    <div class="field"><label for="mgClass">Classe final da build</label><select id="mgClass"><option value="">Selecione sua classe</option></select></div>
-   <p class="muted" style="font-size:11px;margin:0">Se ainda estiver na primeira classe, escolha a evolução que pretende seguir. O nível do personagem será mantido como nível atual.</p>\n   <div class="field"><label for="mgLevel">Nível base atual</label><input id="mgLevel" type="number" min="1" max="999" value="1" inputmode="numeric"></div>
+   <div class="field"><label for="mgLevel">Nível base atual</label><input id="mgLevel" type="number" min="1" max="999" value="1" inputmode="numeric"></div>
    <div class="field"><label for="mgTarget">Nível base final desejado</label><input id="mgTarget" type="number" min="1" max="999" value="99" inputmode="numeric"></div>
    <div class="field"><label for="mgRole">Como quer jogar?</label><select id="mgRole"><option value="damage">Full Dano</option><option value="support">Full Suporte</option></select></div>
   </div>
