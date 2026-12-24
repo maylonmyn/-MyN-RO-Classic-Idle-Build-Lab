@@ -89,9 +89,12 @@ window.mynAddGear=function(id,name,slot){
  if(typeof window.saveChar==='function')window.saveChar();
  $('charMsg').textContent=name+' adicionado à ficha. Confira a compatibilidade antes de equipar.';
 };
-['gearLevel','gearCompat','gearCardSlot'].forEach(id=>$(id)?.addEventListener(id==='gearLevel'?'input':'change',()=>window.rankGear()));
-$('gearLevel')?.addEventListener('focus',()=>{if(!$('gearLevel').value){const c=getChar(),level=num($('p_level')?.value)||num(c?.level);if(level)$('gearLevel').value=level;}});
-$('p_level')?.addEventListener('input',()=>window.rankGear());
+['gearCompat','gearCardSlot'].forEach(id=>$(id)?.addEventListener('change',()=>window.rankGear()));
+$('gearLevel')?.addEventListener('focus',()=>{if(!$('gearLevel').value){const c=getChar(),level=num($('p_level')?.value)||num(c?.level);if(level){$('gearLevel').value=level;$('gearLevel').dataset.auto='1';}}});
+$('gearLevel')?.addEventListener('input',()=>{$('gearLevel').dataset.auto='0';window.rankGear();});
+function syncAutoGearLevel(){const gear=$('gearLevel'),base=$('p_level');if(gear&&base&&(!gear.value||gear.dataset.auto==='1')){gear.value=base.value;gear.dataset.auto='1';}}
+$('p_level')?.addEventListener('input',()=>{syncAutoGearLevel();window.rankGear();});
+$('p_level')?.addEventListener('change',()=>{syncAutoGearLevel();window.rankGear();});
 $('calcClass')?.addEventListener('change',()=>setTimeout(()=>window.rankGear(),0));
 $('gearSlot')?.addEventListener('change',()=>{if($('gearCardSlotWrap'))$('gearCardSlotWrap').style.display=$('gearSlot').value==='carta'?'block':'none';});
 $('p_class')?.addEventListener('change',()=>{if($('calcClass')&&$('calcClass').value!==$('p_class').value){$('calcClass').value=$('p_class').value;$('calcClass').dispatchEvent(new Event('change'));}setTimeout(()=>window.rankGear(),0);});
