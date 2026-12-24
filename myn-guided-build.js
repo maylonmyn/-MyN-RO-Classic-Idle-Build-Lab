@@ -64,14 +64,15 @@ function addUI(){
  styles();populateClasses();
 }
 function clamp(v){return Math.max(1,Math.min(99,N(v)||1));}
+function safeCharacterLevel(v){const n=N(v);return Number.isInteger(n)&&n>=1&&n<=99?n:1;}
 function populateClasses(){
  const sel=$('mgClass');if(!sel||!window.DB?.classes)return;
  const finals=A(DB.classes).filter(c=>N(c.grau)===2).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
  sel.innerHTML='<option value="">Selecione uma classe</option>'+finals.map(c=>'<option value="'+E(c.id)+'">'+E(c.nome)+'</option>').join('');
- const p=character();if(p){$('mgLevel').value=clamp(p.level);selectedCurrent=clamp(p.level);const final=finals.find(c=>c.id===p.class);if(final){sel.value=final.id;selectedClass=final.id;}else{$('mgStatus').textContent='Nível de '+(p.name||'seu personagem')+' carregado. Escolha a classe final que pretende seguir.';}}
+ const p=character();if(p){$('mgLevel').value=safeCharacterLevel(p.level);selectedCurrent=safeCharacterLevel(p.level);const final=finals.find(c=>c.id===p.class);if(final){sel.value=final.id;selectedClass=final.id;}else{$('mgStatus').textContent='Nível de '+(p.name||'seu personagem')+' carregado. Escolha a classe final que pretende seguir.';}}
 }
 function character(){let a=[];try{a=JSON.parse(localStorage.getItem('myn_characters_v1')||'[]');if(!Array.isArray(a))a=[];}catch(_){}const n=localStorage.getItem('myn_active_nick')||'';const active=A(a).find(x=>norm(x.name)===norm(n));if(active)return active;try{const p=JSON.parse(localStorage.getItem('rocl_char')||'null');if(p)return p;}catch(_){}return a[0]||null;}
-function useCharacter(){const p=character();if(!p){$('mgStatus').textContent='Nenhum personagem salvo. Preencha classe e níveis manualmente.';return;}const finals=A(DB.classes).filter(c=>N(c.grau)===2);const final=finals.find(c=>c.id===p.class);selectedClass=final?.id||'';selectedCurrent=clamp(p.level);$('mgClass').value=selectedClass;$('mgLevel').value=selectedCurrent;$('mgTarget').value=Math.max(selectedCurrent,99);selectedTarget=Number($('mgTarget').value);$('mgStatus').textContent='Nível carregado de '+(p.name||'seu personagem')+'. '+(final?'Defina o nível final e a função desejada.':'Escolha a classe final que pretende seguir; a classe atual não será presumida.');find();}
+function useCharacter(){const p=character();if(!p){$('mgStatus').textContent='Nenhum personagem salvo. Preencha classe e níveis manualmente.';return;}const finals=A(DB.classes).filter(c=>N(c.grau)===2);const final=finals.find(c=>c.id===p.class);selectedClass=final?.id||'';selectedCurrent=safeCharacterLevel(p.level);$('mgClass').value=selectedClass;$('mgLevel').value=selectedCurrent;$('mgTarget').value=Math.max(selectedCurrent,99);selectedTarget=Number($('mgTarget').value);$('mgStatus').textContent='Nível carregado de '+(p.name||'seu personagem')+'. '+(final?'Defina o nível final e a função desejada.':'Escolha a classe final que pretende seguir; a classe atual não será presumida.');find();}
 function phaseAt(build,level){
  const ps=A(DB.montagens).filter(p=>p.build===build.id).sort((a,b)=>N(a.niveis?.[0])-N(b.niveis?.[0]));
  if(!ps.length)return {phase:null,exact:false};
