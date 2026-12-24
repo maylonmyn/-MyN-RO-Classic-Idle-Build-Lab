@@ -123,6 +123,16 @@ jobs:
           disable-animations: true
           script: |
             set -e
+            adb_ready() {
+              for attempt in 1 2 3 4 5 6; do
+                adb start-server >/dev/null 2>&1 || true
+                if timeout 20s adb wait-for-device; then return 0; fi
+                sleep 3
+              done
+              adb devices -l || true
+              return 1
+            }
+            adb_ready
             adb install app-debug.apk
             adb logcat -c
             adb shell am force-stop br.com.myn.roclassicidle
@@ -130,6 +140,7 @@ jobs:
             # Cold start on the software-rendered CI emulator can be very slow.
             # Give WebView time to finish the independent home poll, then capture diagnostics before asserting the home screen.
             sleep 65
+            adb_ready
             adb logcat -d -v time > emulator-home-all.log
             adb shell screencap -p /sdcard/myn-home.png || true
             adb pull /sdcard/myn-home.png myn-home.png || true
@@ -144,6 +155,7 @@ jobs:
             adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke true
             # Allow WebView and the local catalogue to finish the independent functional poll on the CI emulator.
             sleep 100
+            adb_ready
             adb logcat -d -v time > emulator-smoke-all.log
             grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_SMOKE|MYN_JS|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-smoke-all.log > emulator-smoke.log || true
             cat emulator-smoke.log
