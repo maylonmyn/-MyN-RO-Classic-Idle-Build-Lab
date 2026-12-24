@@ -67,5 +67,8 @@
 - Nova central inicial com personagem ativo, próximo passo, métricas do catálogo e estado dos dados.
 - Ferramentas secundárias reorganizadas em uma central própria.
 - Navegação móvel inferior com suporte à área segura do Android.
-- Cache offline atualizado para v17; versão Android 2.0.0 (versionCode 29).
-- Dados e módulos locais preservados nesta etapa para integração e validação.
+- Cache offline atualizado para v18; versão Android 2.0.0 (versionCode 29).
+- Enciclopédia reorganizada por categoria, com páginas de detalhes para classes, skills, itens, monstros, mapas e builds.
+- Retratos e ícones da Wiki associados aos registros quando disponíveis.
+- Consultor separa equipamentos utilizáveis no nível atual dos itens futuros ou incompatíveis por classe.
+- Backup passa a incluir o plano do Éden e a limpeza local remove também esse plano.
