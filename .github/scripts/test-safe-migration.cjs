@@ -15,7 +15,7 @@ const forbidden=['getFilesDir().delete','deleteDatabase(','deleteSharedPreferenc
 ok(forbidden.every(token=>!java.includes(token)),'nenhuma rotina apaga dados persistentes');
 ok(java.includes('dados dos personagens preservados'),'proteção explícita dos dados persistentes');
 ok(html.includes('myn_characters_v1') || backup.includes('myn_characters_v1'),'chave de personagens reconhecida pelo app');
-ok(sw.includes('myn-rocl-buildlab-v18'),'cache do service worker versionado');
+ok(sw.includes('myn-rocl-buildlab-v19'),'cache do service worker versionado');
 ok(gradle.includes("versionName '2.0.0'") && gradle.includes('versionCode 29'),'versão Android 2.0.0 configurada');
 ok(html.includes('home-hero') && html.includes('Sua próxima evolução'),'nova experiência inicial reconstruída');
 ok(html.includes('id="tools"') && html.includes('Consultor de builds'),'central de ferramentas e consultor integrados');
