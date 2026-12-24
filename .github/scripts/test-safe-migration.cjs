@@ -10,6 +10,7 @@ ok(java.includes('cache_cleanup_2_0_done'),'limpeza temporária limitada à prim
 ok(java.includes('deleteCacheContents(getCacheDir())'),'cache privado temporário removido');
 ok(java.includes('deleteCacheContents(externalCache)'),'cache externo temporário removido');
 ok(java.includes('webView.clearCache(true)'),'cache HTTP do WebView limpo');
+ok(java.includes('if (clearWebViewCache) webView.clearCache(true)'),'cache HTTP não é apagado em toda abertura');
 const forbidden=['getFilesDir().delete','deleteDatabase(','deleteSharedPreferences(','localStorage.clear'];
 ok(forbidden.every(token=>!java.includes(token)),'nenhuma rotina apaga dados persistentes');
 ok(java.includes('dados dos personagens preservados'),'proteção explícita dos dados persistentes');
