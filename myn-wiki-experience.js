@@ -26,13 +26,13 @@ function render(){
 }
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const list=v=>Array.isArray(v)?v:[];
+const list=v=>v==null?[]:Array.isArray(v)?v:[v];
 const nameOf=(type,x)=>x?.nome||x?.rotulo||x?.nomeEn||x?.id||'Registro';
 const image=(path,alt,cls='wiki-detail-image')=>{
  if(typeof path!=='string'||!path.startsWith('/ragidle/'))return '';
  return '<img class="'+cls+'" loading="lazy" src="https://roclassicidle.com.br'+esc(path)+'" alt="'+esc(alt)+'" onerror="this.style.display=\'none\'">';
 };
-const chips=(values)=>list(values).map(x=>'<span class="wiki-chip">'+esc(typeof x==='string'?x:(x.nome||x.rotulo||x.classe||x.id||''))+'</span>').join('');
+const chips=(values)=>list(values).map(x=>'<span class="wiki-chip">'+esc(typeof x==='string'?x:(x?.nome||x?.rotulo||x?.classe||x?.id||''))+'</span>').join('');
 const section=(title,body)=>body?'<section class="wiki-detail-section"><h3>'+esc(title)+'</h3>'+body+'</section>':'';
 const lines=(values)=>list(values).map(x=>'<li>'+esc(x)+'</li>').join('');
 function renderWikiDetail(type,index){
