@@ -31615,13 +31615,13 @@
         "A Lança de Caça (ID 1422) combina 420 de peso com uso de uma mão, preservando o Escudo com Carta Alice.",
         "A Carta Cavaleiro do Abismo (ID 4140) acrescenta 25% de dano físico contra Chefes.",
         "O escudo com Alice reduz em 40% o dano recebido de Chefes; a Cota com PecoPeco e o Manteau com Raydric reforçam a sobrevivência.",
-        "A Espiral acerta cinco golpes, ignora a DEF do alvo e aproveita o peso da arma, a FOR, refino e multiplicadores de cartas/elemento."
+        "Perfurar em Espiral é a habilidade central desta build; os níveis e pré-requisitos estão organizados na progressão."
       ],
       "contras": [
         "A Lança de Caça vem do MVP Bispo Decadente, na Abadia Amaldiçoada (2).",
         "A Carta Alice faz o personagem receber 40% a mais de dano de monstros normais; é uma escolha voltada a lutas contra Chefes.",
         "A Espiral ainda pode errar; a Precisão continua importante.",
-        "A Lança de Caça tem 420 de peso, mas Pilares tem 560 e pode causar mais dano-base de Espiral; Pilares exige nível 70 e abre mão do escudo."
+        "Pilares tem 560 de peso, exige nível mínimo 70 e usa duas mãos; ao escolhê-la, você abre mão do escudo."
       ],
       "atributos": {
         "explicacao": "Registro recuperado da ficha de 21/12/2026: base/classe 65/42. Os valores após o sinal + são bônus exibidos na ficha, mas a origem de cada bônus não está discriminada. Conferir antes de aplicar alterações.",
@@ -31685,7 +31685,7 @@
         "Plano de habilidades da montagem: 42 níveis distribuídos entre Provocar 5, Vigor 1, Aumentar Recuperação de HP 5, Perícia com Lança 10, Perfurar 5, Montaria 1, Estocada 5, Perfurar em Espiral 5 e Dedicação 5. É uma distribuição-alvo; confira os pontos realmente disponíveis antes de carregar.",
         "Perfurar em Espiral Nv. 5 é a habilidade principal desta build. Mantenha os pré-requisitos registrados na árvore de habilidades e confira os pontos disponíveis antes de aplicar a distribuição.",
         "A Lança de Caça ignora DEF de monstros Brutos, mas esse efeito é redundante durante a Espiral, que já ignora DEF. O valor da Lança de Caça aqui é seu peso 420, ser de uma mão e permitir o uso do escudo.",
-        "Pilares (ID 1484) é a maior opção de peso encontrada para Lorde: 560, nível mínimo 70, duas mãos, um encaixe e VelATQ -10%. É alternativa de dano-base, não a escolha de sobrevivência solo.",
+        "Pilares (ID 1484) tem 560 de peso, nível mínimo 70 e duas mãos. É uma alternativa ao conjunto de uma mão, mas impede usar escudo.",
         "Lâmina de Aura Nv. 5 soma +100 por golpe em ataques físicos, mas a ficha MyN exclui explicitamente Perfurar em Espiral. Não investir nela para aumentar a Espiral; considerar apenas numa variante híbrida de ataques que recebem esse bônus.",
         "Dedicação pode ser usada quando a precisão estiver baixa ou quando Vigor for necessário. Avalie o custo defensivo antes de mantê-la ativa.",
         "Perícia com Lança 10 é requisito da Espiral. Priorize o nível indicado na progressão e confira os pré-requisitos antes de distribuir os pontos.",
