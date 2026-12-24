@@ -12,7 +12,7 @@ function loadBuild(){
  const id=$('calcBuild')?.value;if(!id){alert('Selecione uma build na Calculadora primeiro.');return;}
  const phases=DB.montagens.filter(p=>p.build===id).sort((a,b)=>num(a.niveis?.[0])-num(b.niveis?.[0]));
  if(!phases.length){alert('Esta build não tem montagem de atributos na base.');return;}
- const level=num($('p_level').value),phase=phases.find(p=>level&&level>=num(p.niveis?.[0])&&level<=num(p.niveis?.[1]))||phases[phases.length-1];
+ const level=Math.max(1,num($('p_level').value)||1),phase=phases.find(p=>level>=num(p.niveis?.[0])&&level<=num(p.niveis?.[1]))||phases.slice().sort((a,b)=>{const da=level<num(a.niveis?.[0])?num(a.niveis?.[0])-level:level>num(a.niveis?.[1])?level-num(a.niveis?.[1]):0;const db=level<num(b.niveis?.[0])?num(b.niveis?.[0])-level:level>num(b.niveis?.[1])?level-num(b.niveis?.[1]):0;return da-db;})[0];
  const a=phase.atributos||{},bonus=phase.bonusAtributos||{},map={str:a.str??a.for,agi:a.agi,vit:a.vit,int:a.int,dex:a.dex??a.des,luk:a.luk??a.sor},bonusMap={str:bonus.str??bonus.for,agi:bonus.agi,vit:bonus.vit,int:bonus.int,dex:bonus.dex??bonus.des,luk:bonus.luk??bonus.sor};
  Object.entries(map).forEach(([k,v])=>{if(v!==undefined&&$(k+'_base'))$(k+'_base').value=num(v)});
  Object.entries(bonusMap).forEach(([k,v])=>{if(v!==undefined&&$(k+'_bonus'))$(k+'_bonus').value=num(v)});
