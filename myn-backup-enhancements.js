@@ -13,15 +13,17 @@ if(input)input.onchange=async e=>{
  try{
   const d=JSON.parse(await f.text());
   if(d.signature&&d.signature!=='MyN')throw Error('Arquivo não pertence ao MyN.');
-  let character=null,characters=null,eden=null;
-  if(d.character){character=typeof d.character==='string'?JSON.parse(d.character):d.character;if(!character||typeof character!=='object'||Array.isArray(character))throw Error('Ficha do personagem inválida.');}
-  if(d.characters!==undefined&&d.characters!==null){characters=typeof d.characters==='string'?JSON.parse(d.characters):d.characters;if(!Array.isArray(characters))throw Error('Lista de personagens inválida.');}
+  let character=null,characters=null,eden=null,skillPlans={};
+  if(d.character){character=typeof d.character==='string'?JSON.parse(d.character):d.character;if(!character||typeof character!=='object'||Array.isArray(character)||!String(character.name||'').trim())throw Error('Ficha do personagem inválida.');}
+  if(d.characters!==undefined&&d.characters!==null){characters=typeof d.characters==='string'?JSON.parse(d.characters):d.characters;if(!Array.isArray(characters)||characters.some(p=>!p||typeof p!=='object'||Array.isArray(p)||!String(p.name||'').trim()))throw Error('Lista de personagens inválida.');}
   if(d.edenPlan!==undefined){eden=typeof d.edenPlan==='string'?JSON.parse(d.edenPlan):d.edenPlan;if(!eden||typeof eden!=='object'||Array.isArray(eden))throw Error('Plano do Éden inválido.');}
+  if(d.skillPlans!==undefined){if(!d.skillPlans||typeof d.skillPlans!=='object'||Array.isArray(d.skillPlans))throw Error('Planos de habilidades inválidos.');for(const [k,v] of Object.entries(d.skillPlans)){if(k.startsWith('myn_skill_levels_')){const parsed=typeof v==='string'?JSON.parse(v):v;if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error('Distribuição de habilidades inválida: '+k);skillPlans[k]=JSON.stringify(parsed);}else if(k.startsWith('myn_skill_points_')){const points=Number(v);if(!Number.isFinite(points)||points<0)throw Error('Saldo de pontos inválido: '+k);skillPlans[k]=String(points);}}}
+  let attributePoints=null;if(d.attributePoints!==undefined){attributePoints=Number(d.attributePoints);if(!Number.isFinite(attributePoints)||attributePoints<0)throw Error('Saldo de atributos inválido.');}
   if(character)localStorage.setItem('rocl_char',JSON.stringify(character));
   if(characters)localStorage.setItem('myn_characters_v1',JSON.stringify(characters));
   if(d.activeNick!==undefined)localStorage.setItem('myn_active_nick',String(d.activeNick));
-  if(d.skillPlans&&typeof d.skillPlans==='object')Object.entries(d.skillPlans).forEach(([k,v])=>{if(k.startsWith('myn_skill_'))localStorage.setItem(k,String(v))});
-  if(d.attributePoints!==undefined)localStorage.setItem('myn_attribute_points',String(d.attributePoints));
+  Object.entries(skillPlans).forEach(([k,v])=>localStorage.setItem(k,v));
+  if(attributePoints!==null)localStorage.setItem('myn_attribute_points',String(attributePoints));
   if(eden)localStorage.setItem('myn_eden_plan_v1',JSON.stringify(eden));
   document.getElementById('backupMsg').textContent='Backup importado: personagens, habilidades, atributos e plano do Éden recuperados quando disponíveis.';
   window.restoreMyNCharacters?.();window.renderChar?.();document.getElementById('p_class')?.dispatchEvent(new Event('change'));
