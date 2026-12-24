@@ -19,6 +19,7 @@ const classes = arr(data.classes?.classes);
 const builds = arr(data.builds?.builds);
 const montages = arr(data.montagens?.montagens);
 const itemIds = unique(items.map(x => String(x.id)), 'itens');
+const itemsById = new Map(items.map(x => [String(x.id), x]));
 const skillIds = unique(skills.map(x => x.id), 'skills');
 const classIds = unique(classes.map(x => x.id), 'classes');
 const buildIds = unique(builds.map(x => x.id), 'builds');
@@ -47,6 +48,10 @@ for (const m of montages) {
   }
   for (const gear of arr(m.equipamento)) {
     if (!itemIds.has(String(gear.id))) issues.push('Item de montagem ausente: ' + m.build + '/' + m.fase + '/' + gear.id);
+    const equippedItem = itemsById.get(String(gear.id));
+    if (equippedItem && (!Array.isArray(equippedItem.classesChave) || !equippedItem.classesChave.length)) issues.push('Compatibilidade de classe não catalogada: ' + m.build + '/' + m.fase + '/' + gear.id);
+    if (equippedItem && m.job && Array.isArray(equippedItem.classesChave) && !equippedItem.classesChave.includes(m.job)) issues.push('Equipamento incompatível com classe da etapa: ' + m.build + '/' + m.fase + '/' + gear.id + ' (' + m.job + ')');
+    if (equippedItem && gear.nivelMin !== undefined && Number(gear.nivelMin) !== Number(equippedItem.nivelMin)) issues.push('Nível mínimo divergente no equipamento: ' + m.build + '/' + m.fase + '/' + gear.id);
     for (const cardId of arr(gear.cartasIds)) {
       if (!itemIds.has(String(cardId))) issues.push('Carta de montagem ausente: ' + m.build + '/' + m.fase + '/' + cardId);
     }
