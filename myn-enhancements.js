@@ -52,7 +52,7 @@ window.rankGear=function(){
  }
  results.sort((a,b)=>Number(b.ok)-Number(a.ok)||b.score-a.score||String(a.x.nome).localeCompare(String(b.x.nome),'pt-BR'));
  $('gearResults').innerHTML='<div class="tiny">Comparação: '+results.length+' item(ns) correspondem aos filtros atuais.</div>'+results.map(({x,score,ok,classOk,levelOk,min,max})=>{
-  const warnings=[!classOk?'Classe não confirmada':null,!levelOk?'Nível exigido: '+min+(max?'–'+max:'+'):null].filter(Boolean);
+  const warnings=[!classOk?'Classe não confirmada':null,!levelOk?(!level?'Informe o nível atual':'Nível exigido: '+min+(max?'–'+max:'')):null].filter(Boolean);
   return '<div class="listitem"><div class="row between"><b>'+esc(x.nome)+'</b><span class="pill">ID '+esc(x.id)+'</span></div><div class="tiny">'+esc(x.tipo)+' · '+esc(x.slotChave||arr(x.slot).join(', '))+' · ATQ '+num(x.atk)+' · DEF '+num(x.def)+' · MATQ '+num(x.matk)+' · encaixes '+num(x.encaixes)+(x.duasMaos?' · duas mãos':' · uma mão')+(x.encaixaEm?' · carta para '+x.encaixaEm:'')+'</div><div class="tiny">Nível: '+(min||'sem mínimo')+(max?'–'+max:'')+' · '+(ok?'<span class="green">Compatibilidade verificada</span>':'<span class="gold">Verifique restrições</span>')+'</div>'+(warnings.length?'<div class="tiny">'+esc(warnings.join(' · '))+'</div>':'')+'<div class="tiny">Bônus catalogados: '+esc(JSON.stringify(x.bonus||{}))+'</div><div class="actions"><button type="button" data-item-id="'+Number(x.id)+'" data-item-name="'+esc(x.nome)+'" data-item-slot="'+esc(slot==='carta'&&cardSlot?('carta ('+cardSlot+')'):(x.slotChave||slot))+'">Adicionar à ficha</button></div></div>';
  }).join('')||'<div class="empty">Nenhum item corresponde aos filtros. Tente mostrar todos ou remova parte da busca.</div>';
  $('gearResults').querySelectorAll('button[data-item-id]').forEach(btn=>btn.addEventListener('click',()=>window.mynAddGear(Number(btn.dataset.itemId),btn.dataset.itemName,btn.dataset.itemSlot)));
@@ -90,7 +90,7 @@ window.mynAddGear=function(id,name,slot){
  $('charMsg').textContent=name+' adicionado à ficha. Confira a compatibilidade antes de equipar.';
 };
 ['gearLevel','gearCompat','gearCardSlot'].forEach(id=>$(id)?.addEventListener(id==='gearLevel'?'input':'change',()=>window.rankGear()));
-$('gearLevel')?.addEventListener('focus',()=>{if(!$('gearLevel').value){const c=getChar();if(c?.level)$('gearLevel').value=c.level;}});
+$('gearLevel')?.addEventListener('focus',()=>{if(!$('gearLevel').value){const c=getChar(),level=num($('p_level')?.value)||num(c?.level);if(level)$('gearLevel').value=level;}});
 $('p_level')?.addEventListener('input',()=>window.rankGear());
 $('calcClass')?.addEventListener('change',()=>setTimeout(()=>window.rankGear(),0));
 $('gearSlot')?.addEventListener('change',()=>{if($('gearCardSlotWrap'))$('gearCardSlotWrap').style.display=$('gearSlot').value==='carta'?'block':'none';});
