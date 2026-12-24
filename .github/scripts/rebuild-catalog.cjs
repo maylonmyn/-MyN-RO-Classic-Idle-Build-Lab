@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const read = path => JSON.parse(fs.readFileSync(path, 'utf8'));
 const catalog = read('catalogo_lab.json');
-const sources = [['manifesto','manifesto.json'],['builds','builds.json'],['montagens','montagens.json'],['indice','indice.json'],['patch-notes','patch-notes.json']];
+const sources = [['manifesto','manifesto.json'],['itens','itens.json'],['monstros','monstros.json'],['mapas','mapas.json'],['skills','skills.json'],['classes','classes.json'],['tabelas','tabelas.json'],['builds','builds.json'],['montagens','montagens.json'],['indice','indice.json'],['patch-notes','patch-notes.json']];
 for (const [key,file] of sources) {
   const value=read(file);
   if(!value||typeof value!=='object') throw new Error('Fonte inválida: '+file);
