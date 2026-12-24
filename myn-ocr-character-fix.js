@@ -54,10 +54,10 @@ function parse(lines){
   ['hp',/^\s*HP\s*[:：-]?\s*([0-9][0-9.,]*)/i],['sp',/^\s*SP\s*[:：-]?\s*([0-9][0-9.,]*)/i],
   ['zeny',/^\s*Zeny\s*[:：-]?\s*([0-9][0-9.,]*)/i]
  ];
- for(const [key,re] of scalar){for(const line of lines){const m=line.match(re);if(m){const v=number(m[1]);if(v>0)result[key]=String(v);break;}}}
+ for(const [key,re] of scalar){for(const line of lines){const m=line.match(re);if(m){const v=number(m[1]),max=key==='level'?99:key==='joblevel'?70:999999999;if(v>0&&v<=max)result[key]=String(v);break;}}}
  const aliases={str:'STR',agi:'AGI',vit:'VIT',int:'INT',dex:'DEX',luk:'LUK'};
  for(const [key,label] of Object.entries(aliases)){
-  for(const line of lines){const re=new RegExp('^\\s*'+label+'\\s*[:：-]?\\s*([0-9]{1,3})(?:\\s*[+/]\\s*([0-9]{1,3}))?\\s*$','i'),m=line.match(re);if(m){const base=Number(m[1]),bonus=m[2]?Number(m[2]):null;if(base>=1&&base<=999)result.stats[key]={base,...(bonus!==null?{bonus}: {})};break;}}
+  for(const line of lines){const re=new RegExp('^\\s*'+label+'\\s*[:：-]?\\s*([0-9]{1,3})(?:\\s*[+/]\\s*([0-9]{1,3}))?\\s*$','i'),m=line.match(re);if(m){const base=Number(m[1]),bonus=m[2]?Number(m[2]):null;if(base>=1&&base<=99)result.stats[key]={base,...(bonus!==null?{bonus}: {})};break;}}
  }
  const classes=window.DB?.classes||[];
  for(const line of lines){
