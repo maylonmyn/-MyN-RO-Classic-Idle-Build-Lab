@@ -16,7 +16,7 @@ const dynamicAssetRefs=[];
 for(const source of sourceFiles){
  const body=fs.readFileSync(source,'utf8');
  for(const match of body.matchAll(/['"]((?:\\.\\/)?assets\\/[^'"]+)['"]/g)){
-  const relative=match[1].startsWith('./')?match[1']:'./'+match[1];
+  const relative=match[1].startsWith('./')?match[1]:'./'+match[1];
   if(!fs.existsSync(path.resolve(relative)))dynamicAssetRefs.push(source+': '+relative);
  }
 }
