@@ -47,7 +47,7 @@ public class MainActivity extends ComponentActivity {
     @SuppressLint({"SetJavaScriptEnabled","UnspecifiedRegisterReceiverFlag"})
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        cleanupObsoleteAppFiles(); // Preserva filesDir, bancos, preferências e armazenamento WebView.
+        boolean clearWebViewCache = cleanupObsoleteAppFiles(); // Limpeza temporária somente na primeira abertura da versão.
         getWindow().setStatusBarColor(android.graphics.Color.rgb(11,18,32));
         getWindow().setNavigationBarColor(android.graphics.Color.rgb(11,18,32));
         downloadManager = (DownloadManager)getSystemService(DOWNLOAD_SERVICE);
@@ -82,7 +82,7 @@ public class MainActivity extends ComponentActivity {
         Log.i("MYN_BOOT","onCreate before WebView construction");
         webView = new WebView(this);
         Log.i("MYN_BOOT","WebView constructed");
-        webView.clearCache(true); // Limpa apenas cache HTTP; não apaga DOM Storage/localStorage.
+        if (clearWebViewCache) webView.clearCache(true); // Limpa cache HTTP uma vez; preserva DOM Storage/localStorage.
         setContentView(webView);
         Log.i("MYN_BOOT","WebView attached to activity");
         WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
