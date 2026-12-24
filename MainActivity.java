@@ -276,7 +276,7 @@ public class MainActivity extends ComponentActivity {
     @Override protected void onActivityResult(int requestCode,int resultCode,Intent data) {
         super.onActivityResult(requestCode,resultCode,data);
         if(requestCode==FILE_CHOOSER && fileCallback!=null){Uri[] result=WebChromeClient.FileChooserParams.parseResult(resultCode,data);fileCallback.onReceiveValue(result);fileCallback=null;}
-        if(requestCode==UNKNOWN_SOURCES && resultCode==RESULT_OK)openInstallerIfAllowed();
+        if(requestCode==UNKNOWN_SOURCES && (android.os.Build.VERSION.SDK_INT<26 || getPackageManager().canRequestPackageInstalls()))openInstallerIfAllowed();
     }
     @Override protected void onDestroy() {
         if(fileCallback!=null)fileCallback.onReceiveValue(null);
