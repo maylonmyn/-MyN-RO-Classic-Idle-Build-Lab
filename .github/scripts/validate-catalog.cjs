@@ -41,6 +41,7 @@ for (const item of items) {
   if (minLevel > 99 || maxLevel > 99 || (maxLevel > 0 && minLevel > maxLevel)) issues.push('Requisito de nível inválido no item: ' + item.id);
 }
 const classNames = new Set(classes.map(x => x.nome));
+const classMap = new Map(classes.map(x => [x.id, x]));
 for (const item of items) {
   for (const key of arr(item.classesChave)) if (!classMap.has(key)) issues.push('Classe de item ausente: ' + item.id + '/' + key);
   for (const name of arr(item.classes)) if (!classNames.has(name)) issues.push('Nome de classe de item ausente: ' + item.id + '/' + name);
