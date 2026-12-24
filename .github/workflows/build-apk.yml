@@ -49,6 +49,7 @@ jobs:
           for f in .github/scripts/*.cjs; do node --check "$f"; done
           sh -n .github/scripts/android-emulator-smoke.sh
           node .github/scripts/validate-catalog.cjs
+          node .github/scripts/validate-html.cjs
           node .github/scripts/validate-assets.cjs
 
       - name: Testar renderizador das builds e dashboard do personagem
