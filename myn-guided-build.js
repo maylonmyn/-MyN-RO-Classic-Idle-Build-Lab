@@ -6,7 +6,7 @@ const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 let ready=false,selectedClass='',selectedRole='damage',selectedCurrent=1,selectedTarget=99,query='';
 const SUPPORT=/(suporte|buff|can[cç][aã]o|dan[cç]a|proteger aliados|cura em grupo|apoio em grupo)/i;
-const DAMAGE=/(dano|ataque|cr[ií]tico|[áa]rea|m[aá]gico|f[ií]sico|flechas|alvo [uú]nico|rajada|habilidade)/i;
+const DAMAGE=/(dano|ataque|cr[ií]tico|[áa]rea|m[aá]gico|f[ií]sico|flechas|alvo [uú]nico|rajada)/i;
 function styles(){
  if($('mynGuidedStyles'))return;
  const s=document.createElement('style');s.id='mynGuidedStyles';s.textContent=`
