@@ -80,7 +80,11 @@ window.runOCR=async function(){
   for(let i=0;i<d.length;i+=4){const g=.299*d[i]+.587*d[i+1]+.114*d[i+2],v=Math.max(0,Math.min(255,(g-128)*1.7+128));d[i]=d[i+1]=d[i+2]=v;}ctx.putImageData(pixels,0,0);
   const T=await ensureTesseract();worker=await T.createWorker('por',1,{logger:m=>{if(m.status)$('ocrStatus').textContent='Lendo imagem: '+m.status+(m.progress?' · '+Math.round(m.progress*100)+'%':'');}});
   // Duas segmentações independentes reduzem a chance de confundir rótulos com valores.
-  const a=await worker.recognize(canvas,{tessedit_pageseg_mode:11}),b=await worker.recognize(canvas,{tessedit_pageseg_mode:6});
+  // PSM é parâmetro do Tesseract, não uma opção de recognize().
+  await worker.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'});
+  const a=await worker.recognize(canvas);
+  await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+  const b=await worker.recognize(canvas);
   const lines=[...linesFrom(a.data),...linesFrom(b.data)],data=combine(parse(linesFrom(a.data)),parse(linesFrom(b.data)));
   window.mynOcrDraft=data;
   const nick=data.name,found=nick&&all().find(p=>norm(p.name)===norm(nick));
@@ -105,6 +109,6 @@ window.runOCR=async function(){
  }catch(e){$('ocrStatus').textContent='Falha na leitura: '+(e?.message||e);}finally{if(worker)try{await worker.terminate()}catch(_){}btn.disabled=false;}
 };
 window.extractOCR=function(){const d=parse(String($('ocrText')?.value||'').split(/\r?\n/));window.mynOcrDraft=d;$('ocrCandidates').textContent='Texto conferido. Para ler uma captura, use “Ler texto da imagem”.';};
-window.applyCandidate=function(){};
+window.applyCandidate=function(){};\nwindow.MynOCRParser={parse,linesFrom,combine};
 window.addEventListener('load',()=>{const section=$('character');if(section&&!$('mynCharacterPicker')){const box=document.createElement('div');box.id='mynCharacterPicker';box.className='card';box.innerHTML='<h2>Personagens salvos</h2>';section.prepend(box);}const legacy=old();let list=all();if(!list.length&&legacy?.name){list=[legacy];localStorage.setItem(KEY,JSON.stringify(list));}selected=localStorage.getItem(ACTIVE)||legacy?.name||'';refreshPicker();const p=active();if(p)fill(p);});
 })();
