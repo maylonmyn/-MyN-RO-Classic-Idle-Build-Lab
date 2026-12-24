@@ -19,6 +19,7 @@ async function getCatalog(){
  try{const db=await openDB();stored=await new Promise((resolve,reject)=>{const tx=db.transaction('catalog','readonly');const req=tx.objectStore('catalog').get('catalogo_lab');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();}
  catch(e){console.warn('Catálogo atualizado do dispositivo indisponível:',e);return null;}
  if(!stored)return null;
+ try{validateCatalog(stored.manifesto,stored);}catch(error){console.warn('Catálogo armazenado inválido; usando o catálogo do APK.',error);return null;}
  try{
   const response=await fetch('./catalogo_lab.json',{cache:'no-store'});
   if(!response.ok)return stored;
