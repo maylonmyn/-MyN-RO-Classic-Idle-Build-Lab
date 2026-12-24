@@ -32,6 +32,7 @@ const buildIds = unique(builds.map(x => x.id), 'builds');
 const expected = data.manifesto?.contagens || {};
 for (const [key, actual] of Object.entries({
   itens: items.length, skills: skills.length, classes: classes.length,
+  monstros: arr(data.monstros?.monstros).length, mapas: arr(data.mapas?.mapas).length,
   builds: builds.length, montagens: montages.length
 })) {
   if (expected[key] !== actual) issues.push('Contagem divergente em ' + key + ': manifesto=' + expected[key] + ', real=' + actual);
