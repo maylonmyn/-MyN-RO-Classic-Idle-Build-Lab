@@ -44,7 +44,7 @@ function ocrEl(id){if(!ocrElements.has(id))ocrElements.set(id,element(id));retur
 ['imageInput','ocrBtn','ocrStatus','ocrCandidates'].forEach(ocrEl);
 ocrEl('imageInput').files=[{name:'captura.png'}];
 const canvas={width:0,height:0,getContext(){return {fillStyle:'',fillRect(){},drawImage(){},getImageData:()=>({data:new Uint8ClampedArray(canvas.width*canvas.height*4)}),putImageData(){}};}};
-const ocrCtx={DB:{classes:[{id:'Lord_Knight',nome:'Lorde'}]},console,localStorage:store(),document:{getElementById:id=>ocrElements.get(id)||null,createElement:()=>canvas},MutationObserver:class{observe(){}},createImageBitmap:async()=>({width:320,height:180,close(){}}),window:null,Tesseract:{createWorker:async lang=>({recognize:async()=>({data:{text:'Nick: LordeTeste\nBase Level: 65\nJob Level: 42\nHP: 12000\nSP: 800\nZeny: 15000\nSTR: 79',confidence:95}}),terminate:async()=>{}})}};
+const ocrCtx={DB:{classes:[{id:'Lord_Knight',nome:'Lorde'}]},console,localStorage:store(),document:{getElementById:id=>ocrElements.get(id)||null,createElement:()=>canvas},MutationObserver:class{observe(){}},createImageBitmap:async()=>({width:320,height:180,close(){}}),window:null,Tesseract:{createWorker:async lang=>({setParameters:async()=>{},recognize:async()=>({data:{text:'Nick: LordeTeste\nBase Level: 65\nJob Level: 42\nHP: 12000\nSP: 800\nZeny: 15000\nSTR: 79',confidence:95}}),terminate:async()=>{}})}};
 ocrCtx.window=ocrCtx;ocrCtx.window.mynSelectedImage={name:'captura.png'};ocrCtx.addEventListener=()=>{};
 vm.runInNewContext(fs.readFileSync('myn-ocr-character-fix.js','utf8'),ocrCtx,{filename:'myn-ocr-character-fix.js'});
 await ocrCtx.runOCR();
