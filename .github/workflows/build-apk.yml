@@ -128,8 +128,8 @@ jobs:
             adb shell am force-stop br.com.myn.roclassicidle
             adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
             # Cold start on the software-rendered CI emulator can be very slow.
-            # Give WebView a full minute, then capture diagnostics before asserting the home screen.
-            sleep 60
+            # Give WebView time to finish the independent home poll, then capture diagnostics before asserting the home screen.
+            sleep 65
             adb logcat -d -v time > emulator-home-all.log
             adb shell screencap -p /sdcard/myn-home.png || true
             adb pull /sdcard/myn-home.png myn-home.png || true
@@ -142,8 +142,8 @@ jobs:
             grep -Fq '"wikiAvailable":true' emulator-home.log
             adb shell am force-stop br.com.myn.roclassicidle
             adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke true
-            # Allow WebView and the local catalogue to finish loading on the CI emulator.
-            sleep 90
+            # Allow WebView and the local catalogue to finish the independent functional poll on the CI emulator.
+            sleep 100
             adb logcat -d -v time > emulator-smoke-all.log
             grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_SMOKE|MYN_JS|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-smoke-all.log > emulator-smoke.log || true
             cat emulator-smoke.log
