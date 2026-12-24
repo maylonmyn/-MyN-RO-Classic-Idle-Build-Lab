@@ -1,3 +1,11 @@
+## 1.4.14 — duas opções de build por função e progressão
+
+- Assistente guiado passa a receber classe, nível atual, nível final e função (Full Dano ou Full Suporte).
+- Apresenta até duas builds da mesma classe e função, sem misturar classes.
+- Cada opção mostra separadamente a etapa atual e a etapa do nível final, incluindo faixa cadastrada, atributos, habilidades e equipamentos.
+- Valida nível final maior ou igual ao nível atual e informa quando o catálogo não possui opções suficientes.
+- Mantém as lacunas explícitas: não cria equipamentos, habilidades ou builds que não estejam nos dados locais.
+
 ## 1.4.13 — assistente de escolha de builds
 
 - Novo fluxo guiado em três passos: classe, objetivo e nível.
