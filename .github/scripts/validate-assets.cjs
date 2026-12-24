@@ -11,6 +11,16 @@ const scripts=[...html.matchAll(/<script[^>]+src=[\"']([^\"']+)/g)].map(x=>x[1])
 const missing=assets.filter(src=>!fs.existsSync(path.resolve(src)));
 for(const src of scripts) if(!fs.existsSync(path.resolve(src))) missing.push(src);
 const uncached=scripts.filter(src=>!assets.includes(src));
+const sourceFiles=['index.html',...fs.readdirSync(process.cwd()).filter(name=>/^myn-.*\\.js$/.test(name)),'sw.js'];
+const dynamicAssetRefs=[];
+for(const source of sourceFiles){
+ const body=fs.readFileSync(source,'utf8');
+ for(const match of body.matchAll(/['"]((?:\\.\\/)?assets\\/[^'"]+)['"]/g)){
+  const relative=match[1].startsWith('./')?match[1']:'./'+match[1];
+  if(!fs.existsSync(path.resolve(relative)))dynamicAssetRefs.push(source+': '+relative);
+ }
+}
+
 for(const icon of (manifest.icons||[])) if(!fs.existsSync(path.resolve(icon.src))) missing.push(icon.src);
-if(missing.length||uncached.length){if(missing.length)console.error('Arquivos ausentes:',[...new Set(missing)]);if(uncached.length)console.error('Scripts locais fora do cache offline:',uncached);process.exit(1);}
+if(missing.length||uncached.length||dynamicAssetRefs.length){if(missing.length)console.error('Arquivos ausentes:',[...new Set(missing)]);if(uncached.length)console.error('Scripts locais fora do cache offline:',uncached);if(dynamicAssetRefs.length)console.error('Referências a arquivos locais inexistentes:',dynamicAssetRefs);process.exit(1);}
 console.log('Recursos locais íntegros: '+assets.length+' no cache e '+(manifest.icons||[]).length+' ícone(s) e '+scripts.length+' scripts locais cacheados.');
