@@ -33,5 +33,6 @@ const lordePhase=DB.montagens.find(p=>p.build==='Lord_Knight/espiral-mvp'&&p.fas
 if(!lordePhase||lordePhase.equipamento.length!==7) throw Error('Montagem do Lorde incompleta.');
 context.showBuild('Lord_Knight/espiral-mvp');
 const lordeHtml=$('buildDetail').innerHTML;
-if(!lordeHtml.includes('Comparativo de todas as lanças')||!lordeHtml.includes('Lâmina de Aura')||!lordeHtml.includes('Pilares')) throw Error('Análise de lanças/habilidades do Lorde não foi renderizada.');
+if(!lordeHtml.includes('Comparativo de lanças do catálogo local')||!lordeHtml.includes('Classes catalogadas')||!lordeHtml.includes('Nv. mín.')) throw Error('Comparativo local de lanças do Lorde não foi renderizado.');
+if(lordeHtml.includes('Peso × 14')||lordeHtml.includes('Lâmina de Aura')) throw Error('Teoria ou fórmula não sustentada pelo catálogo foi exibida.');
 console.log('Renderizador validado: '+DB.builds.length+' builds, '+phases+' montagens; sem blocos JSON brutos.');
