@@ -1,6 +1,8 @@
 const fs=require('fs'),assert=require('assert');
 const ocr=fs.readFileSync('myn-ocr-character-fix.js','utf8');
 const picker=fs.readFileSync('myn-class-search.js','utf8');
+const gearPicker=fs.readFileSync('myn-equipment-picker.js','utf8');
+const gearRank=fs.readFileSync('myn-enhancements.js','utf8');
 const pt=fs.readFileSync('myn-portuguese-ui.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
@@ -10,6 +12,9 @@ assert(ocr.includes("tessedit_pageseg_mode:'11'")&&ocr.includes("tessedit_pagese
 assert(ocr.includes('Nick identificado')&&ocr.includes('myn_characters_v1'),'OCR deve identificar personagem pelo Nick');
 assert(ocr.includes('campos não reconhecidos foram mantidos'),'OCR deve preservar campos não lidos');
 assert(picker.includes("startsWith(q)")&&picker.includes("mynClassMatches"),'seletor deve filtrar conforme digitação');
+assert(picker.includes("replace(/[\\u0300-\\u036f]/g")&&picker.includes("replace(/\\s*\\([^)]*\\)\\s*$/"),'seletor deve normalizar acentos e rótulos de classe');
+assert(gearPicker.includes('levelKnown=level>0')&&gearPicker.includes("$('p_level')?.addEventListener('input'"),'autocomplete exige nível atual e reage a alterações');
+assert(gearRank.includes("classId=$('p_class')?.value")&&gearRank.includes("num($('p_level')?.value)"),'ranking usa classe e nível atuais ainda não salvos');
 assert(html.includes('myn-class-search.js')&&html.includes('myn-portuguese-ui.js'),'novos recursos devem ser carregados');
 assert(pt.includes('Configuração')&&pt.includes('Coleta'),'interface deve traduzir termos');
 assert(sw.includes('myn-class-search.js')&&sw.includes('myn-portuguese-ui.js'),'arquivos devem estar no cache offline');
