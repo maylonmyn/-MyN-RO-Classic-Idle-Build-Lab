@@ -6,7 +6,7 @@ const html=fs.readFileSync('index.html','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
 assert(ocr.includes("createWorker('por'"),'OCR deve usar português');
 assert(!ocr.includes("createWorker('eng'"),'OCR não deve alternar interface/modelo para inglês');
-assert(ocr.includes("tessedit_pageseg_mode:11")&&ocr.includes("tessedit_pageseg_mode:6"),'OCR deve conferir duas segmentações');
+assert(ocr.includes("tessedit_pageseg_mode:'11'")&&ocr.includes("tessedit_pageseg_mode:'6'"),'OCR deve conferir duas segmentações');
 assert(ocr.includes('Nick identificado')&&ocr.includes('myn_characters_v1'),'OCR deve identificar personagem pelo Nick');
 assert(ocr.includes('campos não reconhecidos foram mantidos'),'OCR deve preservar campos não lidos');
 assert(picker.includes("startsWith(q)")&&picker.includes("mynClassMatches"),'seletor deve filtrar conforme digitação');
