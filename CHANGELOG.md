@@ -60,3 +60,12 @@
 ## 1.4.14 — correção de OCR
 
 - Corrigido erro de sintaxe na exportação do parser OCR que bloqueava as validações e a compilação Android.
+
+
+## 2.0.0 — Reconstrução da experiência
+- Nova identidade visual e navegação principal com foco no consultor de builds.
+- Nova central inicial com personagem ativo, próximo passo, métricas do catálogo e estado dos dados.
+- Ferramentas secundárias reorganizadas em uma central própria.
+- Navegação móvel inferior com suporte à área segura do Android.
+- Cache offline atualizado para v17; versão Android 2.0.0 (versionCode 29).
+- Dados e módulos locais preservados nesta etapa para integração e validação.
