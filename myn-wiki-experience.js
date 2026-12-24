@@ -19,7 +19,7 @@ function render(){
   gallery.innerHTML=classes.map(c=>{
    const portrait=typeof c.retrato==='string'&&c.retrato.startsWith('/ragidle/classes/')?'https://roclassicidle.com.br'+c.retrato:'';
    const safeName=String(c.nome||c.id).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-   return '<button class="wiki-class-card" type="button" data-class-name="'+String(c.nome||c.id).replace(/"/g,'&quot;')+'">'+(portrait?'<img loading="lazy" alt="" src="'+portrait+'" onerror="this.style.display=\'none\'">':'')+'<b>'+safeName+'</b><small>'+(c.grau===1?'1ª classe':c.grau===2?'2ª classe':'Transclasse')+'</small></button>';
+   return '<button class="wiki-class-card" type="button" data-class-name="'+esc(c.nome||c.id)+'">'+(portrait?'<img loading="lazy" alt="" src="'+portrait+'" onerror="this.style.display=\'none\'">':'')+'<b>'+safeName+'</b><small>'+(c.grau===1?'1ª classe':c.grau===2?'2ª classe':'Transclasse')+'</small></button>';
   }).join('');
   gallery.querySelectorAll('[data-class-name]').forEach(btn=>btn.addEventListener('click',()=>{const q=$('wikiQuery');if($('wikiType'))$('wikiType').value='classes';if(q)q.value=btn.dataset.className;if(typeof window.go==='function')window.go('wiki');if(typeof window.searchWiki==='function')window.searchWiki();}));
  }
@@ -30,7 +30,7 @@ const list=v=>Array.isArray(v)?v:[];
 const nameOf=(type,x)=>x?.nome||x?.rotulo||x?.nomeEn||x?.id||'Registro';
 const image=(path,alt,cls='wiki-detail-image')=>{
  if(typeof path!=='string'||!path.startsWith('/ragidle/'))return '';
- return '<img class="'+cls+'" loading="lazy" src="https://roclassicidle.com.br'+path+'" alt="'+esc(alt)+'" onerror="this.style.display=\'none\'">';
+ return '<img class="'+cls+'" loading="lazy" src="https://roclassicidle.com.br'+esc(path)+'" alt="'+esc(alt)+'" onerror="this.style.display=\'none\'">';
 };
 const chips=(values)=>list(values).map(x=>'<span class="wiki-chip">'+esc(typeof x==='string'?x:(x.nome||x.rotulo||x.classe||x.id||''))+'</span>').join('');
 const section=(title,body)=>body?'<section class="wiki-detail-section"><h3>'+esc(title)+'</h3>'+body+'</section>':'';
