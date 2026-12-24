@@ -11,6 +11,7 @@ assert(!ocr.includes("createWorker('eng'"),'OCR não deve alternar interface/mod
 assert(ocr.includes("tessedit_pageseg_mode:'11'")&&ocr.includes("tessedit_pageseg_mode:'6'"),'OCR deve conferir duas segmentações');
 assert(ocr.includes('Nick identificado')&&ocr.includes('myn_characters_v1'),'OCR deve identificar personagem pelo Nick');
 assert(ocr.includes('campos não reconhecidos foram mantidos'),'OCR deve preservar campos não lidos');
+assert(ocr.includes('Nível base inválido')&&ocr.includes('Nível de classe inválido')&&ocr.includes('nivelClasseMax'),'salvamento deve bloquear níveis incompatíveis com o catálogo local');
 assert(picker.includes("startsWith(q)")&&picker.includes("mynClassMatches"),'seletor deve filtrar conforme digitação');
 assert(picker.includes("replace(/[\\u0300-\\u036f]/g")&&picker.includes("replace(/\\s*\\([^)]*\\)\\s*$/"),'seletor deve normalizar acentos e rótulos de classe');
 assert(picker.includes('nivelClasseMax')&&picker.includes("$('p_joblevel')"),'limite de nível de classe deve acompanhar a classe escolhida');
