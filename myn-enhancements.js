@@ -34,7 +34,7 @@ const originalRank=window.rankGear;
 window.rankGear=function(){
  if(!window.DB||!DB.itens?.length){if(originalRank)originalRank();return;}
  const slot=$('gearSlot')?.value||'arma',cardSlot=$('gearCardSlot')?.value||'',q=($('gearQuery')?.value||'').trim().toLocaleLowerCase('pt-BR'),mode=$('gearMode')?.value||'damage',compat=$('gearCompat')?.value||'compatible';
- const ch=getChar(),classId=$('p_class')?.value||$('calcClass')?.value||ch?.class||'',cl=DB.classes.find(c=>c.id===classId),className=cl?.nome||'',level=num($('gearLevel')?.value)||num($('p_level')?.value)||num(ch?.level);
+ const ch=getChar(),classId=$('p_class')?.value||$('calcClass')?.value||ch?.class||'',cl=DB.classes.find(c=>c.id===classId),className=cl?.nome||'',levelCandidates=[num($('gearLevel')?.value),num($('p_level')?.value),num(ch?.level)],level=levelCandidates.find(v=>Number.isInteger(v)&&v>=1&&v<=99)||0;
  const results=[];
  for(const x of DB.itens){
   const slots=arr(x.slot).join(' ').toLocaleLowerCase('pt-BR'),key=String(x.slotChave||'').toLocaleLowerCase('pt-BR'),type=String(x.tipo||'').toLocaleLowerCase('pt-BR');
