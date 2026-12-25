@@ -6,6 +6,11 @@ on:
   push:
     branches:
       - main
+      - 'myn/**'
+
+concurrency:
+  group: myn-android-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -13,6 +18,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Baixar projeto
@@ -37,6 +43,27 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Validar JavaScript das melhorias
+        run: |
+          for f in myn-*.js sw.js; do node --check "$f"; done
+          for f in .github/scripts/*.cjs; do node --check "$f"; done
+          sh -n .github/scripts/android-emulator-smoke.sh
+          node .github/scripts/validate-catalog.cjs
+          node .github/scripts/validate-html.cjs
+          node .github/scripts/validate-assets.cjs
+
+      - name: Testar renderizador das builds e dashboard do personagem
+        run: |
+          node .github/scripts/test-build-renderer.cjs
+          node .github/scripts/test-character-dashboard.cjs
+          node .github/scripts/test-safe-migration.cjs
+          node .github/scripts/test-character-input.cjs
+          node .github/scripts/test-ocr-parser.cjs
+          node .github/scripts/test-build-experience.cjs
+          node .github/scripts/test-guided-build-level-gates.cjs
+          node .github/scripts/test-wiki-details.cjs
+          node .github/scripts/test-local-build-experience.cjs
+
       - name: Organizar arquivos Android
         shell: bash
         run: |
@@ -45,12 +72,14 @@ jobs:
           mkdir -p app/src/main/java/br/com/myn/roclassicidle
           mkdir -p app/src/main/res/values
           mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/xml
           mkdir -p app/src/main/assets/www
 
           cp AndroidManifest.xml app/src/main/AndroidManifest.xml
           cp MainActivity.java app/src/main/java/br/com/myn/roclassicidle/MainActivity.java
           cp styles.xml app/src/main/res/values/styles.xml
           cp ic_myn.xml app/src/main/res/drawable/ic_myn.xml
+          cp file_paths.xml app/src/main/res/xml/file_paths.xml
 
           find . -maxdepth 1 -type f \
             \( -name "*.json" -o -name "*.html" -o -name "*.js" -o -name "*.css" -o -name "*.webmanifest" -o -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" -o -name "*.svg" -o -name "*.woff" -o -name "*.woff2" -o -name "*.ttf" -o -name "*.otf" \) \
@@ -58,6 +87,9 @@ jobs:
 
           test -f app/build.gradle
           test -f app/src/main/assets/www/index.html
+          if [ -d assets ]; then mkdir -p app/src/main/assets/www/assets; cp -R assets/. app/src/main/assets/www/assets/; fi
+          if [ -d icons ]; then mkdir -p app/src/main/assets/www/icons; cp -R icons/. app/src/main/assets/www/icons/; fi
+          test -f app/src/main/assets/www/icons/icon.svg
 
       - name: Compilar APK
         run: gradle --no-daemon :app:assembleDebug
@@ -65,7 +97,47 @@ jobs:
       - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
-          name: MyN-RO-Classic-Idle-Build-Lab-1.4.0
+          name: MyN-RO-Classic-Idle-Build-Lab-2.0.1
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+  emulator-smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Baixar projeto e script de auditoria
+        uses: actions/checkout@v4
+      - name: Baixar APK compilado
+        uses: actions/download-artifact@v4
+        with:
+          name: MyN-RO-Classic-Idle-Build-Lab-2.0.1
+      - name: Instalar e testar no emulador Android
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: 'yes'
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          emulator-boot-timeout: 600000
+          disable-spellchecker: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-snapshot-save
+          disable-animations: true
+          script: |
+            sh .github/scripts/android-emulator-smoke.sh
+
+      - name: Guardar diagnóstico do emulador
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyN-emulator-audit-${{ github.run_number }}
+          path: |
+            myn-home.png
+            emulator-home.log
+            emulator-home-all.log
+            emulator-smoke.log
+            emulator-smoke-all.log
+          if-no-files-found: ignore
+          retention-days: 14

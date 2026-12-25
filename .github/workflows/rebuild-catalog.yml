@@ -1,0 +1,51 @@
+name: Rebuild bundled MyN catalog
+concurrency:
+  group: myn-catalog-${{ github.ref }}
+  cancel-in-progress: true
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'myn/**'
+    paths:
+      - 'builds.json'
+      - 'montagens.json'
+      - 'manifesto.json'
+      - 'itens.json'
+      - 'monstros.json'
+      - 'mapas.json'
+      - 'skills.json'
+      - 'classes.json'
+      - 'tabelas.json'
+      - 'indice.json'
+      - 'patch-notes.json'
+      - '.github/scripts/rebuild-catalog.cjs'
+      - '.github/workflows/rebuild-catalog.yml'
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Configure Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Rebuild bundled catalog
+        run: node .github/scripts/rebuild-catalog.cjs
+      - name: Commit catalog if changed
+        shell: bash
+        run: |
+          if git diff --quiet -- catalogo_lab.json; then
+            echo "Bundled catalog already synchronized."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalogo_lab.json
+          git commit -m "Sync bundled catalog from normalized MyN data"
+          git push origin "HEAD:$GITHUB_REF_NAME"

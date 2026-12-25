@@ -11,11 +11,10 @@ PASSOS:
 3. Envie o CONTEÚDO desta pasta android para a raiz do repositório.
 4. No GitHub, abra a aba Actions e execute "Build MyN Android APK" (Run workflow).
 5. Quando terminar com sucesso, abra a execução e baixe o artefato
-   "MyN-RO-Classic-Idle-Build-Lab-1.4.0-APK". Dentro dele estará app-debug.apk.
+   "MyN-RO-Classic-Idle-Build-Lab-2.0.1". Dentro dele estará app-debug.apk.
 6. Baixe o APK no Android e permita a instalação pelo navegador/gerenciador de arquivos.
 
 O APK debug é assinado automaticamente para instalação e testes. Ele não é uma
 versão assinada para publicação na Play Store.
 
-IMPORTANTE: o workflow foi preparado, mas não foi executado nesta sessão. O APK
-só existirá depois que o GitHub Actions concluir a compilação com sucesso.
+A versão atual do projeto é 2.0.1. O APK somente deve ser distribuído depois que compilação, abertura no Android e validações funcionais forem aprovadas.

@@ -1,4 +1,3 @@
-
 plugins {
     id 'com.android.application'
 }
@@ -7,12 +6,28 @@ android {
     namespace 'br.com.myn.roclassicidle'
     compileSdk 35
 
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('MYN_SIGNING_KEYSTORE_PATH') ?: 'release-key.jks')
+            storePassword System.getenv('MYN_SIGNING_STORE_PASSWORD') ?: ''
+            keyAlias System.getenv('MYN_SIGNING_KEY_ALIAS') ?: ''
+            keyPassword System.getenv('MYN_SIGNING_KEY_PASSWORD') ?: ''
+        }
+    }
+
     defaultConfig {
         applicationId 'br.com.myn.roclassicidle'
         minSdk 23
         targetSdk 35
-        versionCode 14
-        versionName '1.4.0'
+        versionCode 30
+        versionName '2.0.1'
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
     }
 }
 
@@ -24,4 +39,5 @@ configurations.configureEach {
 dependencies {
     implementation 'androidx.activity:activity:1.9.3'
     implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.13.1'
 }

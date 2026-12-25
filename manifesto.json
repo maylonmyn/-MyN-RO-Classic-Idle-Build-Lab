@@ -1,8 +1,8 @@
 {
   "v": 1,
-  "rev": "ea90a089b5",
-  "conteudoVersion": 283,
-  "geradoEm": "2026-12-19T15:22:44.860Z",
+  "rev": "myn-practical-build-notes-20261224b",
+  "conteudoVersion": 286,
+  "geradoEm": "2026-12-24T04:16:46.499Z",
   "contagens": {
     "monstros": 457,
     "itens": 1821,
@@ -10,10 +10,10 @@
     "skills": 539,
     "classes": 46,
     "guias": 18,
-    "builds": 33,
-    "montagens": 99,
+    "builds": 34,
+    "montagens": 100,
     "sistemas": 26,
-    "patchNotes": 6
+    "patchNotes": 7
   },
   "arquivos": {
     "indice": "indice.json",

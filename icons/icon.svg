@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0b1220"/>
+  <circle cx="256" cy="256" r="184" fill="none" stroke="#e8c16e" stroke-width="18"/>
+  <circle cx="256" cy="256" r="160" fill="#131f32"/>
+  <text x="256" y="300" text-anchor="middle" font-family="Arial, sans-serif" font-size="126" font-weight="700" letter-spacing="-8" fill="#edf4ff">MyN</text>
+  <path d="M164 356h184" stroke="#83b5ff" stroke-width="12" stroke-linecap="round"/>
+</svg>

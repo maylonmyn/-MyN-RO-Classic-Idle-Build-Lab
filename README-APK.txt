@@ -1,16 +1,16 @@
-MYN · RO CLASSIC IDLE BUILD LAB — ANDROID NATIVO
+MYN · RO CLASSIC IDLE BUILD LAB — ANDROID
 
-Este é o projeto-fonte Android WebView com banco e interface incluídos localmente.
-Não é um APK já compilado. Para gerar um APK instalável:
-1) Instale Android Studio (versão estável atual) e Android SDK Platform 35.
-2) Abra esta pasta android/ no Android Studio.
-3) Aguarde a sincronização Gradle e aceite instalar os componentes sugeridos.
-4) Menu Build > Build Bundle(s) / APK(s) > Build APK(s).
-5) O APK de teste será gerado em app/build/outputs/apk/debug/app-debug.apk.
-6) Para distribuir fora do seu aparelho, use Build > Generate Signed Bundle / APK e crie uma chave de assinatura própria. Guarde a chave e a senha com segurança.
-
-Requisitos do projeto: JDK 17, Android Gradle Plugin 8.7.3, compileSdk 35.
+Projeto-fonte Android WebView com HTML, JavaScript e catálogo incluídos localmente.
+Versão do aplicativo: 2.0.1 (versionCode 30).
 Application ID: br.com.myn.roclassicidle
-Version: 1.4.0 (versionCode 4)
+Requisitos: JDK 17, Android SDK Platform 35 e Gradle 8.9.
 
-A aplicação carrega HTML/JSON dos assets locais por WebViewAssetLoader. O OCR usa Tesseract CDN e requer internet. O seletor de arquivos/câmera é suportado pelo WebView. A ficha continua salva localmente no armazenamento do WebView.
+Compilação automatizada:
+1) Abra a aba Actions do repositório no GitHub.
+2) Execute ou abra o workflow "Build MyN Android APK".
+3) Aguarde os trabalhos "build" e "emulator-smoke" terminarem com sucesso.
+4) Baixe o artefato MyN-RO-Classic-Idle-Build-Lab-2.0.1 e extraia o APK.
+
+O APK de Actions é uma compilação debug, adequada para teste. Para distribuição pública e atualizações sobre instalações existentes, é necessário configurar uma chave de assinatura release e manter a mesma chave nas versões futuras.
+
+A aplicação carrega HTML/JSON locais com WebViewAssetLoader. O OCR utiliza Tesseract.js e o modelo de português via CDN, portanto requer internet para carregar o mecanismo/modelo. A ficha e os dados de planejamento são armazenados localmente no WebView.

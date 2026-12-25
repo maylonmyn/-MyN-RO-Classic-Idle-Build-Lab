@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('node:fs');
+const vm=require('node:vm');
+const html=fs.readFileSync('index.html','utf8');
+const inline=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>! /\bsrc\s*=/.test(m[1]));
+for(let i=0;i<inline.length;i++)new vm.Script(inline[i][2],{filename:'index.html:inline-'+i});
+const markup=html.replace(/<script\b[\s\S]*?<\/script>/gi,'');
+const handlers=[...markup.matchAll(/\bon[a-z]+\s*=\s*(["'])([\s\S]*?)\1/gi)];
+for(let i=0;i<handlers.length;i++)new vm.Script('(function(event){'+handlers[i][2]+'})',{filename:'index.html:handler-'+i});
+const ids=[...markup.matchAll(/\bid=["']([^"']+)["']/g)].map(m=>m[1]);
+const duplicates=ids.filter((id,index)=>ids.indexOf(id)!==index);
+if(duplicates.length)throw Error('IDs HTML duplicados: '+[...new Set(duplicates)].join(', '));
+console.log('HTML validado: '+inline.length+' script(s) inline, '+handlers.length+' handler(s) e '+ids.length+' IDs únicos.');
