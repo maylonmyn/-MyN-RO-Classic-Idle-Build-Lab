@@ -20,6 +20,7 @@ assert(guided.includes('confirme Job Level, pré-requisitos e saldo de pontos')&
 assert(picker.includes("startsWith(q)")&&picker.includes("mynClassMatches"),'seletor deve filtrar conforme digitação');
 assert(picker.includes("replace(/[\\u0300-\\u036f]/g")&&picker.includes("replace(/\\s*\\([^)]*\\)\\s*$/"),'seletor deve normalizar acentos e rótulos de classe');
 assert(picker.includes('nivelClasseMax')&&picker.includes("$('p_joblevel')"),'limite de nível de classe deve acompanhar a classe escolhida');
+assert(picker.includes('job.value=\'\'')&&picker.includes('job.dispatchEvent(new Event(\'input\''),'troca de classe limpa Job Level fora da faixa e atualiza planejador');
 assert(html.includes('id="p_joblevel" type="number" min="1" max="70"'),'nível de classe deve ter limite seguro de 70');
 assert(gearPicker.includes('levelKnown=level>0')&&gearPicker.includes("$('p_level')?.addEventListener('input'"),'autocomplete exige nível atual e reage a alterações');
 assert(gearRank.includes("classId=$('p_class')?.value")&&gearRank.includes("num($('p_level')?.value)"),'ranking usa classe e nível atuais ainda não salvos');
