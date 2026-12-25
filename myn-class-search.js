@@ -22,7 +22,7 @@ function install(){
  input.addEventListener('keydown',e=>{if(e.key==='Escape')list.classList.add('hidden');if(e.key==='Enter'){const first=list.querySelector('[data-class]');if(first){e.preventDefault();first.click();}}});
  select.addEventListener('change',()=>sync());
  document.addEventListener('click',e=>{if(!wrap.contains(e.target))list.classList.add('hidden');});
- const sync=()=>{const item=all().find(x=>x.id===select.value);if(item)input.value=item.label;const job=$('p_joblevel'),cls=window.DB?.classes?.find(c=>c.id===select.value);if(job)job.max=String(Number(cls?.nivelClasseMax)||70);};
+ const sync=()=>{const item=all().find(x=>x.id===select.value);if(item)input.value=item.label;const job=$('p_joblevel'),cls=window.DB?.classes?.find(c=>c.id===select.value),max=Number(cls?.nivelClasseMax)||70;if(job){job.max=String(max);const level=Number(job.value);if(job.value&&(!Number.isInteger(level)||level<1||level>max)){job.value='';job.dispatchEvent(new Event('input',{bubbles:true}));}}};
  new MutationObserver(sync).observe(select,{childList:true});
  sync();
 }
