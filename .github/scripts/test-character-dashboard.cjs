@@ -39,7 +39,7 @@ const plus=skillEl('mynSkillList').querySelectorAll()[0];
 assert.ok(plus,'Botão de adicionar habilidade deveria existir com saldo zero.');
 plus.handlers.click();
 assert.match(skillEl('mynSkillList').innerHTML,/1\/10/);
-assert.match(skillEl('mynSkillSummary').innerHTML,/saldo não informado/);
+assert.match(skillEl('mynSkillSummary').innerHTML,/Saldo de pontos não informado/);
 console.log('Skills: ponto adiciona corretamente com saldo não informado e atualiza nível OK.');
 
 async function testOCR(){
