@@ -102,7 +102,7 @@ public class MainActivity extends ComponentActivity {
         webView.addJavascriptInterface(new AndroidUpdater(), "AndroidUpdater");
         webView.addJavascriptInterface(new AndroidSmoke(), "AndroidSmoke");
         webView.setWebViewClient(new WebViewClient() {
-            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) { return loader.shouldInterceptRequest(request.getUrl()); }
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) { android.webkit.WebResourceResponse response=loader.shouldInterceptRequest(request.getUrl()); if(request.isForMainFrame()) Log.i("MYN_ASSET","main-frame request url="+request.getUrl()+" response="+(response==null?"null":"status="+response.getStatusCode()+" mime="+response.getMimeType())); return response; }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri=request.getUrl();
                 if ("https".equals(uri.getScheme()) && !"appassets.androidplatform.net".equals(uri.getHost())) {
@@ -122,7 +122,7 @@ public class MainActivity extends ComponentActivity {
                 Log.i("MYN_PAGE","finished url="+url+" smokeHome="+smokeHome+" smokeBuild="+smokeBuild);
                 if (smokeHome) view.evaluateJavascript("(function(){if(window.__mynTouchProbe)return;window.__mynTouchProbe=true;document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('button,[role=button],a'):e.target;var p=document.querySelector('.page.active');if(window.AndroidSmoke)window.AndroidSmoke.recordTap(t&&t.id?t.id:(t&&t.textContent||'unknown').trim().slice(0,60),p?p.id:'none');},true);return 'touch-probe-ready';})()", value -> Log.i("MYN_TOUCH","probe="+value));
             }
-            @Override public void onPageCommitVisible(WebView view,String url) {
+            @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {\n                Log.e("MYN_RENDERER_GONE","didCrash="+detail.didCrash()+" priorityAtExit="+detail.rendererPriorityAtExit()+" url="+view.getUrl());\n                if(MainActivity.this.webView==view) MainActivity.this.webView=null;\n                return true;\n            }\n            @Override public void onPageCommitVisible(WebView view,String url) {
                 super.onPageCommitVisible(view,url);
                 Log.i("MYN_PAGE","commit-visible url="+url);
             }
@@ -136,7 +136,7 @@ public class MainActivity extends ComponentActivity {
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
-            @Override public boolean onConsoleMessage(ConsoleMessage message) {
+            @Override public void onProgressChanged(WebView view,int newProgress) { Log.i("MYN_PROGRESS","progress="+newProgress+" url="+view.getUrl()); }\n            @Override public boolean onConsoleMessage(ConsoleMessage message) {
                 if(message.messageLevel()==ConsoleMessage.MessageLevel.ERROR) Log.e("MYN_JS",message.message()+" @"+message.sourceId()+":"+message.lineNumber());
                 return true;
             }
