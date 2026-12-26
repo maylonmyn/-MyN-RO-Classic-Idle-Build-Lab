@@ -40,10 +40,6 @@ if [ "$boot_ready" -ne 1 ]; then
   exit 1
 fi
 adb devices -l
-  echo "Android emulator did not become available to ADB."
-  exit 1
-fi
-adb devices -l
 adb shell getprop sys.boot_completed
 adb install app-debug.apk
 adb logcat -c
