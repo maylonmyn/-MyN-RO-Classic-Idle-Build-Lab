@@ -139,6 +139,10 @@ jobs:
         with:
           name: MyN-debug-signing-${{ github.run_number }}
           path: debug-key
+      - name: Configurar ferramentas Android para assinatura do APK anterior
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools build-tools;35.0.0
       - name: Instalar e testar no emulador Android
         uses: reactivecircus/android-emulator-runner@v2
         env:
