@@ -37,6 +37,7 @@ import java.util.Locale;
 public class MainActivity extends ComponentActivity {
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
+    private boolean fileChooserActive = false;
     private static final int FILE_CHOOSER = 901;
     private static final int UNKNOWN_SOURCES = 902;
     private long pendingDownloadId = -1;
@@ -142,8 +143,9 @@ public class MainActivity extends ComponentActivity {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if(fileCallback!=null)fileCallback.onReceiveValue(null);
                 fileCallback=callback;
+                fileChooserActive=true;
                 try { startActivityForResult(params.createIntent(),FILE_CHOOSER); }
-                catch(ActivityNotFoundException e){fileCallback=null;Toast.makeText(MainActivity.this,"Nenhum app disponível para selecionar imagem/arquivo.",Toast.LENGTH_LONG).show();return false;}
+                catch(ActivityNotFoundException e){fileCallback=null;fileChooserActive=false;Toast.makeText(MainActivity.this,"Nenhum app disponível para selecionar imagem/arquivo.",Toast.LENGTH_LONG).show();return false;}
                 return true;
             }
         });
@@ -275,7 +277,7 @@ public class MainActivity extends ComponentActivity {
             if(webView!=null)webView.evaluateJavascript("var s=document.getElementById('updateStatus');if(s)s.textContent="+org.json.JSONObject.quote(message)+";",null);
         });
     }
-    @Override protected void onResume(){super.onResume();if(webView!=null)webView.post(()->webView.evaluateJavascript("if(window.closeTransientOverlays)window.closeTransientOverlays('android-resume');",null));if(pendingInstallFile!=null && (android.os.Build.VERSION.SDK_INT<26 || getPackageManager().canRequestPackageInstalls()))openInstallerIfAllowed();}
+    @Override protected void onResume(){super.onResume();if(webView!=null&&!fileChooserActive)webView.post(()->webView.evaluateJavascript("if(window.resetTransientUI)window.resetTransientUI('android-resume');else if(window.closeTransientOverlays)window.closeTransientOverlays('android-resume');",null));if(pendingInstallFile!=null && (android.os.Build.VERSION.SDK_INT<26 || getPackageManager().canRequestPackageInstalls()))openInstallerIfAllowed();}
     private void pollMyNHomeSmoke(WebView view,int attempt) {
         String js="(function(){var d=typeof DB!=='undefined'?DB:null;var active=document.querySelector('.page.active');var modal=document.getElementById('mynBuildModal');return {ready:!!(d&&d.builds&&d.builds.length),activePage:active?active.id:null,homeActive:!!(active&&active.id==='home'),modalOpen:!!(modal&&modal.classList.contains('open')),title:document.title,status:document.getElementById('dbstatus')?.textContent||null,homeStatus:document.getElementById('homeDataStatus')?.textContent||null,wikiAvailable:typeof window.showWiki==='function',wikiGalleryCount:document.querySelectorAll('#wikiClassGallery .wiki-class-card').length};})()";
         view.evaluateJavascript(js,value->{Log.i("MYN_HOME","poll="+attempt+" result="+value);if(value!=null&&value.contains("\"ready\":true")&&value.contains("\"homeActive\":true")&&value.contains("\"modalOpen\":false")&&value.contains("\"wikiAvailable\":true"))Log.i("MYN_HOME","HOME_OK "+value);else if(attempt>=60)Log.e("MYN_HOME","HOME_FAIL "+(value==null?"sem resposta do WebView":value));else new Handler(Looper.getMainLooper()).postDelayed(()->pollMyNHomeSmoke(view,attempt+1),1000);});
@@ -286,7 +288,7 @@ public class MainActivity extends ComponentActivity {
     }
     @Override protected void onActivityResult(int requestCode,int resultCode,Intent data) {
         super.onActivityResult(requestCode,resultCode,data);
-        if(requestCode==FILE_CHOOSER && fileCallback!=null){Uri[] result=WebChromeClient.FileChooserParams.parseResult(resultCode,data);fileCallback.onReceiveValue(result);fileCallback=null;}
+        if(requestCode==FILE_CHOOSER && fileCallback!=null){Uri[] result=WebChromeClient.FileChooserParams.parseResult(resultCode,data);fileCallback.onReceiveValue(result);fileCallback=null;fileChooserActive=false;}
         if(requestCode==UNKNOWN_SOURCES && (android.os.Build.VERSION.SDK_INT<26 || getPackageManager().canRequestPackageInstalls()))openInstallerIfAllowed();
     }
     @Override protected void onDestroy() {
