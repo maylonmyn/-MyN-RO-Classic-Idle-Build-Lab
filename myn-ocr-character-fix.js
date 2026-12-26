@@ -78,18 +78,18 @@ window.runOCR=async function(){
  btn.disabled=true;let worker;
  try{
   $('ocrStatus').textContent='Preparando a imagem e conferindo os campos…';
-  const bitmap=await decode(image),canvas=document.createElement('canvas'),scale=Math.max(1,Math.min(2.5,2200/Math.max(bitmap.width,bitmap.height)));
-  canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
-  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
-  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height),d=pixels.data;
-  for(let i=0;i<d.length;i+=4){const g=.299*d[i]+.587*d[i+1]+.114*d[i+2],v=Math.max(0,Math.min(255,(g-128)*1.7+128));d[i]=d[i+1]=d[i+2]=v;}ctx.putImageData(pixels,0,0);
+  if(image.size>12*1024*1024)throw new Error('A imagem excede 12 MB. Reduza o tamanho e tente novamente.');
+  const bitmap=await decode(image);
+  const width=Number(bitmap.width)||0,height=Number(bitmap.height)||0;
+  bitmap.close?.();
+  if(!width||!height||width*height>24000000)throw new Error('A imagem tem resolução muito alta. Reduza-a antes de tentar novamente.');
   const T=await ensureTesseract();worker=await T.createWorker('por',1,{logger:m=>{if(m.status)$('ocrStatus').textContent='Lendo imagem: '+m.status+(m.progress?' · '+Math.round(m.progress*100)+'%':'');}});
   // Duas segmentações independentes reduzem a chance de confundir rótulos com valores.
   // PSM é parâmetro do Tesseract, não uma opção de recognize().
   await worker.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'});
-  const a=await worker.recognize(canvas);
+  const a=await worker.recognize(image);
   await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
-  const b=await worker.recognize(canvas);
+  const b=await worker.recognize(image);
   const lines=[...linesFrom(a.data),...linesFrom(b.data)],data=combine(parse(linesFrom(a.data)),parse(linesFrom(b.data)));
   window.mynOcrDraft=data;
   const nick=data.name,found=nick&&all().find(p=>norm(p.name)===norm(nick));
