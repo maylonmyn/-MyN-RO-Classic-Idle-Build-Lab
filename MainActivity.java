@@ -96,7 +96,8 @@ public class MainActivity extends ComponentActivity {
         settings.setAllowContentAccess(true);
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setSupportZoom(true);
-        settings.setBuiltInZoomControls(false);
+        settings.setBuiltInZoomControls(true);
+        settings.setDisplayZoomControls(false);
         webView.addJavascriptInterface(new AndroidUpdater(), "AndroidUpdater");
         webView.addJavascriptInterface(new AndroidSmoke(), "AndroidSmoke");
         webView.setWebViewClient(new WebViewClient() {
