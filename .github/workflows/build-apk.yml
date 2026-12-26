@@ -197,7 +197,7 @@ jobs:
       - name: Baixar chave debug persistente para o teste Android
         uses: actions/download-artifact@v4
         with:
-          name: MyN-debug-signing-${{ github.run_number }}
+          name: MyN-debug-signing-stable
           path: debug-key
       - name: Configurar ferramentas Android para validar assinatura e emulador
         uses: android-actions/setup-android@v4
