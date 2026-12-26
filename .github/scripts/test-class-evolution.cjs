@@ -19,5 +19,6 @@ assert.ok(planner.includes('window.MynClassLineage?.getClassIds?.()'),'planejado
 assert.ok(planner.includes('ids.forEach'),'árvore deve reunir habilidades das etapas efetivamente percorridas');
 assert.ok(!planner.includes('parent.familia===cl.familia')||planner.includes('if(!path.length)'),'não pode inferir todos os ramos de Aprendiz T após renascimento');
 assert.ok(html.includes('myn-class-evolution.js'));
-assert.ok(sw.includes('myn-class-evolution.js')&&sw.includes('myn-rocl-buildlab-v24'));
+assert.ok(sw.includes('myn-class-evolution.js'),'evolução de classe deve estar disponível no cache offline');
+assert.ok(/const CACHE=['"]myn-rocl-buildlab-v\d+['"]/.test(sw),'service worker deve declarar uma versão de cache');
 console.log('OK: evolução de classe, histórico, níveis e habilidades filtradas pela trajetória local.');
