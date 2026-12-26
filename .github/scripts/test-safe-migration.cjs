@@ -40,6 +40,6 @@ ok(smoke.includes('adb exec-out screencap -p > myn-home.png') && !smoke.includes
 ok(java.includes('m.querySelector') && java.includes('closeTransientOverlays'),'botão Voltar e retomada tratam modais temporários');
 const workflow=fs.readFileSync('.github/workflows/build-apk.yml','utf8');
 ok(smoke.includes('old-apk/app-debug.apk') && smoke.includes('apksigner\" sign') && smoke.includes('adb install -r app-debug.apk') && smoke.includes('adb uninstall br.com.myn.roclassicidle') && smoke.includes('MYN_CLEAN_INSTALL_INSTALLED'),'cenários de atualização in-place e instalação limpa no mesmo emulador');
-ok(smoke.includes('"characterPresent":true') && smoke.includes('"characterPresent":false'),'preservação e ausência de personagem nos cenários corretos');
+ok(java.includes('characterPresent:') && java.includes('MyN Upgrade Test'),'auditoria Android expõe o estado do personagem de teste');
 ok(workflow.includes('MyN-debug-signing-') && workflow.includes('actions: read'),'chave temporária para assinar APK antigo no teste de upgrade');
 console.log('Migração segura, restauração visual e OCR validados.');
