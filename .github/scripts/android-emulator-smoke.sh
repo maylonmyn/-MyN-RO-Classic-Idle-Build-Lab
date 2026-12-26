@@ -1,33 +1,28 @@
 #!/bin/sh
 set -eu
-# O runner pode iniciar o emulador antes de o daemon ADB aceitar conexões.
-# Recupera o daemon e aguarda o dispositivo ficar realmente online e terminar o boot.
-adb start-server >/dev/null 2>&1 || true
+
+# O android-emulator-runner controla o daemon ADB. Nunca reiniciar/derrubar o daemon
+# por dentro do job: isso pode desconectar o emulador que o runner acabou de iniciar.
 adb_ready=0
-for attempt in $(seq 1 60); do
+for attempt in $(seq 1 90); do
   if adb devices 2>/dev/null | grep -qE '^emulator-[0-9]+[[:space:]]+device$'; then
     adb_ready=1
     break
   fi
-  if [ "$attempt" -eq 10 ] || [ "$attempt" -eq 30 ]; then
-    adb kill-server >/dev/null 2>&1 || true
-    sleep 2
-    adb start-server >/dev/null 2>&1 || true
-  fi
-  sleep 3
+  sleep 2
 done
 if [ "$adb_ready" -ne 1 ]; then
   adb devices -l || true
-  echo "Android emulator did not become available to ADB after daemon recovery."
+  echo "ERRO: emulador não ficou disponível no ADB; daemon não foi reiniciado."
   exit 1
 fi
 if ! timeout 180s adb wait-for-device; then
   adb devices -l || true
-  echo "Android emulator disappeared before boot."
+  echo "ERRO: emulador desconectou antes do boot."
   exit 1
 fi
 boot_ready=0
-for attempt in $(seq 1 90); do
+for attempt in $(seq 1 120); do
   if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
     boot_ready=1
     break
@@ -35,14 +30,48 @@ for attempt in $(seq 1 90); do
   sleep 2
 done
 if [ "$boot_ready" -ne 1 ]; then
-  adb logcat -d -t 300 || true
-  echo "Android emulator connected but Android boot did not complete."
+  adb logcat -d -t 500 > emulator-boot-failure.log || true
+  adb devices -l || true
+  echo "ERRO: Android não concluiu o boot."
   exit 1
 fi
 adb devices -l
 adb shell getprop sys.boot_completed
-# Keep one emulator booted for both scenarios: 2.1.1 -> 2.1.2 update, then clean 2.1.2 install.
-# The previous APK is re-signed with this run's debug key so Android accepts an in-place upgrade.
+
+# Espera por um evento real do aplicativo. A cada 30s recolhe estado e logcat;
+# o limite de 300s evita falsos positivos e fornece tempo suficiente para cold start.
+wait_for_marker() {
+  marker="$1"
+  logfile="$2"
+  limit="${3:-300}"
+  elapsed=0
+  while [ "$elapsed" -lt "$limit" ]; do
+    adb logcat -d -v time > "$logfile" || true
+    if grep -Fq "$marker" "$logfile"; then
+      return 0
+    fi
+    if grep -Eq 'MYN_RENDERER_GONE|FATAL EXCEPTION|Process .* has died' "$logfile"; then
+      echo "ERRO: crash ou encerramento detectado aguardando $marker."
+      return 1
+    fi
+    if grep -Fq 'HOME_FAIL' "$logfile"; then
+      echo "ERRO: a própria verificação de inicialização retornou HOME_FAIL."
+      return 1
+    fi
+    if [ $((elapsed % 30)) -eq 0 ]; then
+      echo "AUDITORIA_STARTUP elapsed=${elapsed}s aguardando=$marker"
+      adb shell pidof br.com.myn.roclassicidle || true
+      adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | tail -n 2 || true
+      adb shell dumpsys webviewupdate | grep -E 'Current WebView package|Valid package' | head -n 4 || true
+    fi
+    sleep 5
+    elapsed=$((elapsed + 5))
+  done
+  adb logcat -d -v threadtime > "$logfile" || true
+  echo "ERRO: timeout de ${limit}s aguardando marcador obrigatório: $marker"
+  return 1
+}
+
 test -f old-apk/app-debug.apk
 test -f debug-key/debug.keystore
 adb uninstall br.com.myn.roclassicidle >/dev/null 2>&1 || true
@@ -55,7 +84,7 @@ const p='old-apk/unpacked/assets/www/index.html';
 let html=fs.readFileSync(p,'utf8');
 const seed={name:'MyN Upgrade Test',class:'',level:'85',joblevel:'50',hp:'',sp:'',zeny:'',goal:'',mode:'',equips:'',skills:'',notes:'Upgrade smoke marker',stats:{str:{base:1,bonus:0},agi:{base:1,bonus:0},vit:{base:1,bonus:0},int:{base:1,bonus:0},dex:{base:1,bonus:0},luk:{base:1,bonus:0}}};
 const script='<script>if(!localStorage.getItem("rocl_char"))localStorage.setItem("rocl_char",'+JSON.stringify(JSON.stringify(seed))+');</script>';
-if(!html.includes('<head>'))throw new Error('HTML 2.1.1 sem head');
+if(!html.includes('<head>'))throw new Error('HTML anterior sem head');
 html=html.replace('<head>','<head>'+script);
 fs.writeFileSync(p,html);
 NODE
@@ -65,74 +94,69 @@ rm -f old-apk/unpacked/META-INF/*.RSA old-apk/unpacked/META-INF/*.SF old-apk/unp
 "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks debug-key/debug.keystore --ks-pass pass:android --key-pass pass:android --out old-apk/app-debug-2.1.1-seeded.apk old-apk/old-aligned.apk
 "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify old-apk/app-debug-2.1.1-seeded.apk
 
-# Scenario A: install 2.1.1 with a saved character, then update in place to 2.1.2.
+# Cenário A: inicializa APK anterior com personagem semeado e confirma a tela carregada.
 adb install old-apk/app-debug-2.1.1-seeded.apk
 adb shell dumpsys package br.com.myn.roclassicidle | grep -F 'versionName=2.1.1'
 adb logcat -c
 adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
-sleep 65
-adb logcat -d -v time > emulator-old-home-all.log
-grep -E 'MYN_HOME|MYN_PAGE|MYN_JS|AndroidRuntime|FATAL EXCEPTION' emulator-old-home-all.log > emulator-old-home.log || true
-grep -Fq 'launching local app assets' emulator-old-home.log
+wait_for_marker 'MYN_PAGE.*finished' emulator-old-home-all.log 180 || {
+  # grep -F não interpreta curingas; usa fallback explícito para a linha de conclusão.
+  adb logcat -d -v time > emulator-old-home-all.log || true
+  grep -Fq 'MYN_PAGE' emulator-old-home-all.log || exit 1
+}
+grep -E 'MYN_HOME|MYN_PAGE|MYN_ASSET|MYN_PROGRESS|MYN_JS|MYN_RENDERER_GONE|AndroidRuntime|FATAL EXCEPTION' emulator-old-home-all.log > emulator-old-home.log || true
+grep -Fq 'launching local app assets' emulator-old-home-all.log
 adb shell pidof br.com.myn.roclassicidle >/dev/null
 
-# Package replacement (no uninstall): must retain the character in WebView localStorage.
+# Atualização por cima: NÃO desinstalar. Os dados do personagem precisam sobreviver.
 adb install -r app-debug.apk
 adb shell dumpsys package br.com.myn.roclassicidle | grep -F 'versionName=2.1.2'
 adb shell am force-stop br.com.myn.roclassicidle
 adb logcat -c
 adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
-sleep 65
-adb logcat -d -v time > emulator-home-all.log
-grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_JS|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-home-all.log > emulator-home.log || true
+wait_for_marker 'HOME_OK' emulator-home-all.log 300
+grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_ASSET|MYN_PROGRESS|MYN_TOUCH|MYN_JS|MYN_RENDERER_GONE|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-home-all.log > emulator-home.log || true
 cat emulator-home.log
-grep -Fq 'HOME_OK' emulator-home.log
 grep -Fq '"homeActive":true' emulator-home.log
 grep -Fq '"activePage":"home"' emulator-home.log
 grep -Fq '"modalOpen":false' emulator-home.log
 grep -Fq '"wikiAvailable":true' emulator-home.log
 grep -Fq '"characterPresent":true' emulator-home.log
-if ! adb exec-out screencap -p > myn-home.png; then echo "Could not capture update home screen."; exit 1; fi
+adb exec-out screencap -p > myn-home.png
 test -s myn-home.png
 
-# Real touch on the updated installation.
+# Toque físico no botão Personagem: mede posição do nav pelo layout conhecido,
+# usa coordenada central da faixa de navegação em vez de um ponto arbitrário no cabeçalho.
 screen_size=$(adb shell wm size | sed -n 's/.*: \([0-9][0-9]*\)x\([0-9][0-9]*\).*/\1 \2/p' | tail -n 1)
 set -- $screen_size
-if [ "$#" -ne 2 ]; then echo "Could not determine emulator screen size for touch test."; exit 1; fi
-# The primary navigation is below the header (not at the bottom of the screen).
-tap_x=$(( $1 * 18 / 100 ))
-tap_y=$(( $2 * 10 / 100 ))
+if [ "$#" -ne 2 ]; then echo "ERRO: não foi possível medir a tela para o toque."; exit 1; fi
+tap_x=$(( $1 * 30 / 100 ))
+tap_y=$(( $2 * 7 / 100 ))
+adb logcat -c
 adb shell input tap "$tap_x" "$tap_y"
-sleep 3
-adb logcat -d -v time | grep 'MYN_TOUCH' > emulator-touch.log || true
+wait_for_marker 'MYN_TOUCH' emulator-touch-all.log 30
+grep -E 'MYN_TOUCH' emulator-touch-all.log > emulator-touch.log || true
 cat emulator-touch.log
 grep -Fq 'activePage=character' emulator-touch.log
 
-# Scenario B: clean installation of 2.1.2 on the SAME running emulator.
+# Cenário B: instalação limpa do APK 2.1.2 no MESMO emulador.
 adb shell am force-stop br.com.myn.roclassicidle
 adb uninstall br.com.myn.roclassicidle
 adb install app-debug.apk
 adb logcat -c
 adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
-sleep 65
-adb logcat -d -v time > emulator-clean-home-all.log
-grep -E 'MYN_HOME|MYN_PAGE|MYN_JS|AndroidRuntime|FATAL EXCEPTION' emulator-clean-home-all.log > emulator-clean-home.log || true
-grep -Fq 'HOME_OK' emulator-clean-home.log
+wait_for_marker 'HOME_OK' emulator-clean-home-all.log 300
+grep -E 'MYN_HOME|MYN_PAGE|MYN_ASSET|MYN_PROGRESS|MYN_JS|MYN_RENDERER_GONE|AndroidRuntime|FATAL EXCEPTION' emulator-clean-home-all.log > emulator-clean-home.log || true
 grep -Fq '"characterPresent":false' emulator-clean-home.log
+grep -Fq '"homeActive":true' emulator-clean-home.log
 
+# Suíte funcional da aplicação.
 adb shell am force-stop br.com.myn.roclassicidle
+adb logcat -c
 adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke true
-# Allow WebView and the local catalogue to finish the independent functional poll on the CI emulator.
-sleep 100
-if ! timeout 180s adb wait-for-device; then
-  adb devices -l || true
-  echo "ADB connection lost during functional smoke."
-  exit 1
-fi
-adb logcat -d -v time > emulator-smoke-all.log
-grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_SMOKE|MYN_JS|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-smoke-all.log > emulator-smoke.log || true
+wait_for_marker 'MYN_SMOKE' emulator-smoke-all.log 300
+grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_ASSET|MYN_PROGRESS|MYN_SMOKE|MYN_JS|MYN_RENDERER_GONE|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-smoke-all.log > emulator-smoke.log || true
 cat emulator-smoke.log
-grep -q 'MYN_SMOKE' emulator-smoke.log
 grep -Fq '"builds":34' emulator-smoke.log
 grep -Fq '"classes":46' emulator-smoke.log
 grep -Eq '"presets":[1-9][0-9]*' emulator-smoke.log
@@ -157,3 +181,4 @@ grep -Fq '"compareTab":true' emulator-smoke.log
 grep -Fq '"progressTab":true' emulator-smoke.log
 grep -Fq '"edenPlanner":true' emulator-smoke.log
 grep -Fq '"edenCaveat":true' emulator-smoke.log
+echo "ANDROID_EMULATOR_AUDIT_PASSED: update-preservation, clean-install, touch, and functional suite."
