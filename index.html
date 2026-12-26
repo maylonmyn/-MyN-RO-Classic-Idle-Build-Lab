@@ -66,6 +66,7 @@ window.resetTransientUI=function(reason){
  window.closeTransientOverlays(reason||'startup');
  document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id==='home'));
  document.querySelectorAll('.nav button').forEach(el=>el.classList.toggle('active',el.dataset.page==='home'));
+ if(typeof window.resetScan==='function')window.resetScan();
  window.scrollTo(0,0);
  console.info('MYN_UI_RESET',reason||'startup');
 };
