@@ -14,6 +14,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
@@ -162,6 +163,11 @@ jobs:
             myn-home.png
             emulator-home.log
             emulator-home-all.log
+            emulator-old-home.log
+            emulator-old-home-all.log
+            emulator-clean-home.log
+            emulator-clean-home-all.log
+            emulator-touch.log
             emulator-smoke.log
             emulator-smoke-all.log
           if-no-files-found: ignore
