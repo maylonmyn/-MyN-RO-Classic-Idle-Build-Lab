@@ -35,7 +35,7 @@ const smoke=fs.readFileSync('.github/scripts/android-emulator-smoke.sh','utf8');
 ok(html.includes('window.resetTransientUI') && html.includes("window.addEventListener('pageshow'"),'tela inicial limpa ao reabrir');
 ok(html.includes('window.closeTransientOverlays') && java.includes("closeTransientOverlays('android-resume')"),'modais temporários fechados ao retomar o Android');
 ok(!enhancements.includes('window.runOCR=async function') && !enhancements.includes('const originalExtractOCR='),'OCR duplicado removido de enhancements');
-ok(ocr.includes('worker.recognize(image)') && !ocr.includes('putImageData(pixels,0,0)'),'OCR sem varredura síncrona de pixels na thread principal');
+ok(ocr.includes('worker.recognize(canvas)') && !ocr.includes('putImageData(pixels,0,0)'),'OCR com canvas limitado e sem varredura síncrona de pixels na thread principal');
 ok(smoke.includes('adb exec-out screencap -p > myn-home.png') && !smoke.includes('/sdcard/myn-home.png'),'captura do emulador salva diretamente no runner');
 ok(java.includes('m.querySelector') && java.includes('closeTransientOverlays'),'botão Voltar e retomada tratam modais temporários');
 console.log('Migração segura, restauração visual e OCR validados.');
