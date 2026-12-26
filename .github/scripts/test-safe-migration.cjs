@@ -17,7 +17,7 @@ ok(forbidden.every(token=>!java.includes(token)),'nenhuma rotina apaga dados per
 ok(java.includes('dados dos personagens preservados'),'proteção explícita dos dados persistentes');
 ok(html.includes('myn_characters_v1') || backup.includes('myn_characters_v1'),'chave de personagens reconhecida pelo app');
 ok(sw.includes('myn-rocl-buildlab-v26'),'cache do service worker versionado');
-ok(gradle.includes("versionName '2.1.3'") && gradle.includes('versionCode 33'),'versão Android 2.1.3 configurada');
+ok(gradle.includes("versionName '2.1.3'") && gradle.includes('versionCode 34'),'versão Android 2.1.3 configurada');
 ok(updater.includes("CURRENT_VERSION='2.1.3'") && backup.includes("appVersion:'2.1.3'") && html.includes("appVersion:'2.1.3'"),'versão do atualizador e dos backups alinhada com o APK 2.1.3');
 ok(html.includes('home-hero') && html.includes('Seu personagem.') && html.includes('Sua próxima evolução.') && html.includes('id="appMain"'),'nova experiência inicial e estrutura principal 2.1.3 reconstruídas');
 ok(html.includes('id="tools"') && html.includes('Consultor de builds'),'central de ferramentas e consultor integrados');
@@ -48,8 +48,6 @@ ok(html.includes('loadData().finally') && html.includes("sw.js?v=2.1.3") && html
 ok(!sw.includes('catalogo_lab.json') && sw.includes('myn-rocl-buildlab-v26'),'pré-cache v26 não inclui catálogo monolítico pesado');
 ok(updater.includes("manifesto.json?v=2.1.3") && !updater.includes("fetch('./catalogo_lab.json'"),'atualizador compara manifesto pequeno, não relê catálogo de 7 MB');
 ok(smoke.includes('myn_smoke_preserve_marker') && smoke.includes('target=SEED_OK') && smoke.includes('characterPresent":false'),'fixture de upgrade testa persistência e instalação limpa');
-ok(workflow.includes('name: MyN-debug-signing-stable') && !workflow.includes('name: MyN-debug-signing-${{ github.run_number }}'),'build e emulador usam o mesmo artefato de chave persistente');
-ok(smoke.includes('apksigner" verify --print-certs') && smoke.includes('apksigner" sign'),'comandos apksigner verificam e assinam o APK fixture');
 ok(workflow.includes('name: MyN-debug-signing-stable') && !workflow.includes('name: MyN-debug-signing-${{ github.run_number }}'),'build e emulador usam o mesmo artefato de chave persistente');
 ok(smoke.includes('apksigner" verify --print-certs') && smoke.includes('apksigner" sign'),'comandos apksigner verificam e assinam o APK fixture');
 console.log('Migração segura, boot WebView, cache offline, assinatura e OCR validados.');
