@@ -87,7 +87,6 @@ window.runOCR=async function(){
   const context=canvas.getContext('2d');
   if(!context){bitmap.close?.();throw new Error('Não foi possível preparar a imagem para leitura.');}
   context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
-  await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
   const T=await ensureTesseract();worker=await T.createWorker('por',1,{logger:m=>{if(m.status)$('ocrStatus').textContent='Lendo imagem: '+m.status+(m.progress?' · '+Math.round(m.progress*100)+'%':'');}});
   // Duas segmentações independentes reduzem a chance de confundir rótulos com valores.
   // PSM é parâmetro do Tesseract, não uma opção de recognize().
