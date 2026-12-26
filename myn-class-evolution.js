@@ -29,7 +29,16 @@ function inject(){
  const anchor=$('mynSkillCard');if(anchor)anchor.before(card);else $('character').append(card);
  $('mynEvolutionApply').addEventListener('click',apply);
  $('mynEvolutionUndo').addEventListener('click',undo);
- $('p_class').addEventListener('change',()=>{options();});
+ $('p_class').addEventListener('change',()=>{
+  const id=current(),last=history[history.length-1];
+  if(id&&last&&last.classId!==id){
+   const prior=cls(last.classId);
+   if(prior&&safe(prior.para).includes(id))history.push({classId:id,baseLevel:$('p_level').value,jobLevel:$('p_joblevel').value,recordedAt:''});
+   else history=[{classId:id,baseLevel:$('p_level').value,jobLevel:$('p_joblevel').value,recordedAt:''}];
+   save();
+  }
+  options();renderHistory();
+ });
  $('p_name').addEventListener('change',()=>{const p=readCurrent();restore(p);options();renderHistory();});
  const originalRestore=window.restoreMyNCharacters;
  if(typeof originalRestore==='function'&&!originalRestore.__mynLineage){const wrappedRestore=function(){const result=originalRestore.apply(this,arguments);restore(readCurrent());options();renderHistory();$('p_class')?.dispatchEvent(new Event('change',{bubbles:true}));return result;};wrappedRestore.__mynLineage=true;window.restoreMyNCharacters=wrappedRestore;}
