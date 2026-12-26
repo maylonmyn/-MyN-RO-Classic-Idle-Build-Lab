@@ -33,7 +33,7 @@ const enhancements=fs.readFileSync('myn-enhancements.js','utf8');
 const ocr=fs.readFileSync('myn-ocr-character-fix.js','utf8');
 const smoke=fs.readFileSync('.github/scripts/android-emulator-smoke.sh','utf8');
 ok(html.includes('window.resetTransientUI') && html.includes("window.addEventListener('pageshow'"),'tela inicial limpa ao reabrir');
-ok(html.includes('window.closeTransientOverlays') && java.includes("closeTransientOverlays('android-resume')"),'modais temporários fechados ao retomar o Android');
+ok(html.includes('window.closeTransientOverlays') && java.includes("resetTransientUI('android-resume')"),'modais temporários fechados ao retomar o Android');
 ok(!enhancements.includes('window.runOCR=async function') && !enhancements.includes('const originalExtractOCR='),'OCR duplicado removido de enhancements');
 ok(ocr.includes('worker.recognize(canvas)') && !ocr.includes('putImageData(pixels,0,0)'),'OCR com canvas limitado e sem varredura síncrona de pixels na thread principal');
 ok(smoke.includes('adb exec-out screencap -p > myn-home.png') && !smoke.includes('/sdcard/myn-home.png'),'captura do emulador salva diretamente no runner');
