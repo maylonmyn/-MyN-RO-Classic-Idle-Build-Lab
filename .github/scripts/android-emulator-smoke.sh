@@ -1,7 +1,45 @@
 #!/bin/sh
 set -eu
+# O runner pode iniciar o emulador antes de o daemon ADB aceitar conexões.
+# Recupera o daemon e aguarda o dispositivo ficar realmente online e terminar o boot.
+adb start-server >/dev/null 2>&1 || true
+adb_ready=0
+for attempt in $(seq 1 60); do
+  if adb devices 2>/dev/null | grep -qE '^emulator-[0-9]+[[:space:]]+device$'; then
+    adb_ready=1
+    break
+  fi
+  if [ "$attempt" -eq 10 ] || [ "$attempt" -eq 30 ]; then
+    adb kill-server >/dev/null 2>&1 || true
+    sleep 2
+    adb start-server >/dev/null 2>&1 || true
+  fi
+  sleep 3
+done
+if [ "$adb_ready" -ne 1 ]; then
+  adb devices -l || true
+  echo "Android emulator did not become available to ADB after daemon recovery."
+  exit 1
+fi
 if ! timeout 180s adb wait-for-device; then
   adb devices -l || true
+  echo "Android emulator disappeared before boot."
+  exit 1
+fi
+boot_ready=0
+for attempt in $(seq 1 90); do
+  if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
+    boot_ready=1
+    break
+  fi
+  sleep 2
+done
+if [ "$boot_ready" -ne 1 ]; then
+  adb logcat -d -t 300 || true
+  echo "Android emulator connected but Android boot did not complete."
+  exit 1
+fi
+adb devices -l
   echo "Android emulator did not become available to ADB."
   exit 1
 fi
