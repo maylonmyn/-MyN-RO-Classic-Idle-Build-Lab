@@ -122,7 +122,12 @@ public class MainActivity extends ComponentActivity {
                 Log.i("MYN_PAGE","finished url="+url+" smokeHome="+smokeHome+" smokeBuild="+smokeBuild);
                 if (smokeHome) view.evaluateJavascript("(function(){if(window.__mynTouchProbe)return;window.__mynTouchProbe=true;document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('button,[role=button],a'):e.target;var p=document.querySelector('.page.active');if(window.AndroidSmoke)window.AndroidSmoke.recordTap(t&&t.id?t.id:(t&&t.textContent||'unknown').trim().slice(0,60),p?p.id:'none');},true);return 'touch-probe-ready';})()", value -> Log.i("MYN_TOUCH","probe="+value));
             }
-            @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {\n                Log.e("MYN_RENDERER_GONE","didCrash="+detail.didCrash()+" priorityAtExit="+detail.rendererPriorityAtExit()+" url="+view.getUrl());\n                if(MainActivity.this.webView==view) MainActivity.this.webView=null;\n                return true;\n            }\n            @Override public void onPageCommitVisible(WebView view,String url) {
+            @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                Log.e("MYN_RENDERER_GONE","didCrash="+detail.didCrash()+" priorityAtExit="+detail.rendererPriorityAtExit()+" url="+view.getUrl());
+                if(MainActivity.this.webView==view) MainActivity.this.webView=null;
+                return true;
+            }
+            @Override public void onPageCommitVisible(WebView view,String url) {
                 super.onPageCommitVisible(view,url);
                 Log.i("MYN_PAGE","commit-visible url="+url);
             }
@@ -136,7 +141,8 @@ public class MainActivity extends ComponentActivity {
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
-            @Override public void onProgressChanged(WebView view,int newProgress) { Log.i("MYN_PROGRESS","progress="+newProgress+" url="+view.getUrl()); }\n            @Override public boolean onConsoleMessage(ConsoleMessage message) {
+            @Override public void onProgressChanged(WebView view,int newProgress) { Log.i("MYN_PROGRESS","progress="+newProgress+" url="+view.getUrl()); }
+            @Override public boolean onConsoleMessage(ConsoleMessage message) {
                 if(message.messageLevel()==ConsoleMessage.MessageLevel.ERROR) Log.e("MYN_JS",message.message()+" @"+message.sourceId()+":"+message.lineNumber());
                 return true;
             }
