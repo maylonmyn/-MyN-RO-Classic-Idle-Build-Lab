@@ -41,25 +41,48 @@ if [ "$boot_ready" -ne 1 ]; then
 fi
 adb devices -l
 adb shell getprop sys.boot_completed
-adb install app-debug.apk
+# Keep one emulator booted for both scenarios: 2.1.1 -> 2.1.2 update, then clean 2.1.2 install.
+# The previous APK is re-signed with this run's debug key so Android accepts an in-place upgrade.
+test -f old-apk/app-debug.apk
+test -f debug-key/debug.keystore
+adb uninstall br.com.myn.roclassicidle >/dev/null 2>&1 || true
+rm -rf old-apk/unpacked
+mkdir -p old-apk/unpacked
+unzip -q old-apk/app-debug.apk -d old-apk/unpacked
+node <<'NODE'
+const fs=require('fs');
+const p='old-apk/unpacked/assets/www/index.html';
+let html=fs.readFileSync(p,'utf8');
+const seed={name:'MyN Upgrade Test',class:'',level:'85',joblevel:'50',hp:'',sp:'',zeny:'',goal:'',mode:'',equips:'',skills:'',notes:'Upgrade smoke marker',stats:{str:{base:1,bonus:0},agi:{base:1,bonus:0},vit:{base:1,bonus:0},int:{base:1,bonus:0},dex:{base:1,bonus:0},luk:{base:1,bonus:0}}};
+const script='<script>if(!localStorage.getItem("rocl_char"))localStorage.setItem("rocl_char",'+JSON.stringify(JSON.stringify(seed))+');</script>';
+if(!html.includes('<head>'))throw new Error('HTML 2.1.1 sem head');
+html=html.replace('<head>','<head>'+script);
+fs.writeFileSync(p,html);
+NODE
+rm -f old-apk/unpacked/META-INF/*.RSA old-apk/unpacked/META-INF/*.SF old-apk/unpacked/META-INF/*.MF old-apk/unpacked/META-INF/*.DSA old-apk/unpacked/META-INF/*.EC 2>/dev/null || true
+(cd old-apk/unpacked && zip -qr ../old-unsigned.apk .)
+"$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -p 4 old-apk/old-unsigned.apk old-apk/old-aligned.apk
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks debug-key/debug.keystore --ks-pass pass:android --key-pass pass:android --out old-apk/app-debug-2.1.1-seeded.apk old-apk/old-aligned.apk
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify old-apk/app-debug-2.1.1-seeded.apk
+
+# Scenario A: install 2.1.1 with a saved character, then update in place to 2.1.2.
+adb install old-apk/app-debug-2.1.1-seeded.apk
+adb shell dumpsys package br.com.myn.roclassicidle | grep -F 'versionName=2.1.1'
 adb logcat -c
-adb shell am force-stop br.com.myn.roclassicidle
 adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
-# Cold start on the software-rendered CI emulator can be very slow.
-# Give WebView time to finish the independent home poll, then capture diagnostics before asserting the home screen.
 sleep 65
-if ! timeout 180s adb wait-for-device; then
-  adb devices -l || true
-  echo "ADB connection lost during home smoke."
-  exit 1
-fi
+adb logcat -d -v time > emulator-old-home-all.log
+grep -E 'MYN_HOME|MYN_PAGE|MYN_JS|AndroidRuntime|FATAL EXCEPTION' emulator-old-home-all.log > emulator-old-home.log || true
+grep -Fq 'HOME_OK' emulator-old-home.log
+
+# Package replacement (no uninstall): must retain the character in WebView localStorage.
+adb install -r app-debug.apk
+adb shell dumpsys package br.com.myn.roclassicidle | grep -F 'versionName=2.1.2'
+adb shell am force-stop br.com.myn.roclassicidle
+adb logcat -c
+adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
+sleep 65
 adb logcat -d -v time > emulator-home-all.log
-# Capture directly to the runner; avoid Android shared-storage permissions.
-if ! adb exec-out screencap -p > myn-home.png; then
-  echo "Could not capture the emulator home screen."
-  exit 1
-fi
-test -s myn-home.png
 grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_JS|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-home-all.log > emulator-home.log || true
 cat emulator-home.log
 grep -Fq 'HOME_OK' emulator-home.log
@@ -67,14 +90,14 @@ grep -Fq '"homeActive":true' emulator-home.log
 grep -Fq '"activePage":"home"' emulator-home.log
 grep -Fq '"modalOpen":false' emulator-home.log
 grep -Fq '"wikiAvailable":true' emulator-home.log
+grep -Fq '"characterPresent":true' emulator-home.log
+if ! adb exec-out screencap -p > myn-home.png; then echo "Could not capture update home screen."; exit 1; fi
+test -s myn-home.png
 
-# Validate an actual Android touchscreen event, not only JavaScript function calls.
+# Real touch on the updated installation.
 screen_size=$(adb shell wm size | sed -n 's/.*: \([0-9][0-9]*\)x\([0-9][0-9]*\).*/\1 \2/p' | tail -n 1)
 set -- $screen_size
-if [ "$#" -ne 2 ]; then
-  echo "Could not determine emulator screen size for touch test."
-  exit 1
-fi
+if [ "$#" -ne 2 ]; then echo "Could not determine emulator screen size for touch test."; exit 1; fi
 tap_x=$(( $1 * 3 / 10 ))
 tap_y=$(( $2 - 45 ))
 adb shell input tap "$tap_x" "$tap_y"
@@ -82,6 +105,18 @@ sleep 3
 adb logcat -d -v time | grep 'MYN_TOUCH' > emulator-touch.log || true
 cat emulator-touch.log
 grep -Fq 'activePage=character' emulator-touch.log
+
+# Scenario B: clean installation of 2.1.2 on the SAME running emulator.
+adb shell am force-stop br.com.myn.roclassicidle
+adb uninstall br.com.myn.roclassicidle
+adb install app-debug.apk
+adb logcat -c
+adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
+sleep 65
+adb logcat -d -v time > emulator-clean-home-all.log
+grep -E 'MYN_HOME|MYN_PAGE|MYN_JS|AndroidRuntime|FATAL EXCEPTION' emulator-clean-home-all.log > emulator-clean-home.log || true
+grep -Fq 'HOME_OK' emulator-clean-home.log
+grep -Fq '"characterPresent":false' emulator-clean-home.log
 
 adb shell am force-stop br.com.myn.roclassicidle
 adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke true
