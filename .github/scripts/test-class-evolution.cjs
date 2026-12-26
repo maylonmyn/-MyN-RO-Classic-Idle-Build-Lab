@@ -10,7 +10,7 @@ const get=id=>classes.find(c=>c.id===id);
 assert.deepEqual(get('Wizard').para,['Novice_High']);
 assert.ok(get('Novice_High').para.includes('Mage_High'));
 assert.ok(get('Mage_High').para.includes('High_Wizard'));
-assert.ok(evolution.includes('from.para).includes(to.id)'),'evolução deve respeitar somente a próxima classe cadastrada');
+assert.ok(evolution.includes('safe(from.para).includes(to.id)'),'evolução deve respeitar somente a próxima classe cadastrada');
 assert.ok(evolution.includes('mynEvolutionBase')&&evolution.includes('mynEvolutionJob'),'cada etapa deve registrar Base e Job');
 assert.ok(evolution.includes('history.push')&&evolution.includes('classHistory'),'a evolução deve manter histórico no mesmo personagem');
 assert.ok(evolution.includes('mynEvolutionUndo'),'deve permitir desfazer a última etapa');
