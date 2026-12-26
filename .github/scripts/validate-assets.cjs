@@ -27,4 +27,10 @@ for(const source of sourceFiles){
 
 for(const icon of (manifest.icons||[])) if(!fs.existsSync(path.resolve(icon.src))) missing.push(icon.src);
 if(missing.length||uncached.length||dynamicAssetRefs.length){if(missing.length)console.error('Arquivos ausentes:',[...new Set(missing)]);if(uncached.length)console.error('Scripts locais fora do cache offline:',uncached);if(dynamicAssetRefs.length)console.error('Referências a arquivos locais inexistentes:',dynamicAssetRefs);process.exit(1);}
+
+const startupLoader=html.slice(html.indexOf('async function loadData()'),html.indexOf('function renderChar()'));
+const requiredStartupFiles=['manifesto.json','classes.json','itens.json','skills.json','monstros.json','mapas.json','builds.json','montagens.json','tabelas.json'];
+const missingStartup=requiredStartupFiles.filter(file=>!assets.includes('./'+file)||!startupLoader.includes("'"+file+"'"));
+if(startupLoader.includes("fetch('./catalogo_lab.json'")||missingStartup.length){console.error('Carregador inicial ainda depende do catálogo monolítico ou faltam arquivos individuais:',missingStartup);process.exit(1);}
+
 console.log('Recursos locais íntegros: '+assets.length+' no cache e '+(manifest.icons||[]).length+' ícone(s) e '+scripts.length+' scripts locais cacheados.');
