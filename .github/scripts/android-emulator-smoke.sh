@@ -71,22 +71,12 @@ while [ "$elapsed" -lt 180 ]; do
 done
 adb exec-out screencap -p > myn-home.png || true
 adb logcat -d -v time > emulator-home-all.log
-grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_JS|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-home-all.log > emulator-home.log || true
+grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_JS|MYN_ASSET|MYN_SW|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-home-all.log > emulator-home.log || true
 cat emulator-home.log
-grep -Fq 'HOME_OK' emulator-home.log
-grep -Fq '"homeActive":true' emulator-home.log
-grep -Fq '"activePage":"home"' emulator-home.log
-grep -Fq '"modalOpen":false' emulator-home.log
-grep -Fq '"wikiAvailable":true' emulator-home.log
-grep -Fq '"bootReady":true' emulator-home.log
-grep -Fq '"goAvailable":true' emulator-home.log
-grep -Fq '"populateSelectsAvailable":true' emulator-home.log
-grep -Fq '"getCharAvailable":true' emulator-home.log
-grep -Fq '"saveCharAvailable":true' emulator-home.log
-grep -Fq '"clearCharAvailable":true' emulator-home.log
-grep -Fq '"navCount":5' emulator-home.log
-grep -Fq '"characterPresent":true' emulator-home.log
-grep -Fq '"preserveMarker":"created-before-update"' emulator-home.log
+HOME_CHECK=1
+for marker in 'HOME_OK' '"homeActive":true' '"activePage":"home"' '"modalOpen":false' '"wikiAvailable":true' '"bootReady":true' '"goAvailable":true' '"populateSelectsAvailable":true' '"getCharAvailable":true' '"saveCharAvailable":true' '"clearCharAvailable":true' '"navCount":5' '"characterPresent":true' '"preserveMarker":"created-before-update"'; do
+  if ! grep -Fq "$marker" emulator-home.log; then echo "HOME_CHECK_MISSING=$marker"; HOME_CHECK=0; fi
+done
 # Tap the five bottom-navigation destinations through Android input (real touch events).
 SIZE=$(adb shell wm size | awk -F': ' '/(Override|Physical) size:/{v=$2} END{gsub("\r","",v);print v}')
 DPI=$(adb shell wm density | awk -F': ' '/(Override|Physical) density:/{v=$2} END{gsub("\r","",v);print v}')
@@ -162,10 +152,13 @@ while [ "$elapsed" -lt 180 ]; do
   sleep 5
   elapsed=$((elapsed + 5))
 done
-grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_JS|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-clean-home-all.log > emulator-clean-home.log || true
+grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_JS|MYN_ASSET|MYN_SW|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-clean-home-all.log > emulator-clean-home.log || true
 cat emulator-clean-home.log
-grep -Fq 'HOME_OK' emulator-clean-home.log
-grep -Fq '"homeActive":true' emulator-clean-home.log
-grep -Fq '"bootReady":true' emulator-clean-home.log
-grep -Fq '"characterPresent":false' emulator-clean-home.log
-grep -Fq '"preserveMarker":""' emulator-clean-home.log
+CLEAN_HOME_CHECK=1
+for marker in 'HOME_OK' '"homeActive":true' '"bootReady":true' '"characterPresent":false' '"preserveMarker":""'; do
+  if ! grep -Fq "$marker" emulator-clean-home.log; then echo "CLEAN_HOME_CHECK_MISSING=$marker"; CLEAN_HOME_CHECK=0; fi
+done
+if [ "$HOME_CHECK" -ne 1 ] || [ "$CLEAN_HOME_CHECK" -ne 1 ]; then
+  echo "HOME_BOOT_CHECK_FAILED upgrade=$HOME_CHECK clean=$CLEAN_HOME_CHECK"
+  exit 1
+fi
