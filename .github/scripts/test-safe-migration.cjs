@@ -17,9 +17,9 @@ ok(forbidden.every(token=>!java.includes(token)),'nenhuma rotina apaga dados per
 ok(java.includes('dados dos personagens preservados'),'proteção explícita dos dados persistentes');
 ok(html.includes('myn_characters_v1') || backup.includes('myn_characters_v1'),'chave de personagens reconhecida pelo app');
 ok(sw.includes('myn-rocl-buildlab-v23'),'cache do service worker versionado');
-ok(gradle.includes("versionName '2.1.2'") && gradle.includes('versionCode 33'),'versão Android 2.1.1 configurada');
+ok(gradle.includes("versionName '2.1.2'") && gradle.includes('versionCode 33'),'versão Android 2.1.2 configurada');
 ok(updater.includes("CURRENT_VERSION='2.1.2'") && backup.includes("appVersion:'2.1.2'") && html.includes("appVersion:'2.1.2'"),'versão do atualizador e dos backups alinhada com o APK 2.1.2');
-ok(html.includes('home-hero') && html.includes('Seu personagem.') && html.includes('Sua próxima evolução.') && html.includes('id="appMain"'),'nova experiência inicial e estrutura principal 2.1.1 reconstruídas');
+ok(html.includes('home-hero') && html.includes('Seu personagem.') && html.includes('Sua próxima evolução.') && html.includes('id="appMain"'),'nova experiência inicial e estrutura principal 2.1.2 reconstruídas');
 ok(html.includes('id="tools"') && html.includes('Consultor de builds'),'central de ferramentas e consultor integrados');
 ok(html.includes('grid-template-columns:repeat(5,1fr)'),'navegação inferior mobile preparada para cinco destinos');
 ok(html.includes('wiki-masthead') && html.includes('wikiClassGallery') && html.includes('myn-wiki-experience.js'),'enciclopédia Wiki integrada ao aplicativo');
@@ -29,4 +29,13 @@ ok(updater.includes('validateCatalog(stored.manifesto,stored)')&&updater.include
 ok(html.includes('window.MyNWikiExperience?.render()'),'galeria atualizada depois do carregamento da base local');
 ok(java.includes('onShowFileChooser')&&java.includes('params.createIntent()')&&java.includes('fileCallback.onReceiveValue(result)'),'seletor Android de arquivos conectado ao WebView');
 ok(html.includes('id="mynCameraButton"')&&html.includes('capture="environment"')&&html.includes('id="mynGalleryButton"'),'OCR oferece captura pela câmera e importação de prints');
-console.log('Migração segura e estrutura visual 2.0 validadas.');
+const enhancements=fs.readFileSync('myn-enhancements.js','utf8');
+const ocr=fs.readFileSync('myn-ocr-character-fix.js','utf8');
+const smoke=fs.readFileSync('.github/scripts/android-emulator-smoke.sh','utf8');
+ok(html.includes('window.resetTransientUI') && html.includes("window.addEventListener('pageshow'"),'tela inicial limpa ao reabrir');
+ok(html.includes('window.closeTransientOverlays') && java.includes("closeTransientOverlays('android-resume')"),'modais temporários fechados ao retomar o Android');
+ok(!enhancements.includes('window.runOCR=async function') && !enhancements.includes('const originalExtractOCR='),'OCR duplicado removido de enhancements');
+ok(ocr.includes('worker.recognize(image)') && !ocr.includes('putImageData(pixels,0,0)'),'OCR sem varredura síncrona de pixels na thread principal');
+ok(smoke.includes('adb exec-out screencap -p > myn-home.png') && !smoke.includes('/sdcard/myn-home.png'),'captura do emulador salva diretamente no runner');
+ok(java.includes('m.querySelector') && java.includes('closeTransientOverlays'),'botão Voltar e retomada tratam modais temporários');
+console.log('Migração segura, restauração visual e OCR validados.');
