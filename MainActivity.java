@@ -98,6 +98,7 @@ public class MainActivity extends ComponentActivity {
         settings.setSupportZoom(true);
         settings.setBuiltInZoomControls(false);
         webView.addJavascriptInterface(new AndroidUpdater(), "AndroidUpdater");
+        webView.addJavascriptInterface(new AndroidSmoke(), "AndroidSmoke");
         webView.setWebViewClient(new WebViewClient() {
             @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) { return loader.shouldInterceptRequest(request.getUrl()); }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -117,6 +118,7 @@ public class MainActivity extends ComponentActivity {
                 boolean smokeHome=getIntent()!=null && getIntent().getBooleanExtra("myn_smoke_home",false);
                 boolean smokeBuild=getIntent()!=null && getIntent().getBooleanExtra("myn_smoke",false);
                 Log.i("MYN_PAGE","finished url="+url+" smokeHome="+smokeHome+" smokeBuild="+smokeBuild);
+                if (smokeHome) view.evaluateJavascript("(function(){if(window.__mynTouchProbe)return;window.__mynTouchProbe=true;document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('button,[role=button],a'):e.target;var p=document.querySelector('.page.active');if(window.AndroidSmoke)window.AndroidSmoke.recordTap(t&&t.id?t.id:(t&&t.textContent||'unknown').trim().slice(0,60),p?p.id:'none');},true);return 'touch-probe-ready';})()", value -> Log.i("MYN_TOUCH","probe="+value));
             }
             @Override public void onPageCommitVisible(WebView view,String url) {
                 super.onPageCommitVisible(view,url);
@@ -167,6 +169,12 @@ public class MainActivity extends ComponentActivity {
                 });
             }
         });
+    }
+
+    private class AndroidSmoke {
+        @JavascriptInterface public void recordTap(String target,String activePage) {
+            Log.i("MYN_TOUCH","tap target="+target+" activePage="+activePage);
+        }
     }
 
     private class AndroidUpdater {
