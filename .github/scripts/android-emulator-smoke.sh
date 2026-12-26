@@ -7,7 +7,15 @@ if ! timeout 180s adb wait-for-device; then
 fi
 adb devices -l
 adb shell getprop sys.boot_completed
+# Upgrade path: install the previous APK, signed with this run's stable debug key,
+# then update it in-place with the candidate. Both APKs share the same signing identity.
+if [ -f old-apk/app-debug.apk ] && [ -f debug-key/debug.keystore ]; then
+  "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks debug-key/debug.keystore --ks-pass pass:android --key-pass pass:android --out old-apk/app-debug-upgrade.apk old-apk/app-debug.apk
+  adb install old-apk/app-debug-upgrade.apk
+  echo "MYN_UPGRADE_BASE_INSTALLED"
+fi
 adb install -r app-debug.apk
+echo "MYN_UPGRADE_IN_PLACE_INSTALLED"
 adb logcat -c
 adb shell am force-stop br.com.myn.roclassicidle
 adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
@@ -72,3 +80,22 @@ grep -Fq '"compareTab":true' emulator-smoke.log
 grep -Fq '"progressTab":true' emulator-smoke.log
 grep -Fq '"edenPlanner":true' emulator-smoke.log
 grep -Fq '"edenCaveat":true' emulator-smoke.log
+
+# Clean-install path: remove the upgraded package, install the candidate from zero,
+# and verify that Android can launch the fresh installation on the same emulator.
+adb shell am force-stop br.com.myn.roclassicidle
+adb uninstall br.com.myn.roclassicidle
+adb install app-debug.apk
+echo "MYN_CLEAN_INSTALL_INSTALLED"
+adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
+elapsed=0
+while [ "$elapsed" -lt 180 ]; do
+  adb logcat -d -v time > emulator-clean-home-all.log
+  if grep -Eq 'HOME_OK|HOME_FAIL' emulator-clean-home-all.log; then break; fi
+  sleep 5
+  elapsed=$((elapsed + 5))
+done
+grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_JS|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-clean-home-all.log > emulator-clean-home.log || true
+cat emulator-clean-home.log
+grep -Fq 'HOME_OK' emulator-clean-home.log
+grep -Fq '"homeActive":true' emulator-clean-home.log
