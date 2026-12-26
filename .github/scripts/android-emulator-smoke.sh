@@ -54,8 +54,12 @@ if ! timeout 180s adb wait-for-device; then
   exit 1
 fi
 adb logcat -d -v time > emulator-home-all.log
-adb shell screencap -p /sdcard/myn-home.png || true
-adb pull /sdcard/myn-home.png myn-home.png || true
+# Capture directly to the runner; avoid Android shared-storage permissions.
+if ! adb exec-out screencap -p > myn-home.png; then
+  echo "Could not capture the emulator home screen."
+  exit 1
+fi
+test -s myn-home.png
 grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_JS|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-home-all.log > emulator-home.log || true
 cat emulator-home.log
 grep -Fq 'HOME_OK' emulator-home.log
@@ -72,7 +76,7 @@ if [ "$#" -ne 2 ]; then
   exit 1
 fi
 tap_x=$(( $1 * 3 / 10 ))
-tap_y=$(( $2 - 60 ))
+tap_y=$(( $2 - 45 ))
 adb shell input tap "$tap_x" "$tap_y"
 sleep 3
 adb logcat -d -v time | grep 'MYN_TOUCH' > emulator-touch.log || true
