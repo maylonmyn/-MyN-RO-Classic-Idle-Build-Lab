@@ -12,24 +12,6 @@ function prepare(image){
  for(let i=0;i<d.length;i+=4){const g=(d[i]*.299+d[i+1]*.587+d[i+2]*.114),v=Math.max(0,Math.min(255,(g-128)*1.45+128));d[i]=d[i+1]=d[i+2]=v;}
  x.putImageData(f,0,0);return c;
 }
-window.runOCR=async function(){
- const image=$('imageInput')?.files?.[0],btn=$('ocrBtn');
- if(!image){$('ocrStatus').textContent='Selecione uma imagem primeiro.';return;}
- if(!window.Tesseract){$('ocrStatus').textContent='O mecanismo OCR não carregou. Verifique a conexão.';return;}
- btn.disabled=true;let worker=null;
- try{
-  $('ocrStatus').textContent='Melhorando a imagem para leitura…';
-  const bitmap=await createImageBitmap(image),canvas=prepare(bitmap);bitmap.close?.();
-  $('ocrStatus').textContent='Carregando reconhecedor…';
-  worker=await Tesseract.createWorker($('ocrLang').value||'eng',1,{logger:m=>{if(m.status)$('ocrStatus').textContent=m.status+(m.progress?' · '+Math.round(m.progress*100)+'%':'');}});
-  const result=await worker.recognize(canvas,{tessedit_pageseg_mode:6});
-  $('ocrText').value=result.data.text||'';
-  const confidence=Math.round(result.data.confidence||0);
-  $('ocrStatus').textContent='Leitura concluída · confiança média '+confidence+'%. '+(confidence<65?'Revise cuidadosamente os campos.':'Confira os campos antes de aplicar.');
-  if(window.extractOCR)window.extractOCR();
- }catch(e){$('ocrStatus').textContent='Falha no OCR: '+(e?.message||e)+'. Tente outro idioma ou uma imagem mais nítida.';}
- finally{if(worker){try{await worker.terminate()}catch(_){}}btn.disabled=false;}
-};
 const originalRank=window.rankGear;
 window.rankGear=function(){
  if(!window.DB||!DB.itens?.length){if(originalRank)originalRank();return;}
@@ -56,28 +38,6 @@ window.rankGear=function(){
   return '<div class="listitem"><div class="row between"><b>'+esc(x.nome)+'</b><span class="pill">ID '+esc(x.id)+'</span></div><div class="tiny">'+esc(x.tipo)+' · '+esc(x.slotChave||arr(x.slot).join(', '))+' · ATQ '+num(x.atk)+' · DEF '+num(x.def)+' · MATQ '+num(x.matk)+' · encaixes '+num(x.encaixes)+(x.duasMaos?' · duas mãos':' · uma mão')+(x.encaixaEm?' · carta para '+x.encaixaEm:'')+'</div><div class="tiny">Nível: '+(min||'sem mínimo')+(max?'–'+max:'')+' · '+(ok?'<span class="green">Compatibilidade verificada</span>':'<span class="gold">Verifique restrições</span>')+'</div>'+(warnings.length?'<div class="tiny">'+esc(warnings.join(' · '))+'</div>':'')+'<div class="tiny">Bônus catalogados: '+esc(JSON.stringify(x.bonus||{}))+'</div><div class="actions"><button type="button" data-item-id="'+Number(x.id)+'" data-item-name="'+esc(x.nome)+'" data-item-slot="'+esc(slot==='carta'&&cardSlot?('carta ('+cardSlot+')'):(x.slotChave||slot))+'">Adicionar à ficha</button></div></div>';
  }).join('')||'<div class="empty">'+(!level&&compat==='compatible'?'Informe o nível base atual para verificar quais itens podem ser usados.':'Nenhum item corresponde aos filtros. Tente mostrar todos ou remova parte da busca.')+'</div>';
  $('gearResults').querySelectorAll('button[data-item-id]').forEach(btn=>btn.addEventListener('click',()=>window.mynAddGear(Number(btn.dataset.itemId),btn.dataset.itemName,btn.dataset.itemSlot)));
-};
-const originalExtractOCR=window.extractOCR;
-window.extractOCR=function(){
- if(originalExtractOCR)originalExtractOCR();
- const raw=$('ocrText')?.value||'';
- const norm=v=>String(v||'').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
- const text=norm(raw);
- if(!text)return;
- const classes=arr(DB.classes).filter(c=>{const nm=norm(c.nome),id=norm(c.id);return (nm.length>=5&&text.includes(nm))||(id.length>=6&&text.includes(id));}).slice(0,4);
- const equip=arr(DB.itens).filter(x=>{
-  if(x.efeito==='nao-equipavel'||!x.slotChave||x.slotChave==='outro'||x.slotChave==='consumivel')return false;
-  const name=norm(x.nome);return name.length>=5&&text.includes(name);
- }).sort((a,b)=>norm(b.nome).length-norm(a.nome).length).slice(0,8);
- const host=$('ocrCandidates');if(!host)return;
- if(classes.length){
-  host.insertAdjacentHTML('beforeend','<div class="result"><b>Possível classe identificada</b><div class="tiny">Confirme antes de aplicar.</div>'+classes.map(c=>'<button type="button" class="secondary" data-ocr-class="'+esc(c.id)+'">'+esc(c.nome)+'</button>').join(' ')+'</div>');
-  host.querySelectorAll('button[data-ocr-class]').forEach(btn=>btn.addEventListener('click',()=>window.applyCandidate('p_class',btn.dataset.ocrClass)));
- }
- if(equip.length){
-  host.insertAdjacentHTML('beforeend','<div class="result"><b>Itens possivelmente reconhecidos no catálogo</b><div class="tiny">Correspondência pelo nome encontrado no texto OCR; confira visualmente o item e o ID.</div>'+equip.map(x=>'<div class="row between"><span>'+esc(x.nome)+' · ID '+esc(x.id)+'</span><button type="button" class="secondary" data-ocr-item-id="'+esc(x.id)+'" data-ocr-item-name="'+esc(x.nome)+'" data-ocr-item-slot="'+esc(x.slotChave)+'">Adicionar</button></div>').join('')+'</div>');
-  host.querySelectorAll('button[data-ocr-item-id]').forEach(btn=>btn.addEventListener('click',()=>window.mynAddGear(Number(btn.dataset.ocrItemId),btn.dataset.ocrItemName,btn.dataset.ocrItemSlot)));
- }
 };
 window.mynAddGear=function(id,name,slot){
  const area=$('p_equips');if(!area)return;const key=slot||'equipamento',line=key+': '+name+' (ID '+id+')';
