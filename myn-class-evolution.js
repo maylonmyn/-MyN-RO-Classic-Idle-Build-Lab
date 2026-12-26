@@ -35,7 +35,7 @@ function inject(){
  if(typeof originalRestore==='function'&&!originalRestore.__mynLineage){const wrappedRestore=function(){const result=originalRestore.apply(this,arguments);restore(readCurrent());options();renderHistory();$('p_class')?.dispatchEvent(new Event('change',{bubbles:true}));return result;};wrappedRestore.__mynLineage=true;window.restoreMyNCharacters=wrappedRestore;}
  const originalGet=window.getChar;
  if(typeof originalGet==='function'&&!originalGet.__mynLineage){const wrapped=function(){const p=originalGet.apply(this,arguments);if(p&&typeof p==='object')p.classHistory=history.slice();return p;};wrapped.__mynLineage=true;window.getChar=wrapped;}
- restore(readCurrent());options();renderHistory();
+ restore(readCurrent());options();renderHistory();$('p_class')?.dispatchEvent(new Event('change',{bubbles:true}));
 }
 function readCurrent(){try{const all=JSON.parse(localStorage.getItem('myn_characters_v1')||'[]'),n=$('p_name')?.value||localStorage.getItem('myn_active_nick')||'';return all.find(p=>String(p.name||'').toLocaleLowerCase('pt-BR')===String(n).toLocaleLowerCase('pt-BR'))||JSON.parse(localStorage.getItem('rocl_char')||'null')}catch(_){return null}}
 function apply(){
