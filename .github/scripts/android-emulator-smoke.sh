@@ -72,7 +72,7 @@ if [ "$#" -ne 2 ]; then
   exit 1
 fi
 tap_x=$(( $1 * 3 / 10 ))
-tap_y=$(( $2 - 140 ))
+tap_y=$(( $2 - 60 ))
 adb shell input tap "$tap_x" "$tap_y"
 sleep 3
 adb logcat -d -v time | grep 'MYN_TOUCH' > emulator-touch.log || true
