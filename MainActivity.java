@@ -154,7 +154,9 @@ public class MainActivity extends ComponentActivity {
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public void onProgressChanged(WebView view,int newProgress) { Log.i("MYN_PROGRESS","progress="+newProgress+" url="+view.getUrl()); }
             @Override public boolean onConsoleMessage(ConsoleMessage message) {
-                if(message.messageLevel()==ConsoleMessage.MessageLevel.ERROR) Log.e("MYN_JS",message.message()+" @"+message.sourceId()+":"+message.lineNumber());
+                String text=message.message();
+                if(text!=null&&text.startsWith("MYN_BOOT")) Log.i("MYN_BOOT",text+" @"+message.sourceId()+":"+message.lineNumber());
+                else if(message.messageLevel()==ConsoleMessage.MessageLevel.ERROR) Log.e("MYN_JS",text+" @"+message.sourceId()+":"+message.lineNumber());
                 return true;
             }
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
