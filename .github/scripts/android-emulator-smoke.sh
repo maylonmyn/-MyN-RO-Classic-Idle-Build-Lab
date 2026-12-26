@@ -63,6 +63,22 @@ grep -Fq '"homeActive":true' emulator-home.log
 grep -Fq '"activePage":"home"' emulator-home.log
 grep -Fq '"modalOpen":false' emulator-home.log
 grep -Fq '"wikiAvailable":true' emulator-home.log
+
+# Validate an actual Android touchscreen event, not only JavaScript function calls.
+screen_size=$(adb shell wm size | sed -n 's/.*: \([0-9][0-9]*\)x\([0-9][0-9]*\).*/\1 \2/p' | tail -n 1)
+set -- $screen_size
+if [ "$#" -ne 2 ]; then
+  echo "Could not determine emulator screen size for touch test."
+  exit 1
+fi
+tap_x=$(( $1 * 3 / 10 ))
+tap_y=$(( $2 - 140 ))
+adb shell input tap "$tap_x" "$tap_y"
+sleep 3
+adb logcat -d -v time | grep 'MYN_TOUCH' > emulator-touch.log || true
+cat emulator-touch.log
+grep -Fq 'activePage=character' emulator-touch.log
+
 adb shell am force-stop br.com.myn.roclassicidle
 adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke true
 # Allow WebView and the local catalogue to finish the independent functional poll on the CI emulator.
