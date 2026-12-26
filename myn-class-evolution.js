@@ -30,14 +30,15 @@ function inject(){
  $('mynEvolutionApply').addEventListener('click',apply);
  $('mynEvolutionUndo').addEventListener('click',undo);
  $('p_class').addEventListener('change',()=>{
-  const id=current(),last=history[history.length-1];
+  const id=current(),last=history[history.length-1];let changed=false;
   if(id&&last&&last.classId!==id){
    const prior=cls(last.classId);
    if(prior&&safe(prior.para).includes(id))history.push({classId:id,baseLevel:$('p_level').value,jobLevel:$('p_joblevel').value,recordedAt:''});
    else history=[{classId:id,baseLevel:$('p_level').value,jobLevel:$('p_joblevel').value,recordedAt:''}];
-   save();
+   save();changed=true;
   }
   options();renderHistory();
+  if(changed)$('p_class').dispatchEvent(new Event('change',{bubbles:true}));
  });
  $('p_name').addEventListener('change',()=>{const p=readCurrent();restore(p);options();renderHistory();});
  const originalRestore=window.restoreMyNCharacters;
