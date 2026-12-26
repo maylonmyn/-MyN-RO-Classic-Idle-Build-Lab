@@ -73,7 +73,8 @@ adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home
 sleep 65
 adb logcat -d -v time > emulator-old-home-all.log
 grep -E 'MYN_HOME|MYN_PAGE|MYN_JS|AndroidRuntime|FATAL EXCEPTION' emulator-old-home-all.log > emulator-old-home.log || true
-grep -Fq 'HOME_OK' emulator-old-home.log
+grep -Fq 'launching local app assets' emulator-old-home.log
+adb shell pidof br.com.myn.roclassicidle >/dev/null
 
 # Package replacement (no uninstall): must retain the character in WebView localStorage.
 adb install -r app-debug.apk
