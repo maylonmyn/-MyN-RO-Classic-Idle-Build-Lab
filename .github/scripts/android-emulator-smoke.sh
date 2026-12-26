@@ -40,6 +40,27 @@ grep -Fq '"homeActive":true' emulator-home.log
 grep -Fq '"activePage":"home"' emulator-home.log
 grep -Fq '"modalOpen":false' emulator-home.log
 grep -Fq '"wikiAvailable":true' emulator-home.log
+
+# Tap the five bottom-navigation destinations through Android input (real touch events).
+SIZE=$(adb shell wm size | awk -F': ' '/(Override|Physical) size:/{v=$2} END{gsub("\r","",v);print v}')
+DPI=$(adb shell wm density | awk -F': ' '/(Override|Physical) density:/{v=$2} END{gsub("\r","",v);print v}')
+[ -n "$SIZE" ] || { echo "Could not read emulator screen size"; exit 1; }
+[ -n "$DPI" ] || DPI=160
+W=${SIZE%x*}; H=${SIZE#*x}
+Y=$((H - (55 * DPI / 160)))
+for IDX in 0 1 2 3 4; do
+  X=$(((2 * IDX + 1) * W / 10))
+  adb shell input tap "$X" "$Y"
+  sleep 1
+done
+adb logcat -d -v time > emulator-touch-all.log
+grep 'MYN_TOUCH' emulator-touch-all.log > emulator-touch.log || true
+cat emulator-touch.log
+grep -Fq 'activePage=home' emulator-touch.log
+grep -Fq 'activePage=character' emulator-touch.log
+grep -Fq 'activePage=wiki' emulator-touch.log
+grep -Fq 'activePage=tools' emulator-touch.log
+grep -Fq 'activePage=updates' emulator-touch.log
 adb shell am force-stop br.com.myn.roclassicidle
 adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke true
 # Wait for the independent functional audit to finish on slow CI WebView renderers.

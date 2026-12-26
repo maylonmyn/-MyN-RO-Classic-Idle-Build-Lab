@@ -120,7 +120,7 @@ public class MainActivity extends ComponentActivity {
                 boolean smokeHome=getIntent()!=null && getIntent().getBooleanExtra("myn_smoke_home",false);
                 boolean smokeBuild=getIntent()!=null && getIntent().getBooleanExtra("myn_smoke",false);
                 Log.i("MYN_PAGE","finished url="+url+" smokeHome="+smokeHome+" smokeBuild="+smokeBuild);
-                if (smokeHome) view.evaluateJavascript("(function(){if(window.__mynTouchProbe)return;window.__mynTouchProbe=true;document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('button,[role=button],a'):e.target;var p=document.querySelector('.page.active');if(window.AndroidSmoke)window.AndroidSmoke.recordTap(t&&t.id?t.id:(t&&t.textContent||'unknown').trim().slice(0,60),p?p.id:'none');},true);return 'touch-probe-ready';})()", value -> Log.i("MYN_TOUCH","probe="+value));
+                if (smokeHome) view.evaluateJavascript("(function(){if(window.__mynTouchProbe)return;window.__mynTouchProbe=true;document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('button,[role=button],a'):e.target;var label=t&&t.id?t.id:(t&&t.textContent||'unknown').trim().slice(0,60);setTimeout(function(){var p=document.querySelector('.page.active');if(window.AndroidSmoke)window.AndroidSmoke.recordTap(label,p?p.id:'none');},0);},true);return 'touch-probe-ready';})()", value -> Log.i("MYN_TOUCH","probe="+value));
             }
             @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
                 Log.e("MYN_RENDERER_GONE","didCrash="+detail.didCrash()+" priorityAtExit="+detail.rendererPriorityAtExit()+" url="+view.getUrl());

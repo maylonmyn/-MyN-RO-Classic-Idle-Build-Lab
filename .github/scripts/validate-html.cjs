@@ -10,4 +10,18 @@ for(let i=0;i<handlers.length;i++)new vm.Script('(function(event){'+handlers[i][
 const ids=[...markup.matchAll(/\bid=["']([^"']+)["']/g)].map(m=>m[1]);
 const duplicates=ids.filter((id,index)=>ids.indexOf(id)!==index);
 if(duplicates.length)throw Error('IDs HTML duplicados: '+[...new Set(duplicates)].join(', '));
+const requiredCore=[
+ ['window.go=go',html.includes('window.go=go')],
+ ['function populateSelects()',html.includes('function populateSelects()')],
+ ['window.getChar=getChar',html.includes('window.getChar=getChar')],
+ ['window.clearChar=clearChar',html.includes('window.clearChar=clearChar')]
+];
+const missingCore=requiredCore.filter(([,ok])=>!ok).map(([name])=>name);
+if(missingCore.length)throw Error('Integração principal ausente: '+missingCore.join(', '));
+const guided=fs.readFileSync('myn-guided-build.js','utf8');
+if(guided.includes('nav.appendChild(btn)'))throw Error('Consultor não deve acrescentar um sexto botão à navegação móvel.');
+const ocr=fs.readFileSync('myn-ocr-character-fix.js','utf8');
+if(!ocr.includes('window.saveChar=saveMulti'))throw Error('Salvamento multi-personagem não foi registrado.');
+const smoke=fs.readFileSync('.github/scripts/android-emulator-smoke.sh','utf8');
+if(!smoke.includes('adb shell input tap')||!smoke.includes('activePage=character')||!smoke.includes('activePage=updates'))throw Error('Smoke Android precisa testar toques reais na navegação.');
 console.log('HTML validado: '+inline.length+' script(s) inline, '+handlers.length+' handler(s) e '+ids.length+' IDs únicos.');

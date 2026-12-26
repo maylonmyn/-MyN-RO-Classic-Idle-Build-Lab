@@ -32,7 +32,6 @@ function styles(){
 function addUI(){
  if($('mynGuided'))return;
  const nav=$('nav');if(!nav)return;
- const btn=document.createElement('button');btn.type='button';btn.dataset.page='mynGuided';btn.textContent='Encontrar build';nav.appendChild(btn);
  const section=document.createElement('section');section.id='mynGuided';section.className='page';
  section.innerHTML=`
  <div class="card">
@@ -53,7 +52,6 @@ function addUI(){
  </div>
  <div class="card"><div class="row between"><h2>Suas opções</h2><span id="mgCount" class="pill">Aguardando seleção</span></div><div id="mgResults" class="mg-results"><div class="empty">As duas opções aparecerão aqui.</div></div></div>`;
  const footer=document.querySelector('footer');if(footer)footer.parentNode.insertBefore(section,footer);else document.querySelector('.wrap')?.appendChild(section);
- btn.addEventListener('click',()=>window.go?.('mynGuided'));
  $('mgFind').addEventListener('click',find);
  $('mgClass').addEventListener('change',e=>{selectedClass=e.target.value;find();});
  $('mgRole').addEventListener('change',e=>{selectedRole=e.target.value;find();});
