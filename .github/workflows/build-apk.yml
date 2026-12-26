@@ -183,9 +183,10 @@ jobs:
           api-level: 35
           target: google_apis
           arch: x86_64
+          cores: 4
           emulator-boot-timeout: 600000
           disable-spellchecker: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-snapshot-save
+          emulator-options: -memory 4096 -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-snapshot-save
           disable-animations: true
           script: |
             sh .github/scripts/android-emulator-smoke.sh
