@@ -164,7 +164,7 @@ public class MainActivity extends ComponentActivity {
         }
         getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){
             @Override public void handleOnBackPressed(){
-                webView.evaluateJavascript("(function(){var m=document.getElementById('mynBuildModal');if(m&&m.classList.contains('open')){var b=document.getElementById('mynBuildClose');if(b)b.click();return 'closed';}return 'normal';})()", value -> {
+                webView.evaluateJavascript("(function(){var m=document.querySelector('#mynBuildModal.open,[aria-modal=\"true\"].open,.modal.open,.overlay.open,.popup.open');if(m){var b=m.querySelector('button[aria-label=\"Fechar\"],button.close,#mynBuildClose');if(b)b.click();else{m.classList.remove('open');m.setAttribute('aria-hidden','true');document.body.classList.remove('myn-modal-open');}return 'closed';}return 'normal';})()", value -> {
                     if ("\"closed\"".equals(value)) return;
                     if(webView.canGoBack())webView.goBack();else finish();
                 });
@@ -275,7 +275,7 @@ public class MainActivity extends ComponentActivity {
             if(webView!=null)webView.evaluateJavascript("var s=document.getElementById('updateStatus');if(s)s.textContent="+org.json.JSONObject.quote(message)+";",null);
         });
     }
-    @Override protected void onResume(){super.onResume();if(pendingInstallFile!=null && (android.os.Build.VERSION.SDK_INT<26 || getPackageManager().canRequestPackageInstalls()))openInstallerIfAllowed();}
+    @Override protected void onResume(){super.onResume();if(webView!=null)webView.post(()->webView.evaluateJavascript("if(window.closeTransientOverlays)window.closeTransientOverlays('android-resume');",null));if(pendingInstallFile!=null && (android.os.Build.VERSION.SDK_INT<26 || getPackageManager().canRequestPackageInstalls()))openInstallerIfAllowed();}
     private void pollMyNHomeSmoke(WebView view,int attempt) {
         String js="(function(){var d=typeof DB!=='undefined'?DB:null;var active=document.querySelector('.page.active');var modal=document.getElementById('mynBuildModal');return {ready:!!(d&&d.builds&&d.builds.length),activePage:active?active.id:null,homeActive:!!(active&&active.id==='home'),modalOpen:!!(modal&&modal.classList.contains('open')),title:document.title,status:document.getElementById('dbstatus')?.textContent||null,homeStatus:document.getElementById('homeDataStatus')?.textContent||null,wikiAvailable:typeof window.showWiki==='function',wikiGalleryCount:document.querySelectorAll('#wikiClassGallery .wiki-class-card').length};})()";
         view.evaluateJavascript(js,value->{Log.i("MYN_HOME","poll="+attempt+" result="+value);if(value!=null&&value.contains("\"ready\":true")&&value.contains("\"homeActive\":true")&&value.contains("\"modalOpen\":false")&&value.contains("\"wikiAvailable\":true"))Log.i("MYN_HOME","HOME_OK "+value);else if(attempt>=60)Log.e("MYN_HOME","HOME_FAIL "+(value==null?"sem resposta do WebView":value));else new Handler(Looper.getMainLooper()).postDelayed(()->pollMyNHomeSmoke(view,attempt+1),1000);});
