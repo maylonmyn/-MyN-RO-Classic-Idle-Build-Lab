@@ -175,15 +175,25 @@ jobs:
         uses: android-actions/setup-android@v4
         with:
           packages: platform-tools build-tools;35.0.0
+      - name: Habilitar aceleração KVM para o emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+            echo "::error::Este runner não disponibilizou KVM; não iniciaremos o emulador em TCG lento."
+            ls -l /dev/kvm || true
+            exit 1
+          fi
+          "$ANDROID_HOME/emulator/emulator" -accel-check
       - name: Instalar e testar no emulador Android
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           cores: 4
+          disable-linux-hw-accel: false
           emulator-boot-timeout: 600000
           disable-spellchecker: true
           emulator-options: -memory 4096 -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-snapshot-save
