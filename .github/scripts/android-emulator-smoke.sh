@@ -50,8 +50,14 @@ wait_for_marker() {
     if grep -Fq "$marker" "$logfile"; then
       return 0
     fi
-    if grep -Eq 'MYN_RENDERER_GONE|FATAL EXCEPTION|Process .* has died' "$logfile"; then
-      echo "ERRO: crash ou encerramento detectado aguardando $marker."
+    # Não trate quedas de serviços do Android (Bluetooth, mídia etc.) como crash do app.
+    # O processo do pacote e o callback explícito do renderer são os sinais relevantes.
+    if grep -Fq 'MYN_RENDERER_GONE' "$logfile"; then
+      echo "ERRO: processo de renderização do WebView encerrou aguardando $marker."
+      return 1
+    fi
+    if ! adb shell pidof br.com.myn.roclassicidle >/dev/null 2>&1; then
+      echo "ERRO: processo br.com.myn.roclassicidle encerrou aguardando $marker."
       return 1
     fi
     if grep -Fq 'HOME_FAIL' "$logfile"; then
