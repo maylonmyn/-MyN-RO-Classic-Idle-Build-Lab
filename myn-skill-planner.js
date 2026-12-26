@@ -80,7 +80,7 @@ function render(){
  $('mynSkillList').querySelectorAll('button[data-skill]').forEach(btn=>btn.addEventListener('click',()=>updateLevel(btn.dataset.skill,num(btn.dataset.delta))));
 }
 function changeClass(){
- const next=charClass();if(!next||next===currentClass)return;
+ const next=charClass();if(!next)return;
  write();currentClass=next;levels=read();$('mynSkillPoints').value=localStorage.getItem(budgetKey(currentClass))||'0';render();
 }
 function loadBuild(){
