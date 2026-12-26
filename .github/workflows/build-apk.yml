@@ -65,6 +65,7 @@ jobs:
           node .github/scripts/test-character-dashboard.cjs
           node .github/scripts/test-safe-migration.cjs
           node .github/scripts/test-character-input.cjs
+          node .github/scripts/test-class-evolution.cjs
           node .github/scripts/test-ocr-parser.cjs
           node .github/scripts/test-build-experience.cjs
           node .github/scripts/test-guided-build-level-gates.cjs
