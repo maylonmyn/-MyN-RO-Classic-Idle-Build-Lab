@@ -56,8 +56,16 @@ wait_for_marker() {
       echo "ERRO: processo de renderização do WebView encerrou aguardando $marker."
       return 1
     fi
-    if ! adb shell pidof br.com.myn.roclassicidle >/dev/null 2>&1; then
-      echo "ERRO: processo br.com.myn.roclassicidle encerrou aguardando $marker."
+    # Android pode levar alguns segundos para criar o processo após am start.
+    # Só declare ausência do processo após 45s e depois de salvar o log completo.
+    if grep -Fq 'FATAL EXCEPTION' "$logfile" && grep -Fq 'br.com.myn.roclassicidle' "$logfile"; then
+      echo "ERRO: exceção fatal do pacote aguardando $marker."
+      return 1
+    fi
+    if [ "$elapsed" -ge 45 ] && ! adb shell pidof br.com.myn.roclassicidle >/dev/null 2>&1; then
+      adb logcat -d -v threadtime > "${logfile%.log}-failure.log" || true
+      echo "ERRO: processo br.com.myn.roclassicidle não permaneceu ativo após 45s aguardando $marker."
+      tail -n 160 "${logfile%.log}-failure.log" || true
       return 1
     fi
     if grep -Fq 'HOME_FAIL' "$logfile"; then
@@ -133,7 +141,8 @@ screen_size=$(adb shell wm size | sed -n 's/.*: \([0-9][0-9]*\)x\([0-9][0-9]*\).
 set -- $screen_size
 if [ "$#" -ne 2 ]; then echo "ERRO: não foi possível medir a tela para o toque."; exit 1; fi
 tap_x=$(( $1 * 30 / 100 ))
-tap_y=$(( $2 * 10 / 100 ))
+# Barra fixa de navegação fica no rodapé; toque no centro vertical da faixa inferior.
+tap_y=$(( $2 * 95 / 100 ))
 adb logcat -c
 adb shell input tap "$tap_x" "$tap_y"
 wait_for_marker 'MYN_TOUCH' emulator-touch-all.log 30
