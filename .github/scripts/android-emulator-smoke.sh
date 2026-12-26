@@ -98,8 +98,9 @@ test -s myn-home.png
 screen_size=$(adb shell wm size | sed -n 's/.*: \([0-9][0-9]*\)x\([0-9][0-9]*\).*/\1 \2/p' | tail -n 1)
 set -- $screen_size
 if [ "$#" -ne 2 ]; then echo "Could not determine emulator screen size for touch test."; exit 1; fi
-tap_x=$(( $1 * 3 / 10 ))
-tap_y=$(( $2 - 45 ))
+# The primary navigation is below the header (not at the bottom of the screen).
+tap_x=$(( $1 * 18 / 100 ))
+tap_y=$(( $2 * 10 / 100 ))
 adb shell input tap "$tap_x" "$tap_y"
 sleep 3
 adb logcat -d -v time | grep 'MYN_TOUCH' > emulator-touch.log || true
