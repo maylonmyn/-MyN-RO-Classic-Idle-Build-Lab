@@ -11,9 +11,17 @@ function budgetKey(cl){return 'myn_skill_points_'+cl}
 function charClass(){return $('p_class')?.value||$('calcClass')?.value||''}
 function skillById(id){return DB.skills.find(s=>s.id===id)}
 function classTree(cl,seen=new Set()){
- if(!cl||seen.has(cl.id))return [];seen.add(cl.id);
- let all=[];safe(cl.de).forEach(parentId=>{const parent=DB.classes.find(x=>x.id===parentId);if(parent&&parent.familia===cl.familia)all=all.concat(classTree(parent,seen));});
- all=all.concat(safe(cl.arvore));const map=new Map();all.forEach(node=>map.set(node.skill,node));return Array.from(map.values());
+ if(!cl)return [];
+ const path=window.MynClassLineage?.getClassIds?.()||[];
+ // A linhagem explícita é essencial após renascimento: o catálogo lista vários pais possíveis
+ // para Aprendiz T., mas somente a trajetória realmente escolhida deve herdar habilidades.
+ const ids=path.length?Array.from(new Set([...path,cl.id])):[cl.id];
+ let all=[];
+ ids.forEach(id=>{const stage=DB.classes.find(x=>x.id===id);if(stage)all=all.concat(safe(stage.arvore));});
+ if(!path.length){
+  safe(cl.de).forEach(parentId=>{const parent=DB.classes.find(x=>x.id===parentId);if(parent&&parent.familia===cl.familia)all=all.concat(classTree(parent,seen));});
+ }
+ const map=new Map();all.forEach(node=>map.set(node.skill,node));return Array.from(map.values());
 }
 function prereqs(node){
  const sk=skillById(node.skill), cls=safe(sk?.classes).find(c=>c.classe===currentClass);
