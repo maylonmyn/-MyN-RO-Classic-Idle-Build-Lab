@@ -113,6 +113,13 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: MyN-RO-Classic-Idle-Build-Lab-2.1.2
+      - name: Baixar APK anterior para teste de atualização
+        uses: actions/download-artifact@v4
+        with:
+          name: MyN-RO-Classic-Idle-Build-Lab-2.1.1
+          path: old-apk
+          run-id: 51984738488
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Instalar e testar no emulador Android
         uses: reactivecircus/android-emulator-runner@v2
         env:
