@@ -48,4 +48,6 @@ ok(html.includes('loadData().finally') && html.includes("sw.js?v=2.1.3") && html
 ok(!sw.includes('catalogo_lab.json') && sw.includes('myn-rocl-buildlab-v26'),'pré-cache v26 não inclui catálogo monolítico pesado');
 ok(updater.includes("manifesto.json?v=2.1.3") && !updater.includes("fetch('./catalogo_lab.json'"),'atualizador compara manifesto pequeno, não relê catálogo de 7 MB');
 ok(smoke.includes('myn_smoke_preserve_marker') && smoke.includes('target=SEED_OK') && smoke.includes('characterPresent":false'),'fixture de upgrade testa persistência e instalação limpa');
+ok(workflow.includes('name: MyN-debug-signing-stable') && !workflow.includes('name: MyN-debug-signing-${{ github.run_number }}'),'build e emulador usam o mesmo artefato de chave persistente');
+ok(smoke.includes('apksigner" verify --print-certs') && smoke.includes('apksigner" sign'),'comandos apksigner verificam e assinam o APK fixture');
 console.log('Migração segura, boot WebView, cache offline, assinatura e OCR validados.');
