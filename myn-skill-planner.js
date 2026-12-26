@@ -5,7 +5,11 @@ const $=id=>document.getElementById(id),safe=v=>Array.isArray(v)?v:[],num=v=>{co
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let currentClass='',levels={},tree=[],rendering=false,initialized=false;
 const key=cl=>'myn_skill_levels_'+cl;
-function read(){try{return JSON.parse(localStorage.getItem(key(currentClass))||'{}')}catch(_){return {}}}
+function read(){
+ const merged={},ids=window.MynClassLineage?.getClassIds?.()||[];
+ [...new Set([...ids,currentClass].filter(Boolean))].forEach(id=>{try{Object.assign(merged,JSON.parse(localStorage.getItem(key(id))||'{}'));}catch(_){}});
+ return merged;
+}
 function write(){if(currentClass)localStorage.setItem(key(currentClass),JSON.stringify(levels))}
 function budgetKey(cl){return 'myn_skill_points_'+cl}
 function charClass(){return $('p_class')?.value||$('calcClass')?.value||''}
