@@ -99,7 +99,7 @@ adb install old-apk/app-debug-2.1.1-seeded.apk
 adb shell dumpsys package br.com.myn.roclassicidle | grep -F 'versionName=2.1.1'
 adb logcat -c
 adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
-wait_for_marker 'MYN_PAGE' emulator-old-home-all.log 180
+wait_for_marker 'MYN_PAGE finished' emulator-old-home-all.log 180
 grep -Fq 'MYN_PAGE finished' emulator-old-home-all.log
 grep -E 'MYN_HOME|MYN_PAGE|MYN_ASSET|MYN_PROGRESS|MYN_JS|MYN_RENDERER_GONE|AndroidRuntime|FATAL EXCEPTION' emulator-old-home-all.log > emulator-old-home.log || true
 grep -Fq 'launching local app assets' emulator-old-home-all.log
