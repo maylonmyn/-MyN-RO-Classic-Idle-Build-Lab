@@ -31,6 +31,8 @@ function inject(){
  $('mynEvolutionUndo').addEventListener('click',undo);
  $('p_class').addEventListener('change',()=>{options();});
  $('p_name').addEventListener('change',()=>{const p=readCurrent();restore(p);options();renderHistory();});
+ const originalRestore=window.restoreMyNCharacters;
+ if(typeof originalRestore==='function'&&!originalRestore.__mynLineage){const wrappedRestore=function(){const result=originalRestore.apply(this,arguments);restore(readCurrent());options();renderHistory();$('p_class')?.dispatchEvent(new Event('change',{bubbles:true}));return result;};wrappedRestore.__mynLineage=true;window.restoreMyNCharacters=wrappedRestore;}
  const originalGet=window.getChar;
  if(typeof originalGet==='function'&&!originalGet.__mynLineage){const wrapped=function(){const p=originalGet.apply(this,arguments);if(p&&typeof p==='object')p.classHistory=history.slice();return p;};wrapped.__mynLineage=true;window.getChar=wrapped;}
  restore(readCurrent());options();renderHistory();
