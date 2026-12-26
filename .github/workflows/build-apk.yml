@@ -101,6 +101,19 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Preparar chave de assinatura de teste
+        run: |
+          test -f "$HOME/.android/debug.keystore"
+          mkdir -p debug-key
+          cp "$HOME/.android/debug.keystore" debug-key/debug.keystore
+
+      - name: Publicar chave de assinatura temporária
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyN-debug-signing-${{ github.run_number }}
+          path: debug-key/debug.keystore
+          if-no-files-found: error
+          retention-days: 2
 
   emulator-smoke:
     needs: build
@@ -120,6 +133,11 @@ jobs:
           path: old-apk
           run-id: 51984738488
           github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Baixar chave de assinatura da compilação atual
+        uses: actions/download-artifact@v4
+        with:
+          name: MyN-debug-signing-${{ github.run_number }}
+          path: debug-key
       - name: Instalar e testar no emulador Android
         uses: reactivecircus/android-emulator-runner@v2
         env:
