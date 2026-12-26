@@ -99,11 +99,8 @@ adb install old-apk/app-debug-2.1.1-seeded.apk
 adb shell dumpsys package br.com.myn.roclassicidle | grep -F 'versionName=2.1.1'
 adb logcat -c
 adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
-wait_for_marker 'MYN_PAGE.*finished' emulator-old-home-all.log 180 || {
-  # grep -F não interpreta curingas; usa fallback explícito para a linha de conclusão.
-  adb logcat -d -v time > emulator-old-home-all.log || true
-  grep -Fq 'MYN_PAGE' emulator-old-home-all.log || exit 1
-}
+wait_for_marker 'MYN_PAGE' emulator-old-home-all.log 180
+grep -Fq 'MYN_PAGE finished' emulator-old-home-all.log
 grep -E 'MYN_HOME|MYN_PAGE|MYN_ASSET|MYN_PROGRESS|MYN_JS|MYN_RENDERER_GONE|AndroidRuntime|FATAL EXCEPTION' emulator-old-home-all.log > emulator-old-home.log || true
 grep -Fq 'launching local app assets' emulator-old-home-all.log
 adb shell pidof br.com.myn.roclassicidle >/dev/null
@@ -131,7 +128,7 @@ screen_size=$(adb shell wm size | sed -n 's/.*: \([0-9][0-9]*\)x\([0-9][0-9]*\).
 set -- $screen_size
 if [ "$#" -ne 2 ]; then echo "ERRO: não foi possível medir a tela para o toque."; exit 1; fi
 tap_x=$(( $1 * 30 / 100 ))
-tap_y=$(( $2 * 7 / 100 ))
+tap_y=$(( $2 * 10 / 100 ))
 adb logcat -c
 adb shell input tap "$tap_x" "$tap_y"
 wait_for_marker 'MYN_TOUCH' emulator-touch-all.log 30
