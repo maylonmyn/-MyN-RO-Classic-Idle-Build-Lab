@@ -17,7 +17,7 @@ ok(forbidden.every(token=>!java.includes(token)),'nenhuma rotina apaga dados per
 ok(java.includes('dados dos personagens preservados'),'proteção explícita dos dados persistentes');
 ok(html.includes('myn_characters_v1') || backup.includes('myn_characters_v1'),'chave de personagens reconhecida pelo app');
 ok(sw.includes('myn-rocl-buildlab-v21'),'cache do service worker versionado');
-ok(gradle.includes("versionName '2.1.1'") && gradle.includes('versionCode 31'),'versão Android 2.1.0 configurada');
+ok(gradle.includes("versionName '2.1.1'") && gradle.includes('versionCode 32'),'versão Android 2.1.0 configurada');
 ok(html.includes('home-hero') && html.includes('Seu personagem.') && html.includes('Sua próxima evolução.') && html.includes('id="appMain"'),'nova experiência inicial e estrutura principal 2.1.0 reconstruídas');
 ok(html.includes('id="tools"') && html.includes('Consultor de builds'),'central de ferramentas e consultor integrados');
 ok(html.includes('grid-template-columns:repeat(5,1fr)'),'navegação inferior mobile preparada para cinco destinos');
