@@ -50,10 +50,10 @@ if(typeof document!=='undefined'&&document.body){
  @media(max-width:600px){#mynBuildModal{padding:0;align-items:flex-end}#mynBuildPanel{width:100%;max-height:94dvh;border-radius:18px 18px 0 0;border-bottom:0}#mynBuildHead{padding:12px 14px}#mynBuildModalContent{padding:12px}#mynBuildModalContent .tablewrap{max-width:100%}#mynBuildModalContent table{min-width:650px}}
  `;
  document.head.appendChild(modalStyle);
- modalRoot=document.createElement('div');modalRoot.id='mynBuildModal';
+ modalRoot=document.createElement('div');modalRoot.id='mynBuildModal';modalRoot.setAttribute('aria-hidden','true');
  modalRoot.innerHTML='<section id="mynBuildPanel" role="dialog" aria-modal="true" aria-label="Detalhes da build"><header id="mynBuildHead"><strong>DETALHES DA BUILD</strong><button id="mynBuildClose" type="button" class="secondary" aria-label="Fechar">×</button></header><div id="mynBuildModalContent"></div></section>';
  document.body.appendChild(modalRoot);modalContent=document.getElementById('mynBuildModalContent');
- function closeBuildModal(){modalRoot.classList.remove('open');document.body.classList.remove('myn-modal-open')}
+ function closeBuildModal(){modalRoot.classList.remove('open');modalRoot.setAttribute('aria-hidden','true');document.body.classList.remove('myn-modal-open')}
  document.getElementById('mynBuildClose').addEventListener('click',closeBuildModal);
  modalRoot.addEventListener('click',e=>{if(e.target===modalRoot)closeBuildModal()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalRoot.classList.contains('open'))closeBuildModal()});
@@ -69,7 +69,7 @@ window.showBuild=function(id){
  const finalAttrs=b.atributos?.final||{};
  const lordeExtra=b.classe==='Lord_Knight'?lordeSpearComparison():'';
  (modalContent||$('buildDetail')).innerHTML='<div class="row between"><h3>'+esc(b.nome)+'</h3><span class="pill">'+esc(b.dificuldade||'Dificuldade não informada')+'</span></div><p>'+esc(b.resumo||'')+'</p><div class="row" style="flex-wrap:wrap">'+papel+'</div><div class="tiny">Classe: '+esc(DB.classes.find(c=>c.id===b.classe)?.nome||b.classe)+' · Custo indicado: '+esc(b.custo||'não informado')+' · '+phases.length+' etapa(s) catalogada(s)</div>'+(Object.keys(finalAttrs).length?'<h4>Atributos finais catalogados</h4><div class="row" style="flex-wrap:wrap">'+Object.entries(finalAttrs).map(([k,v])=>'<span class="pill">'+esc(k.toUpperCase())+': '+esc(v)+'</span>').join('')+'</div>':'')+(pros?'<h4>Pontos fortes</h4><ul>'+pros+'</ul>':'')+(cons?'<h4>Limitações descritas</h4><ul>'+cons+'</ul>':'')+(tips?'<h4>Análise e recomendações</h4><ul>'+tips+'</ul>':'')+lordeExtra+'<h4>Progressão completa</h4>'+(phaseHtml||'<div class="notice">Não há montagens por fase vinculadas a esta build.</div>')+'<div class="notice">Dados exibidos diretamente do catálogo MyN. Recomendações e comparações são limitadas às informações cadastradas; valores teóricos não substituem teste de combate.</div>';
- if(modalRoot){modalRoot.classList.add('open');document.body.classList.add('myn-modal-open');modalContent.scrollTop=0;document.getElementById('mynBuildClose').focus();}
+ if(modalRoot){modalRoot.classList.add('open');modalRoot.setAttribute('aria-hidden','false');document.body.classList.add('myn-modal-open');modalContent.scrollTop=0;document.getElementById('mynBuildClose').focus();}
 };
 window.renderClassPresets=function(){
  const by={};DB.builds.forEach(b=>(by[b.classe]??=[]).push(b));
