@@ -111,13 +111,13 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs app-debug-signed.apk
           mv app-debug-signed.apk "$APK"
 
-      - name: Publicar APK
+      - name: Disponibilizar APK candidato apenas para auditoria
         uses: actions/upload-artifact@v4
         with:
-          name: MyN-RO-Classic-Idle-Build-Lab-2.1.2
+          name: MyN-APK-candidate-${{ github.run_number }}
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
       - name: Preparar chave de assinatura de teste
         run: |
           test -f "$HOME/.android/debug.keystore"
@@ -132,6 +132,22 @@ jobs:
           if-no-files-found: error
           retention-days: 2
 
+  approved-apk:
+    needs: emulator-smoke
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar APK candidato aprovado pelos testes
+        uses: actions/download-artifact@v4
+        with:
+          name: MyN-APK-candidate-${{ github.run_number }}
+      - name: Publicar APK aprovado
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyN-RO-Classic-Idle-Build-Lab-2.1.2-APROVADO
+          path: app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
   emulator-smoke:
     needs: build
     runs-on: ubuntu-latest
@@ -142,7 +158,7 @@ jobs:
       - name: Baixar APK compilado
         uses: actions/download-artifact@v4
         with:
-          name: MyN-RO-Classic-Idle-Build-Lab-2.1.2
+          name: MyN-APK-candidate-${{ github.run_number }}
       - name: Baixar APK anterior para teste de atualização
         uses: actions/download-artifact@v4
         with:
@@ -164,8 +180,8 @@ jobs:
         env:
           ANDROID_I_WANT_MY_TCG: 'yes'
         with:
-          api-level: 34
-          target: default
+          api-level: 35
+          target: google_apis
           arch: x86_64
           emulator-boot-timeout: 600000
           disable-spellchecker: true
