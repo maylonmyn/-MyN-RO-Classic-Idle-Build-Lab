@@ -2,6 +2,11 @@
 const fs=require('node:fs');
 const vm=require('node:vm');
 const html=fs.readFileSync('index.html','utf8');
+const sw=fs.readFileSync('sw.js','utf8');
+if(!html.includes('loadData().finally')||!html.includes("sw.js?v=2.1.3"))throw Error('Service Worker deve registrar somente depois da carga dos dados locais.');
+if(!html.includes('src="./myn-updates.js?v=2.1.3"')||!html.includes("fetch('./'+file+'?v=2.1.3'"))throw Error('Assets locais precisam de URL versionada para evitar cache antigo.');
+if(!sw.includes('myn-rocl-buildlab-v26')||sw.includes('catalogo_lab.json'))throw Error('Cache offline deve usar v26 e não pré-carregar o catálogo monolítico.');
+
 const inline=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>! /\bsrc\s*=/.test(m[1]));
 for(let i=0;i<inline.length;i++)new vm.Script(inline[i][2],{filename:'index.html:inline-'+i});
 const markup=html.replace(/<script\b[\s\S]*?<\/script>/gi,'');

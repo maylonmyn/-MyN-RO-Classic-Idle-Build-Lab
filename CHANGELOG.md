@@ -1,5 +1,16 @@
 # MyN · RO Classic Idle Build Lab — Histórico de versões
 
+## 2.1.3 — Inicialização WebView, cache offline e atualização assinada
+
+- Integra o Service Worker ao WebViewAssetLoader para que o worker leia arquivos locais do APK.
+- Versiona URLs locais para evitar reutilização de HTML, scripts ou JSON antigos do cache.
+- Registra/atualiza o Service Worker somente depois da leitura inicial dos dados locais.
+- Remove o catálogo monolítico de 7 MB do pré-cache; a comparação de catálogo salvo usa somente o manifesto.
+- O smoke Android exige boot completo, funções globais essenciais e cinco destinos de navegação.
+- O teste de upgrade parte do APK 2.1.2, confere o certificado original e verifica persistência de personagem/marcador local.
+- A chave debug de teste é reutilizada entre builds; a chave release permanece privada e separada.
+- Versão Android 2.1.3 (versionCode 34).
+
 ## 2.0.1 — Auditoria e correções finais
 
 - Recomendações de equipamento agora respeitam classe e nível base válido (1–99), separando itens futuros ou fora da faixa.

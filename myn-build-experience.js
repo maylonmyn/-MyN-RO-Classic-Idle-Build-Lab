@@ -22,7 +22,7 @@ function compareCard(b,p){const phase=finalPhase(b.id);if(!phase)return '';const
 function progressCard(b,phaseFilter,itemFilter){const phases=phasesForBuild(b.id),filtered=phases.filter(p=>(phaseFilter==='all'||p.fase===phaseFilter)&&(!itemFilter||A(p.equipamento).some(g=>norm(itemById(g.id)?.nome||g.nome).includes(norm(itemFilter)))));return '<section class="mbe-progress"><b>'+E(b.nome)+'</b>'+filtered.map(p=>{const i=phases.indexOf(p),d=diffGear(phases[i-1]?.equipamento,p.equipamento);return '<article class="mbe-step"><b>'+E(p.faseNome||p.fase)+' · níveis '+E(p.niveis?.join('–'))+'</b><div class="mbe-changes">'+d.added.map(g=>'<span class="mbe-add">＋ '+E(itemById(g.id)?.nome||g.nome||g.id)+'</span>').join('')+d.removed.map(g=>'<span class="mbe-remove">− '+E(itemById(g.id)?.nome||g.nome||g.id)+'</span>').join('')+(!d.added.length&&!d.removed.length?'<span>Sem troca nesta etapa</span>':'')+'</div><div class="mbe-grid">'+A(p.equipamento).map(g=>gearCard(g,null,false)).join('')+'</div></article>';}).join('')+'</section>';}
 async function loadEden(){
  try{
-  const response=await fetch('./myn-eden-rewards.json');
+  const response=await fetch('./myn-eden-rewards.json?v=2.1.3');
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
   if(!Array.isArray(data.ranges))throw new Error('Estrutura de faixas ausente');

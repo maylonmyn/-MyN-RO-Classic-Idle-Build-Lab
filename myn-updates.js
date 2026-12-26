@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const CURRENT_VERSION='2.1.2';
+const CURRENT_VERSION='2.1.3';
 const REPO='maylonmyn/-MyN-RO-Classic-Idle-Build-Lab';
 const API='https://api.github.com/repos/'+REPO+'/releases/latest';
 const DATA_BRANCH='myn/ui-ro-classic-redesign';
@@ -21,18 +21,16 @@ async function getCatalog(){
  if(!stored)return null;
  try{validateCatalog(stored.manifesto,stored);}catch(error){console.warn('Catálogo armazenado inválido; usando o catálogo do APK.',error);return null;}
  try{
-  // A comparação com o catálogo empacotado nunca pode bloquear a abertura do app.
-  // Em WebView Android, requisições de assets podem ficar pendentes em instalações atualizadas.
   const controller=typeof AbortController!=='undefined'?new AbortController():null;
   const timer=controller?setTimeout(()=>controller.abort(),5000):null;
-  let response;
-  try{response=await fetch('./catalogo_lab.json',{cache:'no-store',...(controller?{signal:controller.signal}:{})});}
-  finally{if(timer)clearTimeout(timer);}
-  if(!response.ok)return stored;
-  const bundled=await response.json(),savedVersion=Number(stored.manifesto?.conteudoVersion)||0,bundledVersion=Number(bundled.manifesto?.conteudoVersion)||0;
-  const savedDate=Date.parse(stored.manifesto?.geradoEm||'')||0,bundledDate=Date.parse(bundled.manifesto?.geradoEm||'')||0;
-  return savedVersion>bundledVersion||(savedVersion===bundledVersion&&savedDate>bundledDate)?stored:null;
- }catch(e){console.warn('Não foi possível comparar o catálogo armazenado com o pacote; mantendo o catálogo salvo:',e);return stored;}
+  try{
+   const response=await fetch('./manifesto.json?v=2.1.3',{cache:'no-store',...(controller?{signal:controller.signal}:{})});
+   if(!response.ok)return stored;
+   const bundledManifest=await response.json(),savedVersion=Number(stored.manifesto?.conteudoVersion)||0,bundledVersion=Number(bundledManifest.conteudoVersion)||0;
+   const savedDate=Date.parse(stored.manifesto?.geradoEm||'')||0,bundledDate=Date.parse(bundledManifest.geradoEm||'')||0;
+   return savedVersion>bundledVersion||(savedVersion===bundledVersion&&savedDate>bundledDate)?stored:null;
+  }finally{if(timer)clearTimeout(timer);}
+ }catch(e){console.warn('Não foi possível comparar o catálogo salvo com o manifesto local; mantendo o catálogo salvo:',e);return stored;}
 }
 async function saveCatalog(value){const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction('catalog','readwrite');tx.objectStore('catalog').put(value,'catalogo_lab');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Falha ao gravar catálogo'));tx.onabort=()=>reject(tx.error||new Error('Gravação cancelada'));});db.close();}
 async function fetchJson(url,label){let r;const controller=typeof AbortController!=='undefined'?new AbortController():null;const timer=controller?setTimeout(()=>controller.abort(),15000):null;try{r=await fetch(url,{method:'GET',mode:'cors',credentials:'omit',cache:'no-store',headers:{Accept:'application/json'},...(controller?{signal:controller.signal}:{})});}catch(e){if(e?.name==='AbortError')throw new Error('A consulta ao GitHub ('+label+') excedeu 15 segundos. Verifique a conexão e tente novamente.');throw new Error('Falha de conexão com o GitHub ('+label+'). Verifique a internet, DNS ou bloqueio de rede do Android.');}finally{if(timer)clearTimeout(timer);}if(!r.ok){if(r.status===404&&label==='GitHub Releases')throw new Error('Conexão com o GitHub funcionando, mas ainda não existe uma Release publicada com APK. A atualização do catálogo continua disponível na aba de conteúdo.');if(r.status===403||r.status===429)throw new Error('GitHub limitou temporariamente as consultas (HTTP '+r.status+'). Tente novamente mais tarde.');throw new Error(label+' — HTTP '+r.status);}try{return await r.json();}catch(e){throw new Error(label+' respondeu em formato inválido.');}}
