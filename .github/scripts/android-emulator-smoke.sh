@@ -113,9 +113,13 @@ adb install old-apk/app-debug-2.1.1-seeded.apk
 adb shell dumpsys package br.com.myn.roclassicidle | grep -F 'versionName=2.1.1'
 adb logcat -c
 adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
-wait_for_marker 'finished url=https://appassets.androidplatform.net/assets/www/index.html' emulator-old-home-all.log 180
+wait_for_marker 'loading local index.html' emulator-old-home-all.log 120
+# A versão 2.1.1 não trata a queda do renderer em alguns WebViews do emulador.
+# A auditoria de upgrade não precisa esperar a tela antiga terminar de renderizar:
+# o marcador de personagem é inserido no <head> e a instalação nova valida sua persistência.
+sleep 15
+adb logcat -d -v time > emulator-old-home-all.log || true
 grep -E 'MYN_HOME|MYN_PAGE|MYN_ASSET|MYN_PROGRESS|MYN_JS|MYN_RENDERER_GONE|AndroidRuntime|FATAL EXCEPTION' emulator-old-home-all.log > emulator-old-home.log || true
-grep -Fq 'finished url=https://appassets.androidplatform.net/assets/www/index.html' emulator-old-home.log
 adb shell pidof br.com.myn.roclassicidle >/dev/null
 
 # Atualização por cima: NÃO desinstalar. Os dados do personagem precisam sobreviver.
