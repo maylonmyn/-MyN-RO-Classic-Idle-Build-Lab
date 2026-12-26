@@ -60,7 +60,7 @@ html=html.replace('<head>','<head>'+script);
 fs.writeFileSync(p,html);
 NODE
 rm -f old-apk/unpacked/META-INF/*.RSA old-apk/unpacked/META-INF/*.SF old-apk/unpacked/META-INF/*.MF old-apk/unpacked/META-INF/*.DSA old-apk/unpacked/META-INF/*.EC 2>/dev/null || true
-(cd old-apk/unpacked && zip -qr ../old-unsigned.apk .)
+(cd old-apk/unpacked && zip -qr ../old-unsigned.apk . -x resources.arsc && zip -0 -q ../old-unsigned.apk resources.arsc)
 "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -p 4 old-apk/old-unsigned.apk old-apk/old-aligned.apk
 "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks debug-key/debug.keystore --ks-pass pass:android --key-pass pass:android --out old-apk/app-debug-2.1.1-seeded.apk old-apk/old-aligned.apk
 "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify old-apk/app-debug-2.1.1-seeded.apk
