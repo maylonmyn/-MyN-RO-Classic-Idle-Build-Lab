@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {CLASSES,CATALOG_META,CLASS_DATA,CLASS_EVOLUTION,SKILLS,ITEMS} from '../src/catalog.js';
+import {CLASSES,CATALOG_META,CLASS_DATA,CLASS_EVOLUTION,SKILLS,ITEMS,BUILDS} from '../src/catalog.js';
 
 test('catálogo oficial contém 46 classes',()=>{
   assert.equal(CLASSES.length,46);
@@ -92,4 +92,16 @@ test('todas as 46 árvores apontam para habilidades existentes',()=>{
 test('compatibilidade de classes dos itens usa somente IDs oficiais',()=>{
   const classIds=new Set(CLASSES.map(x=>x.id));
   for(const item of ITEMS) for(const id of item.classesChave||[]) assert.ok(classIds.has(id),item.nome+' referencia classe desconhecida: '+id);
+});
+
+test('builds oficiais alimentam recomendações por classe',()=>{
+  assert.ok(BUILDS.length>=30);
+  assert.ok(BUILDS.some(b=>b.classe==='Wizard'));
+  assert.ok(BUILDS.some(b=>b.classe==='Sniper'));
+});
+test('recomendações podem ser planejadas sem sobrescrever atributos',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/builds=BUILDS\.filter/);
+  assert.match(m,/data-plan-build/);
+  assert.match(m,/plannedBuild/);
 });
