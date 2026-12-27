@@ -31,3 +31,9 @@ test('edição de níveis fica na primeira aba, acima dos atributos',async()=>{
   assert.doesNotMatch(m,/prompt\(/);
   assert.match(m,/if\(tab==='attrs'\)/);
 });
+
+test('cadastro oferece ID de conta opcional sem senha',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/name="accountId"/);
+  assert.match(m,/accountId:String\(f\.get\('accountId'\)\|\|' '\)\.trim\(\)|accountId:String\(f\.get\('accountId'\)\|\|'\'\)\.trim\(\)/);
+});
