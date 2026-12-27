@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {CLASSES,CATALOG_META,CLASS_DATA,CLASS_EVOLUTION,SKILLS,ITEMS,BUILDS} from '../src/catalog.js';
+import {CLASSES,CATALOG_META,CLASS_DATA,CLASS_EVOLUTION,SKILLS,ITEMS} from '../src/catalog.js';
 
 test('catálogo oficial contém 46 classes',()=>{
   assert.equal(CLASSES.length,46);
