@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {CLASSES,CATALOG_META} from '../src/catalog.js';
+import {CLASSES,CATALOG_META,CLASS_DATA,CLASS_EVOLUTION,SKILLS,ITEMS} from '../src/catalog.js';
 
 test('catálogo oficial contém 46 classes',()=>{
   assert.equal(CLASSES.length,46);
@@ -63,4 +63,19 @@ test('ficha oferece planejamento de evolução sem trocar a classe atual',async(
   assert.match(m,/data-tab="evolution"/);
   assert.match(m,/data-plan-class/);
   assert.match(m,/plannedClass/);
+});
+
+test('árvore filtra pela classe e valida pré-requisitos',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/CLASS_DATA\[c\.className\]/);
+  assert.match(m,/ÁRVORE OFICIAL DE HABILIDADES/);
+  assert.match(m,/Pré-requisito não atendido/);
+  assert.match(m,/data-skill-level/);
+});
+test('catálogo de itens filtra classe e permite planejar itens',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/CATÁLOGO OFICIAL DE ITENS/);
+  assert.match(m,/classesChave/);
+  assert.match(m,/plannedItems/);
+  assert.match(m,/data-add-item/);
 });
