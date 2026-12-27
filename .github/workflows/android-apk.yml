@@ -1,16 +1,15 @@
-name: Build Android APK
+name: Build and Release Android APK
 on:
   workflow_dispatch:
   push:
     branches: [myn-builds-renew]
-    paths: ['src/**','tests/**','public/**','index.html','package.json','capacitor.config.json','.github/workflows/android-apk.yml']
 permissions:
-  contents: read
+  contents: write
 env:
   ANDROID_HOME: /usr/local/lib/android/sdk
   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 jobs:
-  build:
+  build-and-release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,17 +24,48 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      - run: npm install
-      - run: npm test
-      - run: npm run build
-      - run: npx cap add android
-      - run: npx cap sync android
+      - name: Install dependencies
+        run: npm install
+      - name: Run automated tests
+        run: npm test
+      - name: Build web application
+        run: npm run build
+      - name: Prepare Android project
+        run: |
+          npx cap add android
+          npx cap sync android
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
+      - name: Rename APK with release version
+        id: version
+        run: |
+          VERSION="0.2.${GITHUB_RUN_NUMBER}"
+          APK="MyN-Builds-${VERSION}-debug.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$APK"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "apk=$APK" >> "$GITHUB_OUTPUT"
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: myn-builds-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: MyN-Builds-${{ steps.version.outputs.version }}
+          path: ${{ steps.version.outputs.apk }}
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          APK: ${{ steps.version.outputs.apk }}
+        run: |
+          TAG="v${VERSION}"
+          gh release create "$TAG" "$APK#MyN Builds Android APK" \
+            --title "MyN Builds ${TAG}" \
+            --notes "Build automatizado da branch myn-builds-renew.
+
+          Commit: ${GITHUB_SHA}
+
+          Testes automatizados e compilação concluídos antes da publicação.
+          Tipo: APK debug para testes; ainda não é uma versão assinada para distribuição na Play Store." \
+            --target "${GITHUB_SHA}" \
+            --latest
