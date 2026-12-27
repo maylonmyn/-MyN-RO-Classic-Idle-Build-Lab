@@ -82,3 +82,14 @@ test('catálogo de itens filtra classe e permite planejar itens',async()=>{
   assert.match(m,/plannedItems/);
   assert.match(m,/data-add-item/);
 });
+
+test('todas as 46 árvores apontam para habilidades existentes',()=>{
+  for(const cls of Object.values(CLASS_DATA)){
+    assert.ok(Array.isArray(cls.arvore),cls.id+' sem árvore');
+    for(const node of cls.arvore) assert.ok(SKILLS.some(skill=>skill.id===node.skill),cls.id+' referencia habilidade ausente: '+node.skill);
+  }
+});
+test('compatibilidade de classes dos itens usa somente IDs oficiais',()=>{
+  const classIds=new Set(CLASSES.map(x=>x.id));
+  for(const item of ITEMS) for(const id of item.classesChave||[]) assert.ok(classIds.has(id),item.nome+' referencia classe desconhecida: '+id);
+});
