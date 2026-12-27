@@ -298,6 +298,6 @@ test('aba Build sugerida avalia ficha, requisitos e melhorias com dados oficiais
 test('avaliação não aplica atributos ou habilidades automaticamente',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   assert.match(m,/Não alteramos seus atributos automaticamente/);
-  assert.match(m,/Confira os pré-requisitos na aba Habilidades antes de alterar/);
+  assert.match(m,/Pré-requisitos oficiais/);
   assert.match(m,/all\[i\]\.plannedItems\.push\(id\)/);
 });
