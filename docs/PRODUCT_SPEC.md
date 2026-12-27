@@ -135,7 +135,7 @@ O personagem deve usar seu identificador oficial de classe como filtro obrigató
 - Filtrar a lista pela relação oficial habilidade-classe, incluindo evoluções/linhas de classe apenas quando a Wiki confirmar a relação.
 - Validar novamente no momento de adicionar/importar uma habilidade; esconder uma opção na interface não basta.
 - Skills incompatíveis devem ser rejeitadas com explicação, inclusive as extraídas por OCR.
-- Se os dados de vínculo ou pré-requisitos ainda não estiverem carregados/validados, mostrar estado explícito de indisponibilidade para a classe selecionada; não mostrar lista geral como se fosse filtrada.
+- Se os dados de vínculo ou pré-requisitos ainda não estiverem carregados/validados, mostrar estado explícito de indisponibilidade para a classe selecionada; não mostrar lista geral como se estivesse filtrada.
 - Testes obrigatórios para Bruxo (`Wizard`) e para outras classes, incluindo tentativa de inserir uma habilidade incompatível.
 - Critério de aceite: nenhuma habilidade fora da classe pode aparecer como opção selecionável ou ser salva na ficha.
 
@@ -172,7 +172,6 @@ O personagem deve usar seu identificador oficial de classe como filtro obrigató
 - Exibir mapas e monstros da região/rota compatível com classe e nível atual, com faixa de nível, alvos, habilidades e dicas quando catalogados.
 - O BOT nesta etapa é assistivo: recomenda alvos e configurações; não automatiza nem controla o cliente do jogo.
 - Evoluir depois para modos de caça a MVP e composição/funcionamento de classes em PT, sempre condicionados a dados oficiais disponíveis.
-
 
 
 ## Aba principal — Build sugerida e avaliação do personagem
@@ -222,6 +221,40 @@ A avaliação deve ser recalculada sempre que o usuário salvar alterações na 
 ## Estratégias de MVP e grupo
 - Preparar áreas próprias para caça a MVP e funções em PT.
 - Até existir dado estruturado e auditado na Wiki, exibir como pendente e não recomendar chefe, composição ou estratégia por suposição.
+
+## Imagens de armas, equipamentos e habilidades
+
+A interface deve usar imagens/ícones oficiais do próprio jogo, extraídos do material já catalogado da Wiki oficial e armazenados no projeto, sempre que esses arquivos estiverem disponíveis.
+
+### Armas e equipamentos
+- Exibir a imagem oficial junto ao nome do item nas listas, pesquisa/autocomplete, ficha do personagem, equipamentos planejados, sugestões de build e comparador.
+- Manter proporção e transparência originais do sprite/ícone; não esticar nem substituir por imagem genérica.
+- Nas telas de comparação, mostrar lado a lado os ícones do item atual e do item futuro.
+- Se o item não tiver imagem oficial disponível no catálogo, mostrar um estado visual discreto de imagem indisponível e manter o nome/texto acessível; não criar imagem substituta.
+
+### Habilidades organizadas por classe
+- Exibir o ícone oficial da habilidade junto ao nome, nível e descrição, quando esses dados e a imagem estiverem disponíveis.
+- Organizar a árvore/lista de habilidades por classe selecionada e por sua linha de evolução: classe-base, primeira evolução, segunda evolução e ramificações/expansões apenas quando a relação oficial estiver catalogada.
+- Mostrar somente habilidades válidas para a classe/personagem selecionado, incluindo habilidades herdadas de classes anteriores somente quando a Wiki confirmar essa relação.
+- Separar visualmente grupos de habilidades por classe/evolução, mantendo a árvore, pré-requisitos e pontos disponíveis coerentes com a classe selecionada.
+- Ao trocar a classe ou a evolução, atualizar a lista e impedir que habilidades incompatíveis sejam selecionadas ou salvas.
+- Permitir consultar a descrição e os requisitos da habilidade sem perder a organização por classe.
+
+### Integridade dos recursos visuais
+- Não buscar imagens em sites externos, fóruns, wikis alternativas ou bancos não auditados.
+- Não gerar nem desenhar sprites para fingir que são imagens oficiais.
+- Não associar um ícone a item ou habilidade apenas por semelhança do nome; validar a correspondência pelo identificador/dado catalogado.
+- Manter um inventário de recursos visuais: recurso encontrado, item/habilidade relacionado, classe aplicável, caminho do arquivo e estado de validação.
+- Listar em uma seção de auditoria os itens e habilidades cujas imagens oficiais ainda não foram localizadas.
+- A ausência de imagem não deve ocultar o item ou habilidade nem impedir o uso dos dados textuais já confirmados.
+- A regra de usar o logo MyN como fallback aplica-se aos ícones de classe sem imagem oficial; não usar o logo como substituto de sprites de armas ou habilidades.
+
+### Critérios de aceite
+- Conferir que os sprites de armas/equipamentos exibidos correspondem exatamente aos registros do catálogo.
+- Conferir que cada habilidade aparece sob a classe/evolução correta e com o respectivo ícone oficial quando disponível.
+- Testar filtros e pesquisa para garantir que não misturam habilidades de classes diferentes.
+- Validar imagens ausentes sem quebrar layout, pesquisa, seleção, build sugerida ou comparador.
+- Garantir que os ícones permaneçam nítidos, proporcionais e legíveis no tema escuro e em telas móveis.
 
 ## Assinatura Android
 - Permitir assinatura com keystore persistente por GitHub Actions Secrets.
