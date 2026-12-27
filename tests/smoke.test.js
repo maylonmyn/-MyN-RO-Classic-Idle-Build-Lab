@@ -261,14 +261,13 @@ test('comparador salva equipamento atual separado do planejado',async()=>{
   assert.match(m,/data-current-slot/);
 });
 
-test('BOT apresenta áreas de MVP e PT como pendentes enquanto não houver dados auditados',async()=>{
+test('BOT não inventa alvos sem catálogo independente validado',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
-  assert.match(m,/Caça a MVP/);
-  assert.match(m,/Estratégia de grupo \(PT\)/);
-  assert.match(m,/Pendente de catalogação/);
-  assert.match(m,/Nenhum chefe será recomendado por suposição/);
+  assert.match(m,/BOT · Painel consultivo/);
+  assert.match(m,/Pendente de validação/);
+  assert.match(m,/Nenhum alvo será indicado/);
+  assert.doesNotMatch(m,/Caça a MVP|Estratégia de grupo \(PT\)/);
 });
-
 test('release usa token nativo do workflow e artefato permanece independente',async()=>{
   const w=await readFile(new URL('../.github/workflows/android-apk.yml',import.meta.url),'utf8');
   assert.match(w,/contents: write/);
@@ -351,12 +350,27 @@ test('workflow define metadados Android antes da compilação e publica versão 
 });
 
 test('edição do personagem fica no cabeçalho e aba Melhorei é removida',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('data-edit-field="name"'));assert.ok(m.includes('data-edit-field="className"'));assert.ok(m.includes('data-edit-field="accountId"'));assert.ok(m.includes('header-skill-points'));assert.ok(m.includes('data-tab="skills"'));assert.ok(!m.includes('data-tab="update"'));assert.ok(m.includes('progressHistory'));assert.ok(m.includes("function isRebirthTransition(from,to)"));});
-test('distribuição automática de pré-requisitos pergunta e respeita orçamento total',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('Deseja distribuir automaticamente os pontos'));assert.ok(m.includes('skillSpent(current)+addCost>total'));assert.ok(m.includes('skillPointsTotal'));});
+test('edição inline do cabeçalho substitui prompts e mantém classe dentro da evolução oficial',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/header-inline-editor/);
+  assert.match(m,/data-inline-save/);
+  assert.match(m,/data-inline-cancel/);
+  assert.doesNotMatch(m,/prompt\(/);
+  assert.match(m,/CLASS_EVOLUTION\[target.className\]/);
+  assert.match(m,/progressHistory\.push/);
+});
+test('pontos informados no cabeçalho representam saldo disponível e são debitados',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/header-skill-points/);
+  assert.match(m,/if\(addCost>total\)/);
+  assert.match(m,/skillPointsTotal=Math\.max\(0,total-addCost\+Math\.max\(0,old-value\)\)/);
+});
+test('distribuição automática de pré-requisitos pergunta e respeita saldo disponível',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('Deseja distribuir automaticamente os pontos'));assert.ok(m.includes('if(addCost>total)'));assert.ok(m.includes('skillPointsTotal=Math.max(0,total-addCost+Math.max(0,old-value))'));assert.ok(m.includes('skillPointsTotal'));});
 test('mudança de classe só segue caminhos oficiais catalogados',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('(CLASS_EVOLUTION[target.className]||[]).includes(value)||rebirth'));});
 
 test('pré-requisitos automáticos são persistidos na ficha',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('Object.assign(updated,autoAssigned)'));assert.ok(m.includes('Nenhum ponto foi distribuído'));});
 test('caminho de evolução mostra histórico real do personagem',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('history.slice().reverse().map'));assert.ok(m.includes('Etapas anteriores'));assert.ok(m.includes('history.length'));});
 
-test('renascimento de classe 2 não trans também reinicia a distribuição',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes("function isRebirthTransition(from,to){return to==='Novice_High'&&Number(CLASS_DATA[from]?.grau)===2}"));assert.ok(m.includes('isRebirthTransition(oldClass,target)'));assert.equal(CLASS_DATA.Wizard.grau,2);assert.equal(CLASS_DATA.Novice_High.transclasse,true);});
+test('renascimento de classe 2 não trans também reinicia a distribuição',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes("function isRebirthTransition(from,to){return to==='Novice_High'&&Number(CLASS_DATA[from]?.grau)===2}"));assert.ok(m.includes('isRebirthTransition(target.className,value)'));assert.equal(CLASS_DATA.Wizard.grau,2);assert.equal(CLASS_DATA.Novice_High.transclasse,true);});
 
 test('importação por print permite informar ID da conta e preserva vínculo ao aplicar',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('id="ocr-account"'));assert.ok(m.includes("accountId=root.querySelector('#ocr-account').value.trim()"));assert.ok(m.includes("if(accountId)c.accountId=accountId"));assert.ok(m.includes("accountId,className,baseLevel"));assert.ok(m.includes("root.querySelector('#ocr-target').onchange"));});
