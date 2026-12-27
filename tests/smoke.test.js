@@ -240,3 +240,27 @@ test('comparador apresenta diferenças somente dos atributos publicados',async()
   assert.match(m,/Comparação publicada · atual × planejado/);
   assert.match(m,/não estima dano final/);
 });
+
+test('workflow oferece assinatura persistente condicional sem expor a chave',async()=>{
+  const w=await readFile(new URL('../.github/workflows/android-apk.yml',import.meta.url),'utf8');
+  assert.match(w,/MYN_ANDROID_KEYSTORE_BASE64/);
+  assert.match(w,/MYN_ANDROID_KEYSTORE_PASSWORD/);
+  assert.match(w,/MYN_ANDROID_KEY_ALIAS/);
+  assert.match(w,/MYN_ANDROID_KEY_PASSWORD/);
+  assert.match(w,/apksigner sign/);
+  assert.match(w,/apksigner verify/);
+  assert.match(w,/steps\.sign\.outputs\.signed/);
+});
+test('OCR registra habilidades e itens apenas após marcação explícita',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/data-ocr-skill":\s*"/);
+  assert.match(m,/data-ocr-item":\s*"/);
+  assert.match(m,/data-ocr-skill\]:checked/);
+  assert.match(m,/data-ocr-item\]:checked/);
+});
+test('comparador salva equipamento atual separado do planejado',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/equippedItems/);
+  assert.match(m,/plannedItems/);
+  assert.match(m,/data-current-slot/);
+});
