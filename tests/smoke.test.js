@@ -167,3 +167,13 @@ test('equipamentos sugeridos são opcionais e podem ser cancelados',async()=>{
   assert.match(m,/cancel-suggestions/);
   assert.match(m,/data-suggest-item/);
 });
+
+test('personagens podem ser exportados e restaurados por backup JSON',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/format:'myn-builds-backup'/);
+  assert.match(m,/function exportBackup\(\)/);
+  assert.match(m,/async function restoreBackup\(file\)/);
+  assert.match(m,/Restaurar backup/);
+  assert.match(m,/O backup contém personagem incompleto ou inválido/);
+  assert.match(m,/Os dados atuais deste aparelho serão substituídos/);
+});
