@@ -42,6 +42,8 @@ jobs:
         run: ./gradlew assembleDebug
       - name: Rename APK with release version
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           LAST_PATCH=$(gh release list --limit 100 --json tagName --jq '[.[].tagName | select(test("^v0\\.2\\.[0-9]+$")) | capture("^v0\\.2\\.(?<n>[0-9]+)$").n | tonumber] | max // 0')
           VERSION="0.2.$((LAST_PATCH + 1))"
