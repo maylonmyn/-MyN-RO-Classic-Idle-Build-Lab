@@ -377,7 +377,7 @@ test('pontos informados no cabeçalho representam saldo disponível e são debit
 test('migra orçamento legado para saldo disponível sem conceder pontos duplicados',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   assert.match(m,/function availableSkillPoints\(c\)/);
-  assert.match(m,/Number\(c\.skillPointsTotal\)-skillSpent\(skillLevels\(c\)\)/);
+  assert.match(m,/\(Number\(c\.skillPointsTotal\)\|\|0\)-skillSpent\(skillLevels\(c\)\)/);
   assert.match(m,/skillPointsAvailable=value;delete all\[i\]\.skillPointsTotal/);
 });
 test('distribuição automática de pré-requisitos pergunta e respeita saldo disponível',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('Deseja distribuir automaticamente os pontos'));assert.ok(m.includes('if(addCost>total)'));assert.ok(m.includes('skillPointsAvailable=Math.max(0,total-addCost+Math.max(0,old-value))'));assert.ok(m.includes('skillPointsTotal'));});
