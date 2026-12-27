@@ -1,1 +1,8 @@
-node_modules/\ndist/\nandroid/.gradle/\nandroid/build/\nandroid/app/build/\n*.jks\n*.keystore\n.env*
+node_modules/
+dist/
+android/.gradle/
+android/build/
+android/app/build/
+*.jks
+*.keystore
+.env*
