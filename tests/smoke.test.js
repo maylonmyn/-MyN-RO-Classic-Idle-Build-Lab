@@ -276,10 +276,11 @@ test('BOT apresenta áreas de MVP e PT como pendentes enquanto não houver dados
   assert.match(m,/Nenhum chefe será recomendado por suposição/);
 });
 
-test('release é publicada apenas com token dedicado; artefato continua independente',async()=>{
+test('release usa token nativo do workflow e artefato permanece independente',async()=>{
   const w=await readFile(new URL('../.github/workflows/android-apk.yml',import.meta.url),'utf8');
-  assert.match(w,/RELEASE_TOKEN: \$\{\{ secrets\.MYN_GITHUB_RELEASE_TOKEN \}\}/);
-  assert.match(w,/if: \$\{\{ env\.RELEASE_TOKEN != '' \}\}/);
+  assert.match(w,/contents: write/);
+  assert.match(w,/GH_TOKEN: \$\{\{ github\.token \}\}/);
+  assert.match(w,/gh release create/);
   assert.match(w,/actions\/upload-artifact@v4/);
 });
 
@@ -352,7 +353,7 @@ test('lupa acompanha entrada numérica manual em tempo real',async()=>{
 test('pesquisa de itens abre detalhes com monstros e mapas de drop catalogados',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');assert.ok(m.includes('function openItemInfo'));assert.ok(m.includes('data-item-info'));assert.ok(m.includes('fontes.drops'));assert.ok(m.includes('drop-maps'));assert.ok(c.includes('.item-modal-backdrop'));});
 test('ícones oficiais de habilidades usam o diretório local empacotado',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes("replace(/^\\/ragidle\\/skills\\//,'/assets/skills/')"));});
 
-test('imagem oficial de monstro ausente fica identificada sem sprite inventado',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('Imagem oficial não localizada'));assert.ok(m.includes('drop-monster-placeholder'));});
+test('imagem oficial de monstro ausente é informada sem sprite ou logo inventado',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('Imagem oficial do monstro não disponível'));assert.ok(m.includes('Nenhuma imagem genérica ou logo será usada como substituto'));assert.ok(!m.includes('drop-monster-placeholder'));});
 
 
 test('workflow define metadados Android antes da compilação e publica versão distinta',async()=>{
