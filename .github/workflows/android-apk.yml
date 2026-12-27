@@ -13,7 +13,6 @@ env:
   ANDROID_HOME: /usr/local/lib/android/sdk
   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
   KEYSTORE_CONFIGURED: ${{ secrets.MYN_ANDROID_KEYSTORE_BASE64 != '' }}
-  RELEASE_TOKEN: ${{ secrets.MYN_GITHUB_RELEASE_TOKEN }}
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
@@ -89,8 +88,8 @@ jobs:
           path = pathlib.Path("android/app/build.gradle")
           source = path.read_text()
           version, code = sys.argv[1], sys.argv[2]
-          source, code_count = re.subn(r"(?m)^\\s*versionCode\\s+\\d+", f"        versionCode {code}", source, count=1)
-          source, name_count = re.subn(r"(?m)^\\s*versionName\\s+['\\"][^'\\"]+['\\"]", f'        versionName "{version}"', source, count=1)
+          source, code_count = re.subn(r"(?m)^\s*versionCode\s+\d+", f"        versionCode {code}", source, count=1)
+          source, name_count = re.subn(r"(?m)^\s*versionName\s+['"][^'"]+['"]", f'        versionName "{version}"', source, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Não foi possível atualizar versionCode/versionName no Gradle.")
           path.write_text(source)
