@@ -13,6 +13,7 @@ env:
   ANDROID_HOME: /usr/local/lib/android/sdk
   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
   KEYSTORE_CONFIGURED: ${{ secrets.MYN_ANDROID_KEYSTORE_BASE64 != '' }}
+  RELEASE_TOKEN: ${{ secrets.MYN_GITHUB_RELEASE_TOKEN }}
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
@@ -122,8 +123,9 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Publish GitHub Release
+        if: ${{ env.RELEASE_TOKEN != '' }}
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ env.RELEASE_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
           APK: ${{ steps.version.outputs.apk }}
           SIGNED: ${{ steps.sign.outputs.signed }}
