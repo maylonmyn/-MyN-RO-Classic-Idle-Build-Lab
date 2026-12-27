@@ -97,3 +97,13 @@
 
 
 .numeric-loupe{position:fixed;z-index:9999;display:grid;gap:3px;padding:9px 14px;border:1px solid #817A96;border-radius:12px;background:#211F28;box-shadow:0 8px 24px #0008;pointer-events:none;text-align:center;color:#E5E1E8}.numeric-loupe[hidden]{display:none}.numeric-loupe-label{font-size:8px;letter-spacing:.12em;color:#AAA1BA;font-weight:700}.numeric-loupe strong{font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums;min-height:35px;overflow-wrap:anywhere}
+
+/* Janela de detalhes do item: drops, monstros e mapas catalogados */
+.item-info-link{display:block;width:100%;margin:6px 0 2px;padding:8px 10px;border:1px solid #817A9640;border-radius:8px;background:#211F28;color:#AAA1BA;text-align:left;font-size:10px;font-weight:700}
+.item-modal-backdrop{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:14px;background:#100F16D9}
+.item-modal{width:min(560px,100%);max-height:88dvh;overflow:auto;border:1px solid #817A9655;border-radius:16px;background:#2B2934;color:#E5E1E8;box-shadow:0 16px 48px #0009}
+.item-modal-header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:14px;background:#2B2934;border-bottom:1px solid #817A9635}
+.item-modal-header h3{margin:3px 0;font-size:16px}.item-modal-header small{color:#AAA1BA;font-size:10px}.item-modal-close{margin-left:auto;min-width:38px;padding:7px;font-size:20px}
+.item-modal-body{display:grid;gap:14px;padding:14px}.item-modal-body section{display:grid;gap:7px}.item-modal-body h4{margin:0;color:#AAA1BA;font-size:12px}.item-modal-body p{margin:0;color:#D2CDD8;font-size:11px;line-height:1.55}
+.drop-source{display:flex;align-items:flex-start;gap:10px;padding:9px;border:1px solid #817A9628;border-radius:10px;background:#211F28}
+.drop-monster-image .catalog-icon{width:44px;height:44px;min-width:44px}.drop-source-info{display:grid;gap:4px;min-width:0}.drop-source-info>b{font-size:12px}.drop-source-info>small{font-size:9px;color:#AAA1BA}.drop-maps{display:grid;gap:3px}.drop-maps span{font-size:10px;color:#D2CDD8;overflow-wrap:anywhere}
