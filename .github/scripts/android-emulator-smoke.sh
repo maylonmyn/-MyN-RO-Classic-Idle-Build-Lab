@@ -20,48 +20,20 @@ if [ -z "$KEY_CERT" ] || [ -z "$OLD_CERT" ] || [ "$OLD_CERT" != "$KEY_CERT" ]; t
   exit 1
 fi
 
-# Add only a CI test character to the old APK's local HTML; package/version remain 2.1.2.
-mkdir -p old-apk/fixture/assets/www
-unzip -p old-apk/app-debug.apk assets/www/index.html > old-apk/fixture/assets/www/index.html
-python3 - <<'PY'
-from pathlib import Path
-p=Path('old-apk/fixture/assets/www/index.html')
-html=p.read_text(encoding='utf-8')
-seed="""<script>(function(){try{var p={name:'MyN Upgrade Test',class:'Lord_Knight',level:75,joblevel:50,hp:0,sp:0,zeny:0,goal:'Subir de nível',mode:'Solo',stats:{str:{base:1,bonus:0},agi:{base:1,bonus:0},vit:{base:1,bonus:0},int:{base:1,bonus:0},dex:{base:1,bonus:0},luk:{base:1,bonus:0}},equips:'',skills:'',notes:'upgrade-smoke'};var a=JSON.parse(localStorage.getItem('myn_characters_v1')||'[]');if(!Array.isArray(a))a=[];var i=a.findIndex(function(x){return x&&x.name===p.name;});if(i>=0)a[i]=p;else a.push(p);localStorage.setItem('myn_characters_v1',JSON.stringify(a));localStorage.setItem('myn_active_nick',p.name);localStorage.setItem('rocl_char',JSON.stringify(p));localStorage.setItem('myn_smoke_preserve_marker','created-before-update');if(window.AndroidSmoke)window.AndroidSmoke.recordTap('SEED_OK','home');}catch(e){if(window.AndroidSmoke)window.AndroidSmoke.recordTap('SEED_FAIL:'+String(e),'home');}})();</script>"""
-if '</body>' not in html:
-    raise SystemExit('Old APK index.html has no body close marker')
-p.write_text(html.replace('</body>',seed+'</body>',1),encoding='utf-8')
-PY
-cp old-apk/app-debug.apk old-apk/app-debug-fixture-unsigned.apk
-zip -q -d old-apk/app-debug-fixture-unsigned.apk 'assets/www/index.html' 'META-INF/*.RSA' 'META-INF/*.SF' 'META-INF/*.MF' || true
-(cd old-apk/fixture && zip -q -u ../app-debug-fixture-unsigned.apk assets/www/index.html)
-"$BUILD_TOOLS/zipalign" -f -p 4 old-apk/app-debug-fixture-unsigned.apk old-apk/app-debug-fixture-aligned.apk
-"$BUILD_TOOLS/apksigner" sign --ks debug-key/debug.keystore --ks-pass pass:android --key-pass pass:android --out old-apk/app-debug-fixture.apk old-apk/app-debug-fixture-aligned.apk
-FIXTURE_CERT=$("$BUILD_TOOLS/apksigner" verify --print-certs old-apk/app-debug-fixture.apk | awk -F': ' '/Signer #1 certificate SHA-256 digest/ {print $2;exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')
-NEW_CERT=$("$BUILD_TOOLS/apksigner" verify --print-certs app-debug.apk | awk -F': ' '/Signer #1 certificate SHA-256 digest/ {print $2;exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')
-if [ "$FIXTURE_CERT" != "$KEY_CERT" ] || [ "$NEW_CERT" != "$KEY_CERT" ]; then
-  echo "Signing certificate changed between 2.1.2 and 2.1.3."
-  echo "KEY_CERT=$KEY_CERT FIXTURE_CERT=$FIXTURE_CERT NEW_CERT=$NEW_CERT"
-  exit 1
-fi
-echo "MYN_SIGNATURE_MATCH=$KEY_CERT"
-adb install old-apk/app-debug-fixture.apk
+# Install the previous version without seeded characters. Character preservation is not a release requirement;
+# the user has authorized rebuilding characters, so the upgrade gate checks app startup and navigation instead.
+adb install old-apk/app-debug.apk
 adb logcat -c
-adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
-elapsed=0
-while [ "$elapsed" -lt 60 ]; do
-  adb logcat -d -v time > emulator-old-home-all.log
-  if grep -q 'target=SEED_OK' emulator-old-home-all.log; then break; fi
-  sleep 2
-  elapsed=$((elapsed + 2))
-done
-grep -q 'target=SEED_OK' emulator-old-home-all.log || { cat emulator-old-home-all.log; echo "Could not seed old-version localStorage fixture"; exit 1; }
-echo "MYN_OLD_DATA_SEEDED"
+adb shell am start -n br.com.myn.roclassicidle/.MainActivity
+sleep 10
+adb shell pidof br.com.myn.roclassicidle >/dev/null || { adb logcat -d -v time; echo "Previous app did not remain running"; exit 1; }
+echo "MYN_OLD_VERSION_STARTED"
+adb shell am force-stop br.com.myn.roclassicidle
 adb shell am force-stop br.com.myn.roclassicidle
 adb install -r app-debug.apk
 echo "MYN_UPGRADE_IN_PLACE_INSTALLED"
 adb logcat -c
-adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true --ez myn_smoke_expect_character true
+adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
 elapsed=0
 while [ "$elapsed" -lt 180 ]; do
   adb logcat -d -v time > emulator-home-all.log
@@ -74,7 +46,7 @@ adb logcat -d -v time > emulator-home-all.log
 grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_JS|MYN_ASSET|MYN_SW|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-home-all.log > emulator-home.log || true
 cat emulator-home.log
 HOME_CHECK=1
-for marker in '"homeActive":true' '"activePage":"home"' '"modalOpen":false' '"wikiAvailable":true' '"bootReady":true' '"goAvailable":true' '"populateSelectsAvailable":true' '"getCharAvailable":true' '"saveCharAvailable":true' '"clearCharAvailable":true' '"navCount":5' '"characterPresent":true' '"preserveMarker":"created-before-update"'; do
+for marker in '"homeActive":true' '"activePage":"home"' '"modalOpen":false' '"wikiAvailable":true' '"bootReady":true' '"goAvailable":true' '"populateSelectsAvailable":true' '"getCharAvailable":true' '"saveCharAvailable":true' '"clearCharAvailable":true' '"navCount":5'; do
   if ! grep -Fq "$marker" emulator-home.log; then echo "HOME_CHECK_MISSING=$marker"; HOME_CHECK=0; fi
 done
 # Tap the five bottom-navigation destinations through Android input (real touch events).
