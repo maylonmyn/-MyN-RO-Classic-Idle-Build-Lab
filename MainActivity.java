@@ -156,6 +156,7 @@ public class MainActivity extends ComponentActivity {
             @Override public boolean onConsoleMessage(ConsoleMessage message) {
                 String text=message.message();
                 if(text!=null&&text.startsWith("MYN_BOOT")) Log.i("MYN_BOOT",text+" @"+message.sourceId()+":"+message.lineNumber());
+                else if(text!=null&&text.startsWith("MYN_HOME_STATE ")) Log.i("MYN_HOME_STATE",text.substring("MYN_HOME_STATE ".length()));
                 else if(message.messageLevel()==ConsoleMessage.MessageLevel.ERROR) Log.e("MYN_JS",text+" @"+message.sourceId()+":"+message.lineNumber());
                 return true;
             }

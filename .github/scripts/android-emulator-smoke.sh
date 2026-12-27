@@ -65,7 +65,7 @@ adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home
 elapsed=0
 while [ "$elapsed" -lt 180 ]; do
   adb logcat -d -v time > emulator-home-all.log
-  if grep -Eq 'HOME_OK|HOME_FAIL' emulator-home-all.log; then break; fi
+  if grep -q 'MYN_HOME_STATE' emulator-home-all.log; then break; fi
   sleep 5
   elapsed=$((elapsed + 5))
 done
@@ -74,7 +74,7 @@ adb logcat -d -v time > emulator-home-all.log
 grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_JS|MYN_ASSET|MYN_SW|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-home-all.log > emulator-home.log || true
 cat emulator-home.log
 HOME_CHECK=1
-for marker in 'HOME_OK' '"homeActive":true' '"activePage":"home"' '"modalOpen":false' '"wikiAvailable":true' '"bootReady":true' '"goAvailable":true' '"populateSelectsAvailable":true' '"getCharAvailable":true' '"saveCharAvailable":true' '"clearCharAvailable":true' '"navCount":5' '"characterPresent":true' '"preserveMarker":"created-before-update"'; do
+for marker in '"homeActive":true' '"activePage":"home"' '"modalOpen":false' '"wikiAvailable":true' '"bootReady":true' '"goAvailable":true' '"populateSelectsAvailable":true' '"getCharAvailable":true' '"saveCharAvailable":true' '"clearCharAvailable":true' '"navCount":5' '"characterPresent":true' '"preserveMarker":"created-before-update"'; do
   if ! grep -Fq "$marker" emulator-home.log; then echo "HOME_CHECK_MISSING=$marker"; HOME_CHECK=0; fi
 done
 # Tap the five bottom-navigation destinations through Android input (real touch events).
@@ -83,7 +83,7 @@ DPI=$(adb shell wm density | awk -F': ' '/(Override|Physical) density:/{v=$2} EN
 [ -n "$SIZE" ] || { echo "Could not read emulator screen size"; exit 1; }
 [ -n "$DPI" ] || DPI=160
 W=${SIZE%x*}; H=${SIZE#*x}
-Y=$((H - (55 * DPI / 160)))
+Y=$((H - (28 * DPI / 160)))
 for IDX in 0 1 2 3 4; do
   X=$(((2 * IDX + 1) * W / 10))
   adb shell input tap "$X" "$Y"
@@ -148,14 +148,14 @@ adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home
 elapsed=0
 while [ "$elapsed" -lt 180 ]; do
   adb logcat -d -v time > emulator-clean-home-all.log
-  if grep -Eq 'HOME_OK|HOME_FAIL' emulator-clean-home-all.log; then break; fi
+  if grep -q 'MYN_HOME_STATE' emulator-clean-home-all.log; then break; fi
   sleep 5
   elapsed=$((elapsed + 5))
 done
 grep -E 'MYN_BOOT|MYN_HOME|MYN_PAGE|MYN_JS|MYN_ASSET|MYN_SW|AndroidRuntime|FATAL EXCEPTION|chromium' emulator-clean-home-all.log > emulator-clean-home.log || true
 cat emulator-clean-home.log
 CLEAN_HOME_CHECK=1
-for marker in 'HOME_OK' '"homeActive":true' '"bootReady":true' '"characterPresent":false' '"preserveMarker":""'; do
+for marker in '"homeActive":true' '"bootReady":true' '"characterPresent":false' '"preserveMarker":""'; do
   if ! grep -Fq "$marker" emulator-clean-home.log; then echo "CLEAN_HOME_CHECK_MISSING=$marker"; CLEAN_HOME_CHECK=0; fi
 done
 if [ "$HOME_CHECK" -ne 1 ] || [ "$CLEAN_HOME_CHECK" -ne 1 ]; then
