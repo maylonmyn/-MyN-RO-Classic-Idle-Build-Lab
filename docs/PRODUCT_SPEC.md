@@ -45,3 +45,17 @@ Aplicativo mobile-first para cadastrar personagens e montar, comparar e acompanh
 - Reaproveitar código ou telas do aplicativo antigo.
 - Importar automaticamente personagens antigos.
 - Consultar wikis, fóruns ou bancos de dados externos.
+
+## Regras obrigatórias da árvore de habilidades
+- Cada habilidade deve estar vinculada explicitamente às classes que podem aprendê-la, conforme o catálogo oficial.
+- Exibir apenas habilidades válidas para a classe selecionada; nunca sugerir ou permitir skills exclusivas de outra classe.
+- Respeitar pré-requisitos entre habilidades, níveis mínimos, nível máximo por habilidade e pontos disponíveis.
+- Ao alterar uma skill, recalcular imediatamente dependências e pontos restantes; impedir combinações inválidas e explicar o motivo do bloqueio.
+- Se a Wiki não publicar algum requisito, nível ou vínculo de classe, marcar como pendente e não presumir valores.
+
+## Duas builds sugeridas por personagem
+Para cada classe/personagem, gerar duas propostas distintas usando somente dados e regras confirmados:
+1. **Build com cartas/slots:** otimizar a combinação de equipamentos com slots e cartas compatíveis, respeitando classe, restrições, efeitos e disponibilidade oficial.
+2. **Build de dano sem depender de slots:** priorizar o maior dano possível sem exigir equipamentos com slots ou cartas; usar equipamentos sem slot quando forem válidos e superiores dentro dessa regra.
+
+As duas propostas devem mostrar equipamentos, atributos e habilidades recomendados, dano estimado somente quando houver fórmula oficial suficiente, requisitos atendidos/pendentes e justificativa da escolha. Não inventar dano, efeitos, cartas ou compatibilidade. Quando não houver dados suficientes para calcular ou montar uma opção válida, informar claramente o que está pendente em vez de fabricar uma build.
