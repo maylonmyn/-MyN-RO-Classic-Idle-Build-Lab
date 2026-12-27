@@ -97,6 +97,7 @@ public class MainActivity extends ComponentActivity {
         Log.i("MYN_BOOT","WebView constructed");
         if (clearWebViewCache) webView.clearCache(true); // Limpa cache HTTP uma vez; preserva DOM Storage/localStorage.
         setContentView(webView);
+        webView.setOnTouchListener((view,event)->{ Intent intent=getIntent(); boolean smoke=intent!=null&&(intent.getBooleanExtra("myn_smoke_home",false)||intent.getBooleanExtra("myn_smoke",false)); if(smoke&&(event.getActionMasked()==MotionEvent.ACTION_DOWN||event.getActionMasked()==MotionEvent.ACTION_UP)) Log.i("MYN_WEBVIEW_TOUCH","action="+(event.getActionMasked()==MotionEvent.ACTION_DOWN?"down":"up")+" x="+Math.round(event.getX())+" y="+Math.round(event.getY())); return false; });
         Log.i("MYN_BOOT","WebView attached to activity");
         WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
