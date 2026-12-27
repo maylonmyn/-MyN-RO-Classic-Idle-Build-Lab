@@ -269,3 +269,13 @@ A interface deve usar imagens/ícones oficiais do próprio jogo, extraídos do m
 - Ausência, caminho inválido ou erro de carregamento acionam o logo MyN local.
 - O fallback vale para sprites de armas/equipamentos/cartas e ícones de habilidades; não altera a identidade textual nem o ID do registro.
 - Testar ausência de campo de imagem, arquivo inexistente e imagem oficial válida.
+
+
+## Ajustes de ficha, habilidades e exportação visual
+- Navegação principal em grade responsiva de quatro abas por linha, sem rolagem horizontal nem corte dos botões.
+- Na aba Habilidades, criar subabas separadas para cada classe da linhagem oficial até a classe atual. Cada subaba usa exclusivamente a árvore catalogada daquela classe.
+- Mostrar o nível atual e o máximo permitido junto ao nome da habilidade (ex.: Ira de Thor (0/10)); campos sem pontos permanecem vazios e não abrem prompts.
+- Exibir ícone oficial da habilidade; quando ausente, aplicar o logo MyN como fallback.
+- O cabeçalho da ficha centraliza o Nick, exibe o ícone da classe ao lado e usa movimento/cor suaves, respeitando redução de movimento do sistema.
+- Exportação de ficha em PNG deve incluir Nick, ID do personagem, ID/identificação da conta, classe, níveis e atributos-base/bônus separados.
+- A avaliação da build sugerida compara somente atributos-base com marcos de atributos; bônus de equipamentos/buffs permanecem informativos e não entram na soma.
