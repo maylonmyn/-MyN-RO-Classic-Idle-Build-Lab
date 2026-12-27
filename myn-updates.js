@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const CURRENT_VERSION='2.0.1';
+const CURRENT_VERSION='2.1.3';
 const REPO='maylonmyn/-MyN-RO-Classic-Idle-Build-Lab';
 const API='https://api.github.com/repos/'+REPO+'/releases/latest';
 const DATA_BRANCH='myn/ui-ro-classic-redesign';
@@ -13,23 +13,27 @@ function dateBR(value){const d=new Date(value);return Number.isNaN(d.getTime())?
 function versionParts(value){return String(value||'').replace(/^v/i,'').split(/[.+-]/).map(x=>parseInt(x,10)||0);}
 function newer(remote,local){const a=versionParts(remote),b=versionParts(local);for(let i=0;i<Math.max(a.length,b.length);i++){if((a[i]||0)>(b[i]||0))return true;if((a[i]||0)<(b[i]||0))return false;}return false;}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('myn-roclassic-updates',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('catalog'))req.result.createObjectStore('catalog');};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('IndexedDB indisponível'));});}
+function openDB(){return new Promise((resolve,reject)=>{let settled=false;const req=indexedDB.open('myn-roclassic-updates',1);const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error('IndexedDB demorou mais de 4 segundos para abrir; usando a base local do APK.'));}},4000);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('catalog'))req.result.createObjectStore('catalog');};req.onsuccess=()=>{clearTimeout(timer);if(settled){try{req.result.close();}catch(e){}return;}settled=true;resolve(req.result);};req.onerror=()=>{clearTimeout(timer);if(!settled){settled=true;reject(req.error||new Error('IndexedDB indisponível'));}};req.onblocked=()=>{clearTimeout(timer);if(!settled){settled=true;reject(new Error('IndexedDB bloqueado por outra conexão; usando a base local do APK.'));}};});}
 async function getCatalog(){
  let stored=null;
- try{const db=await openDB();stored=await new Promise((resolve,reject)=>{const tx=db.transaction('catalog','readonly');const req=tx.objectStore('catalog').get('catalogo_lab');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();}
+ try{const db=await openDB();stored=await new Promise((resolve,reject)=>{let done=false;const finish=(fn,value)=>{if(done)return;done=true;clearTimeout(timer);try{db.close();}catch(e){}fn(value);};const timer=setTimeout(()=>finish(reject,new Error('Leitura do catálogo salvo excedeu 4 segundos.')),4000);let tx;try{tx=db.transaction('catalog','readonly');const req=tx.objectStore('catalog').get('catalogo_lab');req.onsuccess=()=>finish(resolve,req.result||null);req.onerror=()=>finish(reject,req.error||new Error('Falha ao ler catálogo salvo'));tx.onabort=()=>finish(reject,tx.error||new Error('Leitura do catálogo cancelada'));}catch(error){finish(reject,error);}});}
  catch(e){console.warn('Catálogo atualizado do dispositivo indisponível:',e);return null;}
  if(!stored)return null;
  try{validateCatalog(stored.manifesto,stored);}catch(error){console.warn('Catálogo armazenado inválido; usando o catálogo do APK.',error);return null;}
  try{
-  const response=await fetch('./catalogo_lab.json',{cache:'no-store'});
-  if(!response.ok)return stored;
-  const bundled=await response.json(),savedVersion=Number(stored.manifesto?.conteudoVersion)||0,bundledVersion=Number(bundled.manifesto?.conteudoVersion)||0;
-  const savedDate=Date.parse(stored.manifesto?.geradoEm||'')||0,bundledDate=Date.parse(bundled.manifesto?.geradoEm||'')||0;
-  return savedVersion>bundledVersion||(savedVersion===bundledVersion&&savedDate>bundledDate)?stored:null;
- }catch(e){console.warn('Não foi possível comparar o catálogo armazenado com o pacote:',e);return stored;}
+  const controller=typeof AbortController!=='undefined'?new AbortController():null;
+  const timer=controller?setTimeout(()=>controller.abort(),5000):null;
+  try{
+   const response=await fetch('./manifesto.json?v=2.1.3',{cache:'no-store',...(controller?{signal:controller.signal}:{})});
+   if(!response.ok)return stored;
+   const bundledManifest=await response.json(),savedVersion=Number(stored.manifesto?.conteudoVersion)||0,bundledVersion=Number(bundledManifest.conteudoVersion)||0;
+   const savedDate=Date.parse(stored.manifesto?.geradoEm||'')||0,bundledDate=Date.parse(bundledManifest.geradoEm||'')||0;
+   return savedVersion>bundledVersion||(savedVersion===bundledVersion&&savedDate>bundledDate)?stored:null;
+  }finally{if(timer)clearTimeout(timer);}
+ }catch(e){console.warn('Não foi possível comparar o catálogo salvo com o manifesto local; mantendo o catálogo salvo:',e);return stored;}
 }
 async function saveCatalog(value){const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction('catalog','readwrite');tx.objectStore('catalog').put(value,'catalogo_lab');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Falha ao gravar catálogo'));tx.onabort=()=>reject(tx.error||new Error('Gravação cancelada'));});db.close();}
-async function fetchJson(url,label){let r;try{r=await fetch(url,{method:'GET',mode:'cors',credentials:'omit',cache:'no-store',headers:{Accept:'application/json'}});}catch(e){throw new Error('Falha de conexão com o GitHub ('+label+'). Verifique a internet, DNS ou bloqueio de rede do Android.');}if(!r.ok){if(r.status===404&&label==='GitHub Releases')throw new Error('Conexão com o GitHub funcionando, mas ainda não existe uma Release publicada com APK. A atualização do catálogo continua disponível na aba de conteúdo.');if(r.status===403||r.status===429)throw new Error('GitHub limitou temporariamente as consultas (HTTP '+r.status+'). Tente novamente mais tarde.');throw new Error(label+' — HTTP '+r.status);}try{return await r.json();}catch(e){throw new Error(label+' respondeu em formato inválido.');}}
+async function fetchJson(url,label){let r;const controller=typeof AbortController!=='undefined'?new AbortController():null;const timer=controller?setTimeout(()=>controller.abort(),15000):null;try{r=await fetch(url,{method:'GET',mode:'cors',credentials:'omit',cache:'no-store',headers:{Accept:'application/json'},...(controller?{signal:controller.signal}:{})});}catch(e){if(e?.name==='AbortError')throw new Error('A consulta ao GitHub ('+label+') excedeu 15 segundos. Verifique a conexão e tente novamente.');throw new Error('Falha de conexão com o GitHub ('+label+'). Verifique a internet, DNS ou bloqueio de rede do Android.');}finally{if(timer)clearTimeout(timer);}if(!r.ok){if(r.status===404&&label==='GitHub Releases')throw new Error('Conexão com o GitHub funcionando, mas ainda não existe uma Release publicada com APK. A atualização do catálogo continua disponível na aba de conteúdo.');if(r.status===403||r.status===429)throw new Error('GitHub limitou temporariamente as consultas (HTTP '+r.status+'). Tente novamente mais tarde.');throw new Error(label+' — HTTP '+r.status);}try{return await r.json();}catch(e){throw new Error(label+' respondeu em formato inválido.');}}
 function validateCatalog(manifest,all){
  if(!manifest||!all||!all.manifesto)throw new Error('Manifesto ou catálogo ausente.');
  const m=all.manifesto;

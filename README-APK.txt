@@ -1,16 +1,19 @@
-MYN · RO CLASSIC IDLE BUILD LAB — ANDROID
+# MyN · RO Classic Idle Build Lab — APK
 
-Projeto-fonte Android WebView com HTML, JavaScript e catálogo incluídos localmente.
-Versão do aplicativo: 2.0.1 (versionCode 30).
-Application ID: br.com.myn.roclassicidle
-Requisitos: JDK 17, Android SDK Platform 35 e Gradle 8.9.
+Versão de teste: **2.1.3** (versionCode 34).  
+Branch de correção: `myn/fix-webview-touch-startup`.
 
-Compilação automatizada:
-1) Abra a aba Actions do repositório no GitHub.
-2) Execute ou abra o workflow "Build MyN Android APK".
-3) Aguarde os trabalhos "build" e "emulator-smoke" terminarem com sucesso.
-4) Baixe o artefato MyN-RO-Classic-Idle-Build-Lab-2.0.1 e extraia o APK.
+## Artefatos
 
-O APK de Actions é uma compilação debug, adequada para teste. Para distribuição pública e atualizações sobre instalações existentes, é necessário configurar uma chave de assinatura release e manter a mesma chave nas versões futuras.
+- APK candidato: `MyN-APK-candidate-<run>`
+- APK aprovado após os testes: `MyN-RO-Classic-Idle-Build-Lab-2.1.3-APROVADO`
 
-A aplicação carrega HTML/JSON locais com WebViewAssetLoader. O OCR utiliza Tesseract.js e o modelo de português via CDN, portanto requer internet para carregar o mecanismo/modelo. A ficha e os dados de planejamento são armazenados localmente no WebView.
+## Validação obrigatória
+
+O pipeline parte do APK 2.1.2, confere o certificado original, atualiza o app sem desinstalar, verifica a persistência de um personagem/marcador local, envia toques reais às cinco abas e, por fim, testa uma instalação limpa. O artefato aprovado só é produzido depois desses passos.
+
+## Assinatura
+
+O APK debug de teste reutiliza a mesma chave por meio do artefato de CI `MyN-debug-signing-stable`, renovado por até 90 dias a cada build. Essa chave é exclusiva para testes. A distribuição pública usa a chave release privada configurada nos secrets `MYN_SIGNING_*`; a troca de debug para release exige uma reinstalação única. A chave release deve permanecer igual em todas as versões públicas.
+
+Os catálogos do jogo são lidos dos arquivos locais empacotados. A atualização opcional busca versões novas do repositório GitHub.

@@ -5,15 +5,29 @@ const $=id=>document.getElementById(id),safe=v=>Array.isArray(v)?v:[],num=v=>{co
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let currentClass='',levels={},tree=[],rendering=false,initialized=false;
 const key=cl=>'myn_skill_levels_'+cl;
-function read(){try{return JSON.parse(localStorage.getItem(key(currentClass))||'{}')}catch(_){return {}}}
+function read(){
+ const merged={},ids=window.MynClassLineage?.getClassIds?.()||[];
+ [...new Set([...ids,currentClass].filter(Boolean))].forEach(id=>{try{Object.assign(merged,JSON.parse(localStorage.getItem(key(id))||'{}'));}catch(_){}});
+ return merged;
+}
 function write(){if(currentClass)localStorage.setItem(key(currentClass),JSON.stringify(levels))}
 function budgetKey(cl){return 'myn_skill_points_'+cl}
 function charClass(){return $('p_class')?.value||$('calcClass')?.value||''}
 function skillById(id){return DB.skills.find(s=>s.id===id)}
-function classTree(cl,seen=new Set()){
- if(!cl||seen.has(cl.id))return [];seen.add(cl.id);
- let all=[];safe(cl.de).forEach(parentId=>{const parent=DB.classes.find(x=>x.id===parentId);if(parent&&parent.familia===cl.familia)all=all.concat(classTree(parent,seen));});
- all=all.concat(safe(cl.arvore));const map=new Map();all.forEach(node=>map.set(node.skill,node));return Array.from(map.values());
+function classTree(cl){
+ if(!cl)return [];
+ const path=window.MynClassLineage?.getClassIds?.()||[];
+ // A linhagem explícita escolhe o ramo real de Aprendiz T; dentro de cada etapa,
+ // pais da mesma família continuam herdando as habilidades-base.
+ const ids=path.length?Array.from(new Set([...path,cl.id])):[cl.id],visited=new Set(),all=[];
+ function collect(id){
+  if(!id||visited.has(id))return;visited.add(id);
+  const stage=DB.classes.find(x=>x.id===id);if(!stage)return;
+  safe(stage.de).forEach(parentId=>{const parent=DB.classes.find(x=>x.id===parentId);if(parent&&parent.familia===stage.familia)collect(parentId);});
+  all.push(...safe(stage.arvore));
+ }
+ ids.forEach(collect);
+ const map=new Map();all.forEach(node=>map.set(node.skill,node));return Array.from(map.values());
 }
 function prereqs(node){
  const sk=skillById(node.skill), cls=safe(sk?.classes).find(c=>c.classe===currentClass);
@@ -66,7 +80,7 @@ function render(){
  $('mynSkillList').querySelectorAll('button[data-skill]').forEach(btn=>btn.addEventListener('click',()=>updateLevel(btn.dataset.skill,num(btn.dataset.delta))));
 }
 function changeClass(){
- const next=charClass();if(!next||next===currentClass)return;
+ const next=charClass();if(!next)return;
  write();currentClass=next;levels=read();$('mynSkillPoints').value=localStorage.getItem(budgetKey(currentClass))||'0';render();
 }
 function loadBuild(){
