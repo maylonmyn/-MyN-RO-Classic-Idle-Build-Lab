@@ -1,93 +1,15 @@
 import './styles.css';
-
-const root = document.querySelector('#app');
-
-function renderHome() {
-  root.innerHTML = `
-    <main class="shell">
-      <header class="topbar">
-        <div class="brand-mark" aria-hidden="true">M</div>
-        <div>
-          <p class="eyebrow">RAGNAROK ONLINE CLASSIC IDLE</p>
-          <h1>MyN Builds</h1>
-        </div>
-      </header>
-
-      <section class="welcome" aria-labelledby="welcome-title">
-        <p class="eyebrow">SEU LABORATÓRIO DE BUILDS</p>
-        <h2 id="welcome-title">Tudo organizado.<br><span>Sem complicação.</span></h2>
-        <p class="muted">Crie personagens, planeje atributos e compare equipamentos em um só lugar.</p>
-      </section>
-
-      <section class="actions" aria-label="Personagens">
-        <button class="primary-action" type="button" id="create-character">
-          <span class="action-symbol" aria-hidden="true">＋</span>
-          <span><strong>Criar personagem</strong><small>Começar uma nova build</small></span>
-          <span class="chevron" aria-hidden="true">›</span>
-        </button>
-        <div class="empty-state" id="character-list">
-          <div class="empty-icon" aria-hidden="true">◇</div>
-          <h3>Nenhum personagem ainda</h3>
-          <p>Seus personagens aparecerão aqui depois que você criar o primeiro.</p>
-        </div>
-      </section>
-
-      <footer class="footer-note">MyN Builds <span>•</span> Projeto novo, feito do zero</footer>
-    </main>
-  `;
-
-  root.querySelector('#create-character').addEventListener('click', renderCreateCharacter);
-}
-
-function renderCreateCharacter() {
-  root.innerHTML = `
-    <main class="shell">
-      <header class="subbar">
-        <button class="back-button" id="back-home" type="button" aria-label="Voltar">‹</button>
-        <div><p class="eyebrow">NOVO PERSONAGEM</p><h1>Criar personagem</h1></div>
-      </header>
-      <form class="character-form" id="character-form">
-        <label>Nome do personagem<input name="name" maxlength="32" autocomplete="off" placeholder="Ex.: Meu personagem" required /></label>
-        <label>Classe
-          <input name="className" maxlength="60" autocomplete="off" placeholder="Selecione após carregar o catálogo" required />
-          <small class="field-note">A lista oficial de classes será ativada quando o catálogo validado for incorporado.</small>
-        </label>
-        <div class="field-grid">
-          <label>Nível base<input name="baseLevel" type="number" min="1" max="999" value="1" required /></label>
-          <label>Nível de classe<input name="jobLevel" type="number" min="1" max="999" value="1" required /></label>
-        </div>
-        <p class="form-hint">Você poderá editar os dados do personagem depois.</p>
-        <button class="submit-button" type="submit">Salvar personagem</button>
-      </form>
-    </main>
-  `;
-
-  root.querySelector('#back-home').addEventListener('click', renderHome);
-  root.querySelector('#character-form').addEventListener('submit', (event) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const character = {
-      id: crypto.randomUUID(),
-      name: String(form.get('name')).trim(),
-      className: String(form.get('className')).trim(),
-      baseLevel: Number(form.get('baseLevel')),
-      jobLevel: Number(form.get('jobLevel')),
-      createdAt: new Date().toISOString()
-    };
-    const characters = loadCharacters();
-    characters.push(character);
-    localStorage.setItem('myn-builds.characters.v1', JSON.stringify(characters));
-    renderHome();
-  });
-}
-
-function loadCharacters() {
-  try {
-    const value = JSON.parse(localStorage.getItem('myn-builds.characters.v1') || '[]');
-    return Array.isArray(value) ? value : [];
-  } catch {
-    return [];
-  }
-}
-
-renderHome();
+import {CLASSES,CATALOG_META} from './catalog.js';
+const root=document.querySelector('#app'),KEY='myn-builds.characters.v1',ATTRS=['STR','AGI','VIT','INT','DEX','LUK'];
+const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function read(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x:[]}catch{return[]}}
+function write(x){localStorage.setItem(KEY,JSON.stringify(x))}
+function shell(content,back=false){root.innerHTML=`<main class="shell"><header class="topbar">${back?'<button class="back" id="back" aria-label="Voltar">‹</button>':''}<div class="brand"><div class="mark">M</div><div><p class="eyebrow">RAGNAROK ONLINE CLASSIC IDLE</p><h1>MyN Builds</h1></div></div><span class="version">0.2.0</span></header>${content}<footer>Catálogo oficial • v${CATALOG_META.contentVersion} <span>·</span> dados locais</footer></main>`;if(back)root.querySelector('#back').onclick=home}
+function home(){const chars=read();shell(`<section class="hero"><p class="eyebrow">SEU LABORATÓRIO DE BUILDS</p><h2>Planeje com calma.<br><em>Evolua com estratégia.</em></h2><p class="muted">Personagens e progresso guardados neste aparelho.</p></section><button class="primary" id="new">＋ <span><b>Criar personagem</b><small>Começar uma nova ficha</small></span><i>›</i></button><section class="section-head"><h3>Seus personagens</h3><small>${chars.length} salvo(s)</small></section>${chars.length?`<div class="cards">${chars.map(c=>`<button class="char-card" data-id="${safe(c.id)}"><span class="avatar">${safe((c.name||'?').slice(0,1).toUpperCase())}</span><span class="char-info"><b>${safe(c.name)}</b><small>${safe(CLASSES.find(x=>x.id===c.className)?.nome||c.className)} · Base ${c.baseLevel} / Classe ${c.jobLevel}</small></span><span class="arrow">›</span></button>`).join('')}</div>`:'<div class="empty"><div>◇</div><b>Nenhum personagem ainda</b><p>Seu primeiro personagem vai aparecer aqui.</p></div>'}<div class="notice"><b>Catálogo conectado</b><p>46 classes da Wiki oficial. Habilidades, equipamentos e fórmulas serão ativados após integração e validação dos dados completos.</p></div>`);
+root.querySelector('#new').onclick=create;root.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>detail(b.dataset.id))}
+function create(){shell(`<section class="page-title"><p class="eyebrow">NOVA FICHA</p><h2>Criar personagem</h2><p class="muted">Preencha os dados iniciais. Você poderá ajustar depois.</p></section><form id="form" class="form"><label>Nome do personagem<input name="name" maxlength="32" placeholder="Ex.: Meu personagem" required></label><label>Classe<select name="className" required><option value="">Escolha uma classe</option>${CLASSES.map(c=>`<option value="${safe(c.id)}">${safe(c.nome)}</option>`).join('')}</select></label><div class="two"><label>Nível base<input name="baseLevel" type="number" min="1" max="999" value="1" required></label><label>Nível de classe<input name="jobLevel" type="number" min="1" max="999" value="1" required></label></div><button class="primary submit">Salvar personagem</button></form>`,true);
+root.querySelector('#form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.currentTarget),c={id:crypto.randomUUID(),name:String(f.get('name')).trim(),className:f.get('className'),baseLevel:Number(f.get('baseLevel')),jobLevel:Number(f.get('jobLevel')),attributes:Object.fromEntries(ATTRS.map(a=>[a,{base:1,bonus:0}])),skills:[],equipment:{},createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};if(!c.name)return;const all=read();all.push(c);write(all);detail(c.id)}}
+function detail(id){const c=read().find(x=>x.id===id);if(!c)return home();shell(`<section class="page-title"><p class="eyebrow">FICHA DO PERSONAGEM</p><h2>${safe(c.name)}</h2><p class="muted">${safe(CLASSES.find(x=>x.id===c.className)?.nome||c.className)} · Base ${c.baseLevel} · Classe ${c.jobLevel}</p></section><div class="tabs"><button class="tab active" data-tab="attrs">Atributos</button><button class="tab" data-tab="skills">Habilidades</button><button class="tab" data-tab="gear">Equipamentos</button></div><section id="tab-content" class="panel"></section><div class="row-actions"><button class="secondary" id="rename">Editar níveis</button><button class="danger" id="delete">Excluir</button></div>`,true);showTab('attrs',c);root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{root.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));showTab(b.dataset.tab,read().find(x=>x.id===id))});root.querySelector('#rename').onclick=()=>editLevels(id);root.querySelector('#delete').onclick=()=>{if(confirm('Excluir este personagem deste aparelho?')){write(read().filter(x=>x.id!==id));home()}}}
+function showTab(tab,c){const el=root.querySelector('#tab-content');if(tab==='attrs'){el.innerHTML=`<p class="muted small">Atributos base e bônus. Os cálculos de pontos serão ativados com as regras oficiais.</p><div class="attr-list">${ATTRS.map(a=>`<div class="attr"><b>${a}</b><label>Base<input type="number" min="1" max="999" data-attr="${a}" data-kind="base" value="${c.attributes?.[a]?.base??1}"></label><label>Bônus<input type="number" min="0" max="999" data-attr="${a}" data-kind="bonus" value="${c.attributes?.[a]?.bonus??0}"></label><strong>${(c.attributes?.[a]?.base??1)+(c.attributes?.[a]?.bonus??0)}</strong></div>`).join('')}</div><button class="secondary full" id="save-attrs">Salvar atributos</button>`;el.querySelector('#save-attrs').onclick=()=>{const all=read(),i=all.findIndex(x=>x.id===c.id);el.querySelectorAll('[data-attr]').forEach(inp=>all[i].attributes[inp.dataset.attr][inp.dataset.kind]=Number(inp.value));all[i].updatedAt=new Date().toISOString();write(all);detail(c.id)}}else if(tab==='skills'){el.innerHTML='<div class="empty compact"><b>Habilidades aguardando ativação</b><p>O catálogo oficial tem 539 habilidades. A árvore por classe será liberada após validar pré-requisitos e níveis.</p></div>'}else{el.innerHTML='<div class="empty compact"><b>Equipamentos aguardando ativação</b><p>Itens e cartas serão organizados por categoria usando somente os registros oficiais.</p></div>'}}
+function editLevels(id){const c=read().find(x=>x.id===id),base=prompt('Novo nível base',c.baseLevel);if(base===null)return;const job=prompt('Novo nível de classe',c.jobLevel);if(job===null)return;const all=read(),i=all.findIndex(x=>x.id===id);all[i].baseLevel=Math.max(1,Number(base)||1);all[i].jobLevel=Math.max(1,Number(job)||1);all[i].updatedAt=new Date().toISOString();write(all);detail(id)}
+home();
