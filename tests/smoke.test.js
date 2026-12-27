@@ -128,3 +128,14 @@ test('alerta de conta e retrato de classe têm estilo visível e responsivo',asy
   assert.match(c,/\.warning-continue/);
   assert.match(c,/\.class-icon-wrap/);
 });
+
+test('não usa ícone substituto e lista classes cujos arquivos de imagem faltam',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/onerror="this\.remove\(\)"/);
+  assert.match(m,/function auditClassIcons\(chars\)/);
+  assert.match(m,/Ícones de classe não encontrados/);
+  assert.match(m,/\/assets\/classes\//);
+  assert.doesNotMatch(m,/class-icon-fallback/);
+  const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');
+  assert.match(c,/\.missing-class-icons/);
+});
