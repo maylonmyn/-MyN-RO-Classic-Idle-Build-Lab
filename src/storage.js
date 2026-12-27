@@ -17,8 +17,9 @@ export async function loadSharedCharacters() {
   try {
     const result = await Filesystem.readFile({ path: file, directory: Directory.Documents, encoding: Encoding.UTF8 });
     const parsed = JSON.parse(result.data);
-    if (!Array.isArray(parsed)) throw new Error('Backup compartilhado inválido.');
-    return { supported: true, characters: parsed };
+    const characters = Array.isArray(parsed) ? parsed : parsed?.format === 'myn-builds-shared' && Array.isArray(parsed.characters) ? parsed.characters : null;
+    if (!characters) throw new Error('Backup compartilhado inválido.');
+    return { supported: true, characters };
   } catch (error) {
     if (error?.message?.includes('inválido')) throw error;
     return { supported: true, characters: null };
