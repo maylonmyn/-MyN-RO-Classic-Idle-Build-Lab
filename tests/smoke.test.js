@@ -71,7 +71,9 @@ test('ficha oferece planejamento de evolução sem trocar a classe atual',async(
 test('árvore filtra pela classe e valida pré-requisitos',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   assert.match(m,/CLASS_DATA\[c\.className\]/);
-  assert.match(m,/skill-class-tabs/);\n  assert.match(m,/skill-tree-title/);\n  assert.match(m,/addAncestors/);
+  assert.match(m,/skill-class-tabs/);
+  assert.match(m,/skill-tree-title/);
+  assert.match(m,/addAncestors/);
   assert.match(m,/Pré-requisito não atendido/);
   assert.match(m,/data-skill-level/);
 });
