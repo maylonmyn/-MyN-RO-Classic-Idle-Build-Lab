@@ -29,7 +29,6 @@ sleep 10
 adb shell pidof br.com.myn.roclassicidle >/dev/null || { adb logcat -d -v time; echo "Previous app did not remain running"; exit 1; }
 echo "MYN_OLD_VERSION_STARTED"
 adb shell am force-stop br.com.myn.roclassicidle
-adb shell am force-stop br.com.myn.roclassicidle
 adb install -r app-debug.apk
 echo "MYN_UPGRADE_IN_PLACE_INSTALLED"
 adb logcat -c
