@@ -325,3 +325,15 @@ test('exportação de ficha em imagem identifica conta e ID do personagem',async
 test('ficha centraliza nick, mostra retrato da classe e mantém animação suave',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');assert.ok(m.includes('nick-marquee'));assert.ok(m.includes('character-class-icon'));assert.ok(c.includes('grid-template-columns:repeat(4,minmax(0,1fr))'));assert.ok(c.includes('nick-color-cycle'));assert.ok(c.includes('prefers-reduced-motion'));});
 test('habilidades possuem subabas por linha de classe e contador inline vazio quando zero',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('skill-class-tabs'));assert.ok(m.includes('addAncestors'));assert.ok(m.includes('skill-counter'));assert.ok(m.includes("(lvl||'')"));});
 test('comparação de atributos da build sugerida ignora bônus',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('Number(c.attributes[key].base),target=Number(milestone[k])'));});
+
+
+test('lupa acompanha entrada numérica manual em tempo real',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');
+  assert.match(m,/const numericLoupe=/);
+  assert.match(m,/focusin/);
+  assert.match(m,/input\[type="number"\]/);
+  assert.match(m,/numeric-loupe-label/);
+  assert.match(c,/\.numeric-loupe/);
+  assert.match(c,/pointer-events:none/);
+});
