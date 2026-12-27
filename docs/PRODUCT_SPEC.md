@@ -148,3 +148,27 @@ O personagem deve usar seu identificador oficial de classe como filtro obrigató
 - Usar dois campos numéricos compactos, claramente identificados, com aparência integrada ao tema escuro e botão discreto para salvar.
 - Validar números inteiros positivos antes de salvar e atualizar a ficha/lista de personagens.
 - Não exibir controles de edição de níveis nas abas Habilidades ou Equipamentos.
+
+
+## Melhorias solicitadas — próxima etapa de produto
+
+### Atributos e pesquisa rápida
+- Os seis status devem iniciar vazios; campo vazio permanece vazio e não recebe o valor padrão 1.
+- Busca de itens deve ignorar maiúsculas/minúsculas e acentos e aceitar correspondências parciais.
+
+### Seleção semiautomática de equipamentos
+- Oferecer sugestões compatíveis com classe e nível atual, sem aplicar automaticamente.
+- O jogador pode aceitar item por item ou cancelar as sugestões sem alterar a ficha.
+- Mostrar requisitos, encaixes, origem/drop e justificativa apenas quando houver dados no catálogo oficial.
+- Refinamento (+N) e encantamentos devem ser registrados separadamente do item-base; bônus totais só podem ser calculados quando os efeitos estiverem documentados.
+
+### Recomendações de build
+- Exibir duas propostas por personagem: (1) opção avançada com equipamentos slotados, cartas e locais de drop; (2) opção de farm equilibrada entre dano e defesa para sustentar o combate.
+- Apresentar quatro conjuntos de progressão, incluindo os conjuntos Éden quando presentes na Wiki, e indicar os níveis/classes/requisitos para cada peça.
+- Avaliar cada equipamento e carta individualmente, explicar sinergias, finalidade, limitações e alternativas. Não copiar a Wiki como se fosse análise.
+- Se o catálogo não tiver dados suficientes para justificar ou comparar, marcar a análise como pendente em vez de inventar.
+
+### Aba BOT / assistente de farm
+- Exibir mapas e monstros da região/rota compatível com classe e nível atual, com faixa de nível, alvos, habilidades e dicas quando catalogados.
+- O BOT nesta etapa é assistivo: recomenda alvos e configurações; não automatiza nem controla o cliente do jogo.
+- Evoluir depois para modos de caça a MVP e composição/funcionamento de classes em PT, sempre condicionados a dados oficiais disponíveis.
