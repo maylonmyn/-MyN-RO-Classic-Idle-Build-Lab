@@ -129,15 +129,16 @@ test('alerta de conta e retrato de classe têm estilo visível e responsivo',asy
   assert.match(c,/\.class-icon-wrap/);
 });
 
-test('não usa ícone substituto e lista classes cujos arquivos de imagem faltam',async()=>{
+test('usa o logo MyN como reserva quando não existe ícone oficial e lista as classes',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
-  assert.match(m,/onerror="this\.remove\(\)"/);
+  assert.match(m,/myn-logo\.svg/);
   assert.match(m,/function auditClassIcons\(\)/);
-  assert.match(m,/Ícones de classe não encontrados/);
+  assert.match(m,/Logo MyN aplicado como ícone reserva/);
   assert.match(m,/\/assets\/classes\//);
-  assert.doesNotMatch(m,/class-icon-fallback/);
+  assert.match(m,/class-icon-fallback/);
   const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');
   assert.match(c,/\.missing-class-icons/);
+  assert.match(c,/\.class-icon-fallback/);
 });
 
 
