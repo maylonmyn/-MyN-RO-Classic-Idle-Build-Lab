@@ -219,7 +219,7 @@ test('armazenamento compartilhado fica fora do localStorage e usa Documentos',as
   const s=await readFile(new URL('../src/storage.js',import.meta.url),'utf8');
   assert.match(s,/Directory\.Documents/);
   assert.match(s,/const folder = 'MyN Builds'/);
-  assert.match(s,/const file = folder \+ '\/characters\\.json'/);
+  assert.ok(s.includes("const file = folder + '/characters.json'"));
   assert.match(s,/Filesystem\.writeFile/);
   assert.match(s,/Filesystem\.readFile/);
   assert.match(s,/requestPermissions/);
