@@ -138,3 +138,13 @@ O personagem deve usar seu identificador oficial de classe como filtro obrigató
 - Se os dados de vínculo ou pré-requisitos ainda não estiverem carregados/validados, mostrar estado explícito de indisponibilidade para a classe selecionada; não mostrar lista geral como se fosse filtrada.
 - Testes obrigatórios para Bruxo (`Wizard`) e para outras classes, incluindo tentativa de inserir uma habilidade incompatível.
 - Critério de aceite: nenhuma habilidade fora da classe pode aparecer como opção selecionável ou ser salva na ficha.
+
+
+## Edição de níveis na ficha
+
+- Remover a edição de níveis por janelas prompt do navegador.
+- Os níveis Base e Classe devem ser editáveis somente na primeira aba da ficha (Atributos).
+- Posicionar o controle centralizado no topo da primeira aba, acima da lista de atributos/status.
+- Usar dois campos numéricos compactos, claramente identificados, com aparência integrada ao tema escuro e botão discreto para salvar.
+- Validar números inteiros positivos antes de salvar e atualizar a ficha/lista de personagens.
+- Não exibir controles de edição de níveis nas abas Habilidades ou Equipamentos.
