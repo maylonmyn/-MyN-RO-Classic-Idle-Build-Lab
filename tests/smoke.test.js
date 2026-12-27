@@ -16,9 +16,18 @@ test('aplicativo pt-BR e telas principais',async()=>{
 });
 test('paleta aprovada',async()=>{
   const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');
-  for(const x of ['#77718A','#A69DB5','#D5CFD9','#34323D','#E9E6E2']) assert.ok(c.includes(x));
+  for(const x of ['#211F28','#2B2934','#E5E1E8','#817A96','#AAA1BA']) assert.ok(c.includes(x));
 });
 test('não inventa cálculo de jogo',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   assert.match(m,/cálculos de pontos serão ativados com as regras oficiais/);
+});
+
+test('edição de níveis fica na primeira aba, acima dos atributos',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/id="level-base"/);
+  assert.match(m,/id="level-job"/);
+  assert.match(m,/id="save-levels"/);
+  assert.doesNotMatch(m,/prompt\(/);
+  assert.match(m,/if\(tab==='attrs'\)/);
 });
