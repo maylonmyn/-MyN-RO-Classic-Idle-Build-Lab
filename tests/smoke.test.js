@@ -264,3 +264,11 @@ test('comparador salva equipamento atual separado do planejado',async()=>{
   assert.match(m,/plannedItems/);
   assert.match(m,/data-current-slot/);
 });
+
+test('BOT apresenta áreas de MVP e PT como pendentes enquanto não houver dados auditados',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/Caça a MVP/);
+  assert.match(m,/Estratégia de grupo \(PT\)/);
+  assert.match(m,/Pendente de catalogação/);
+  assert.match(m,/Nenhum chefe será recomendado por suposição/);
+});
