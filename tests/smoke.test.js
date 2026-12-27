@@ -280,3 +280,24 @@ test('release é publicada apenas com token dedicado; artefato continua independ
   assert.match(w,/if: \$\{\{ env\.RELEASE_TOKEN != '' \}\}/);
   assert.match(w,/actions\/upload-artifact@v4/);
 });
+
+test('aba Build sugerida avalia ficha, requisitos e melhorias com dados oficiais',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/data-tab="builds"/);
+  assert.match(m,/function renderSuggestedBuild/);
+  assert.match(m,/AVALIAÇÃO COMPLETA DO PERSONAGEM/);
+  assert.match(m,/aderência à etapa publicada/i);
+  assert.match(m,/Pré-requisitos oficiais/);
+  assert.match(m,/Origem catalogada/);
+  assert.match(m,/data-recommend-add/);
+  assert.match(m,/isPhaseClassValid/);
+  assert.match(m,/MELHORIAS DE ATRIBUTOS/);
+  assert.match(m,/CARTAS E ENCAIXES/);
+  assert.match(m,/não estima DPS/);
+});
+test('avaliação não aplica atributos ou habilidades automaticamente',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/Não alteramos seus atributos automaticamente/);
+  assert.match(m,/Confira os pré-requisitos na aba Habilidades antes de alterar/);
+  assert.match(m,/all\[i\]\.plannedItems\.push\(id\)/);
+});
