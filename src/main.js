@@ -32,11 +32,14 @@ function buildContext(c){const list=BUILDS.filter(b=>b.classe===c.className&&Arr
 function renderSuggestedBuild(el,c){
 const classBuilds=BUILDS.filter(b=>b.classe===c.className&&Array.isArray(b.fases));
 if(!classBuilds.length){el.innerHTML='<div class="catalog-panel"><p class="eyebrow">AVALIAÇÃO INTELIGENTE</p><h3>Build sugerida</h3><div class="empty compact"><b>Ainda não há build catalogada para esta classe</b><p>O aplicativo não vai copiar recomendações de outra classe nem inventar uma build. A avaliação ficará disponível quando houver dados auditados para esta classe.</p></div></div>';return}
-const selected=classBuilds.find(b=>b.id===c.activeBuild)||classBuilds.find(b=>b.recomendada)||classBuilds[0];
 const isPhaseClassValid=(required)=>{if(!required)return true;const seen=new Set(),visit=id=>{if(id===required)return true;if(seen.has(id))return false;seen.add(id);return (CLASS_DATA[id]?.de||[]).some(visit)};return visit(c.className)};
 const skillNodes=[],seenClasses=new Set(),collectClassSkills=id=>{if(seenClasses.has(id))return;seenClasses.add(id);skillNodes.push(...(CLASS_DATA[id]?.arvore||[]));(CLASS_DATA[id]?.de||[]).forEach(collectClassSkills)};collectClassSkills(c.className);
 const level=Number(c.baseLevel||1),skillsNow=skillLevels(c),planned=new Set((c.plannedItems||[]).map(Number)),equipped=new Set(Object.values(c.equippedItems||{}).map(Number).filter(Boolean));
-const phase=selected.fases.find(p=>Array.isArray(p.niveis)&&level>=Number(p.niveis[0])&&level<=Number(p.niveis[1]))||selected.fases.find(p=>Array.isArray(p.niveis)&&Number(p.niveis[0])>level)||selected.fases[selected.fases.length-1];
+const phaseForBuild=b=>b.fases.find(p=>Array.isArray(p.niveis)&&level>=Number(p.niveis[0])&&level<=Number(p.niveis[1]))||b.fases.find(p=>Array.isArray(p.niveis)&&Number(p.niveis[0])>level)||b.fases[b.fases.length-1];
+const evaluateBuild=b=>{const p=phaseForBuild(b),classOk=isPhaseClassValid(p?.classe),ss=p?.skills||[],gg=p?.equipamento||[],skillDone=ss.filter(s=>Number(skillsNow[s.skill]||0)>=Number(s.nivel||0)).length,gearDone=gg.filter(g=>{const item=ITEMS.find(x=>x.id===Number(g.item)),req=Number(g.nivelMin??item?.nivelMin??0),id=Number(g.item);return !!item&&classOk&&itemCompatible(item,c.className)&&level>=req&&(planned.has(id)||equipped.has(id))}).length,total=ss.length+gg.length;return {build:b,phase:p,score:total?Math.round((skillDone+gearDone)/total*100):-1,classOk}};
+const rankedBuilds=classBuilds.map(evaluateBuild).sort((a,b)=>b.score-a.score||Number(!!b.build.recomendada)-Number(!!a.build.recomendada));
+const selected=classBuilds.find(b=>b.id===c.activeBuild)||rankedBuilds[0].build;
+const phase=phaseForBuild(selected);
 const phaseClassValid=isPhaseClassValid(phase?.classe);
 const inRange=Array.isArray(phase?.niveis)&&level>=Number(phase.niveis[0])&&level<=Number(phase.niveis[1]);
 const targetSkills=phase?.skills||[],targetGear=phase?.equipamento||[],targetCards=phase?.cartas||[];
