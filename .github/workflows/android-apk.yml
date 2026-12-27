@@ -5,6 +5,7 @@ on:
     branches: [myn-builds-renew]
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: myn-builds-release
   cancel-in-progress: false
@@ -16,6 +17,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Baixar catálogo oficial auditado (uma única vez)
+        if: ${{ hashFiles('data/catalog/classes.json') == '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: myn-wiki-extraction
+          repository: maylonmyn/MyN-Extractor
+          run-id: 52051202480
+          github-token: ${{ github.token }}
+          path: .catalog-import
+      - name: Versionar catálogo oficial nesta branch
+        if: ${{ hashFiles('data/catalog/classes.json') == '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp .catalog-import/data/catalog/classes.json data/catalog/classes.json
+          cp .catalog-import/data/catalog/skills.json data/catalog/skills.json
+          cp .catalog-import/data/catalog/itens.json data/catalog/itens.json
+          cp .catalog-import/audit-report.json data/catalog/audit-report.json
+          mkdir -p public/assets/classes public/assets/skills
+          cp .catalog-import/data/assets/classes/* public/assets/classes/
+          cp .catalog-import/data/assets/skills/* public/assets/skills/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/catalog/classes.json data/catalog/skills.json data/catalog/itens.json data/catalog/audit-report.json public/assets/classes public/assets/skills
+          git commit -m "Importar catálogo oficial auditado da Wiki"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
