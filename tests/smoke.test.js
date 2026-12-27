@@ -170,6 +170,15 @@ test('equipamentos são editáveis diretamente em Atributos e Equipamentos',asyn
   assert.match(c,/\.equipment-slots-grid/);
   assert.match(c,/\.character-silhouette/);
 });
+test('catálogo pesquisável continua acessível sem aba antiga de equipamentos',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/data-tab="catalog"/);
+  assert.match(m,/else if\(tab==='catalog'\)/);
+  assert.match(m,/id="item-search"/);
+  assert.match(m,/data-add-item/);
+  assert.match(m,/data-item-info/);
+  assert.doesNotMatch(m,/data-tab="gear"/);
+});
 test('personagens podem ser exportados e restaurados por backup JSON',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   assert.match(m,/format:'myn-builds-backup'/);
