@@ -230,10 +230,10 @@ A interface deve usar imagens/ícones oficiais do próprio jogo, extraídos do m
 - Exibir a imagem oficial junto ao nome do item nas listas, pesquisa/autocomplete, ficha do personagem, equipamentos planejados, sugestões de build e comparador.
 - Manter proporção e transparência originais do sprite/ícone; não esticar nem substituir por imagem genérica.
 - Nas telas de comparação, mostrar lado a lado os ícones do item atual e do item futuro.
-- Se o item não tiver imagem oficial disponível no catálogo, mostrar um estado visual discreto de imagem indisponível e manter o nome/texto acessível; não criar imagem substituta.
+- Se o item não tiver imagem oficial disponível no catálogo, exibir automaticamente o logo MyN no espaço do sprite e manter o nome/texto acessível.
 
 ### Habilidades organizadas por classe
-- Exibir o ícone oficial da habilidade junto ao nome, nível e descrição, quando esses dados e a imagem estiverem disponíveis.
+- Exibir o ícone oficial da habilidade junto ao nome, nível e descrição; se o ícone estiver ausente ou falhar ao carregar, exibir automaticamente o logo MyN.
 - Organizar a árvore/lista de habilidades por classe selecionada e por sua linha de evolução: classe-base, primeira evolução, segunda evolução e ramificações/expansões apenas quando a relação oficial estiver catalogada.
 - Mostrar somente habilidades válidas para a classe/personagem selecionado, incluindo habilidades herdadas de classes anteriores somente quando a Wiki confirmar essa relação.
 - Separar visualmente grupos de habilidades por classe/evolução, mantendo a árvore, pré-requisitos e pontos disponíveis coerentes com a classe selecionada.
@@ -247,7 +247,7 @@ A interface deve usar imagens/ícones oficiais do próprio jogo, extraídos do m
 - Manter um inventário de recursos visuais: recurso encontrado, item/habilidade relacionado, classe aplicável, caminho do arquivo e estado de validação.
 - Listar em uma seção de auditoria os itens e habilidades cujas imagens oficiais ainda não foram localizadas.
 - A ausência de imagem não deve ocultar o item ou habilidade nem impedir o uso dos dados textuais já confirmados.
-- A regra de usar o logo MyN como fallback aplica-se aos ícones de classe sem imagem oficial; não usar o logo como substituto de sprites de armas ou habilidades.
+- **Regra lógica obrigatória de fallback visual:** `se (imagemOficialExiste && imagemCarregou) { exibirImagemOficial } senão { exibirLogoMyN }`. Aplicar a regra a armas, equipamentos, cartas e habilidades. O fallback deve usar o arquivo local `public/myn-logo.svg` (`/myn-logo.svg` no app), sem criar imagens genéricas ou buscar recursos externos. O logo MyN é a imagem substituta visual para qualquer recurso oficial ausente ou que falhe ao carregar; o nome e os dados do item/habilidade continuam visíveis e funcionais.
 
 ### Critérios de aceite
 - Conferir que os sprites de armas/equipamentos exibidos correspondem exatamente aos registros do catálogo.
@@ -261,3 +261,11 @@ A interface deve usar imagens/ícones oficiais do próprio jogo, extraídos do m
 - Segredos: `MYN_ANDROID_KEYSTORE_BASE64`, `MYN_ANDROID_KEYSTORE_PASSWORD`, `MYN_ANDROID_KEY_ALIAS` e `MYN_ANDROID_KEY_PASSWORD`.
 - Sem os segredos, o workflow publica APK debug e identifica isso nas notas.
 - Uma chave nova garante consistência apenas para builds futuras; não substitui a chave original do APK 0.2.0.
+
+
+### Fallback lógico de imagem
+- Centralizar a decisão de imagem em uma função reutilizável, sem condições duplicadas por tela.
+- A imagem oficial só é considerada disponível quando existe um caminho local válido no registro e o arquivo carrega com sucesso.
+- Ausência, caminho inválido ou erro de carregamento acionam o logo MyN local.
+- O fallback vale para sprites de armas/equipamentos/cartas e ícones de habilidades; não altera a identidade textual nem o ID do registro.
+- Testar ausência de campo de imagem, arquivo inexistente e imagem oficial válida.
