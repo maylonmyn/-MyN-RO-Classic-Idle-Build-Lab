@@ -96,7 +96,6 @@
 @media(prefers-reduced-motion:reduce){.nick-marquee h2{animation:none}}
 
 
-.numeric-loupe{position:fixed;z-index:9999;display:grid;gap:3px;padding:9px 14px;border:1px solid #817A96;border-radius:12px;background:#211F28;box-shadow:0 8px 24px #0008;pointer-events:none;text-align:center;color:#E5E1E8}.numeric-loupe[hidden]{display:none}.numeric-loupe-label{font-size:8px;letter-spacing:.12em;color:#AAA1BA;font-weight:700}.numeric-loupe strong{font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums;min-height:35px;overflow-wrap:anywhere}
 
 /* Janela de detalhes do item: drops, monstros e mapas catalogados */
 .item-info-link{display:block;width:100%;margin:6px 0 2px;padding:8px 10px;border:1px solid #817A9640;border-radius:8px;background:#211F28;color:#AAA1BA;text-align:left;font-size:10px;font-weight:700}
