@@ -125,3 +125,36 @@
 
 /* Cabeçalho editável do personagem */
 .character-header-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.character-header-field{position:relative;display:flex;flex-direction:column;gap:5px;min-width:0;padding:10px 34px 10px 11px;border:1px solid #817A9635;border-radius:10px;background:#2B2934}.character-header-field b{font-size:13px;overflow-wrap:anywhere}.character-header-field .muted,.character-header-field label{font-size:10px;color:#AAA1BA}.character-header-field .nick-marquee{min-width:0}.header-edit{position:absolute;right:6px;top:6px;width:26px;height:26px;border:1px solid #817A9660;border-radius:8px;background:#393543;color:#E5E1E8}.skill-points-header{grid-column:1/-1;padding-right:11px}.skill-points-header input{width:100%;min-height:38px;border:1px solid #817A9660;border-radius:8px;background:#211F28;color:#E5E1E8;padding:8px}.skill-points-header button{width:100%}.skill-class-tabs{display:flex;flex-direction:column;gap:7px;margin:12px 0}.skill-class-tab{width:100%;text-align:left;min-height:42px;padding:10px 13px;border-left:3px solid #817A96;border-radius:7px}.skill-class-tab.active{border-left-color:#AAA1BA}
+
+
+/* Edição inline do cabeçalho */
+.header-inline-editor{display:grid;gap:7px;margin-top:8px;width:100%}
+.header-inline-control{width:100%;min-height:40px;padding:8px 10px;border:1px solid #817A9670;border-radius:8px;background:#211F28;color:#E5E1E8;font:inherit}
+.header-inline-actions{display:flex;gap:7px}.header-inline-actions button{flex:1;min-height:36px}
+
+/* Ficha integrada de atributos e equipamentos */
+.character-equipment-panel{margin-top:14px}
+.character-equipment-layout{display:grid;grid-template-columns:minmax(110px,.65fr) minmax(0,1.35fr);gap:12px;align-items:start}
+.character-silhouette{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:230px;border:1px solid #817A9635;border-radius:12px;background:#211F28;overflow:hidden}
+.character-silhouette span{position:absolute;display:block;background:#817A9655;border:1px solid #AAA1BA55}
+.silhouette-head{top:24px;width:38px;height:38px;border-radius:50%}
+.silhouette-body{top:68px;width:54px;height:75px;border-radius:18px 18px 10px 10px}
+.silhouette-arm{top:75px;width:17px;height:74px;border-radius:12px;transform-origin:top center}
+.silhouette-arm.left{left:calc(50% - 37px);transform:rotate(12deg)}
+.silhouette-arm.right{right:calc(50% - 37px);transform:rotate(-12deg)}
+.silhouette-leg{top:137px;width:21px;height:67px;border-radius:10px}
+.silhouette-leg.left{left:calc(50% - 22px)}.silhouette-leg.right{right:calc(50% - 22px)}
+.character-silhouette small{position:absolute;bottom:7px;color:#AAA1BA;font-size:9px}
+.equipment-slots-grid{display:grid;grid-template-columns:1fr;gap:8px;min-width:0}
+.equipment-slot-card{display:grid;gap:7px;padding:9px;border:1px solid #817A9635;border-radius:10px;background:#211F28;min-width:0}
+.equipment-slot-preview{display:flex;align-items:center;gap:9px;min-width:0}
+.equipment-slot-preview>div{display:grid;gap:3px;min-width:0}.equipment-slot-preview b{font-size:11px}.equipment-slot-preview small{font-size:10px;color:#AAA1BA;overflow-wrap:anywhere}
+.equipment-slot-card select{width:100%;min-height:38px;padding:7px;border:1px solid #817A9655;border-radius:8px;background:#2B2934;color:#E5E1E8;font:inherit;font-size:11px}
+.empty-slot-icon{display:grid;place-items:center;width:42px;height:42px;border:1px dashed #817A9670;border-radius:9px;color:#AAA1BA;font-size:20px}
+.myn-build-lab .recommendation-section{display:grid;gap:9px;margin-top:16px}
+.myn-build-lab .recommendation-section h4{margin:0}
+.myn-slot-group{display:grid;gap:8px;margin-top:8px}
+.myn-candidate .entry-heading{align-items:center}
+.myn-candidate .entry-heading>div:nth-child(2){flex:1;min-width:0}
+.myn-candidate .entry-heading button{min-width:72px}
+@media(max-width:420px){.character-equipment-layout{grid-template-columns:1fr}.character-silhouette{min-height:190px}.equipment-slots-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
