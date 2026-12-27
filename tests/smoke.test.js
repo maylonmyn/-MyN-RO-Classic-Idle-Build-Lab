@@ -371,3 +371,5 @@ test('mudança de classe só segue caminhos oficiais catalogados',async()=>{cons
 
 test('pré-requisitos automáticos são persistidos na ficha',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('Object.assign(updated,autoAssigned)'));assert.ok(m.includes('Nenhum ponto foi distribuído'));});
 test('caminho de evolução usa histórico real do personagem',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('history.map(h=>h.className)'));});
+
+test('renascimento de classe 2 não trans também reinicia a distribuição',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes("function isRebirthTransition(from,to){return to==='Novice_High'&&Number(CLASS_DATA[from]?.grau)===2}"));assert.ok(m.includes('isRebirthTransition(oldClass,target)'));assert.equal(CLASS_DATA.Wizard.grau,2);assert.equal(CLASS_DATA.Novice_High.transclasse,true);});
