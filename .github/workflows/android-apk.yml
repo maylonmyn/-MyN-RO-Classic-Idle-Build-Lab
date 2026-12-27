@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [myn-builds-renew]
-    paths: ['src/**','public/**','index.html','package.json','capacitor.config.json','.github/workflows/android-apk.yml']
+    paths: ['src/**','tests/**','public/**','index.html','package.json','capacitor.config.json','.github/workflows/android-apk.yml']
 permissions:
   contents: read
 env:
