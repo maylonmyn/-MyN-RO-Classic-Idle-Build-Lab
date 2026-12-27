@@ -353,6 +353,8 @@ test('armas sugeridas respeitam a classe e itens visuais ficam fora das seleçõ
   assert.match(m,/Wizard:\['Cajado','Cajado 2M'\]/);
   assert.match(m,/function isVisualItem/);
   assert.match(m,/recommendedWeaponSubtypes\(classId\)\.includes\(item\.subtipo\)/);
+  assert.match(m,/function recommendedEquipmentKeys/);
+  assert.match(m,/Object\.entries\(bonus\)\.some\(\(\[key,value\]\)=>keys\.includes\(key\)&&Number\(value\)>0\)/);
   assert.match(m,/!isVisualItem\(x\)/);
 });
 test('logo exibe MYN por extenso e ícones de classe têm tamanho compacto',async()=>{
