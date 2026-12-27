@@ -54,9 +54,12 @@ test('cadastro de classe possui busca incremental',async()=>{
 });
 
 
-test('grafo de evolução usa apenas classes oficiais e transições publicadas',()=>{
-  const source=readFile(new URL('../src/catalog.js',import.meta.url),'utf8');
-  return source.then(s=>{assert.match(s,/CLASS_EVOLUTION/);assert.match(s,/\"Novice\"/);assert.match(s,/\"Lord_Knight\"/);});
+test('grafo de evolução e árvores usam registros oficiais',()=>{
+  assert.ok(CLASS_EVOLUTION.Novice.includes('Swordman'));
+  assert.ok(CLASS_EVOLUTION.Archer.includes('Hunter'));
+  assert.ok(CLASS_DATA.Wizard.arvore.some(x=>x.skill==='WZ_FIREPILLAR'));
+  assert.ok(SKILLS.some(x=>x.id==='WZ_FIREPILLAR'));
+  assert.ok(ITEMS.some(x=>x.nome==='Espada'));
 });
 test('ficha oferece planejamento de evolução sem trocar a classe atual',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
