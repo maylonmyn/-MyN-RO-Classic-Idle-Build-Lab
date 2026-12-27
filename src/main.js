@@ -72,7 +72,7 @@ function normalizeText(v){return String(v??'').normalize('NFD').replace(/[\\u030
 function isVisualItem(item){const text=[item?.nome,item?.subtipo,item?.slotChave,item?.efeito,...(item?.etiquetas||[])].join(' ').toLocaleLowerCase('pt-BR');return /visual|skin|costume|cosm[eé]tic|apar[eê]ncia/.test(text)||String(item?.subtipo||'').startsWith('Visual')||String(item?.slotChave||'').startsWith('visual')}
 function recommendedWeaponSubtypes(classId){
  const exact={
-  Mage:['Cajado','Cajado 2M'],Wizard:['Cajado','Cajado 2M'],Mage_High:['Cajado','Cajado 2M'],High_Wizard:['Cajado','Cajado 2M'],Sage:['Livro','Cajado','Cajado 2M'],Professor:['Livro','Cajado','Cajado 2M'],
+  Novice:['Espada 1M','Adaga','Maça','Cajado'],Novice_High:['Espada 1M','Adaga','Maça','Cajado'],Mage:['Cajado','Cajado 2M'],Wizard:['Cajado','Cajado 2M'],Mage_High:['Cajado','Cajado 2M'],High_Wizard:['Cajado','Cajado 2M'],Sage:['Livro','Cajado','Cajado 2M'],Professor:['Livro','Cajado','Cajado 2M'],
   Archer:['Arco'],Archer_High:['Arco'],Hunter:['Arco'],Sniper:['Arco'],Bard:['Instrumento'],Clown:['Instrumento'],Dancer:['Chicote'],Gypsy:['Chicote'],
   Acolyte:['Maça','Maça 2M','Cajado','Cajado 2M'],Acolyte_High:['Maça','Maça 2M','Cajado','Cajado 2M'],Priest:['Maça','Cajado','Cajado 2M'],High_Priest:['Maça','Cajado','Cajado 2M'],Monk:['Soqueira','Maça','Maça 2M'],Champion:['Soqueira','Maça','Maça 2M'],
   Merchant:['Machado 1M','Machado 2M','Maça'],Merchant_High:['Machado 1M','Machado 2M','Maça'],Blacksmith:['Machado 1M','Machado 2M','Maça'],Whitesmith:['Machado 1M','Machado 2M','Maça'],Alchemist:['Machado 1M','Machado 2M','Maça'],Creator:['Machado 1M','Machado 2M','Maça'],
@@ -84,7 +84,10 @@ function recommendedWeaponSubtypes(classId){
 }
 function recommendedEquipmentKeys(classId){
  const family=CLASS_DATA[classId]?.familia||classId;
+ if(classId==='Soul_Linker')return ['int','des','matk%','sp','sp%','conjuracao%','mdef','hp%','vit'];
+ if(classId==='Star_Gladiator')return ['for','agi','vit','atk','aspd%','crit','hp%','def'];
  const profiles={
+  Novice:['for','agi','vit','int','des','atk','matk%','aspd%','hp%','sp%','mdef'],Novice_High:['for','agi','vit','int','des','atk','matk%','aspd%','hp%','sp%','mdef'],
   Mage:['int','des','matk%','sp','sp%','conjuracao%','mdef','hp%','vit'],Mage_High:['int','des','matk%','sp','sp%','conjuracao%','mdef','hp%','vit'],
   Archer:['des','agi','atk','aspd%','crit','hit','flee','reducaoDistancia%','distancia%','hp%','vit'],Archer_High:['des','agi','atk','aspd%','crit','hit','flee','reducaoDistancia%','distancia%','hp%','vit'],
   Acolyte:['int','vit','des','mdef','sp','sp%','cura%','hp%'],Acolyte_High:['int','vit','des','mdef','sp','sp%','cura%','hp%'],
