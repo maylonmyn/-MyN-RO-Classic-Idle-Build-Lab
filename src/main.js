@@ -102,10 +102,10 @@ function recommendedEquipmentKeys(classId){
 function itemCompatible(item,classId){if(isVisualItem(item))return false;if(!['Arma','Equipamento'].includes(item.tipo))return true;if(!(item.classesChave||[]).includes(classId))return false;if(item.tipo==='Arma')return recommendedWeaponSubtypes(classId).includes(item.subtipo);const keys=recommendedEquipmentKeys(classId),bonus=item.bonus||{};return Object.entries(bonus).some(([key,value])=>keys.includes(key)&&Number(value)>0)}
 
 function skillClassLineage(classId){
- const rootOf=id=>{let cur=id,seen=new Set();while(cur&&cur!=='Novice'&&cur!=='Novice_High'&&!seen.has(cur)){seen.add(cur);const parents=CLASS_DATA[cur]?.de||[];const parent=parents.find(p=>p!=='Novice'&&p!=='Novice_High');if(!parent)break;cur=parent}return cur};
+ const rootOf=id=>{let cur=id,seen=new Set();while(cur&&cur!=='Novice'&&cur!=='Novice_High'&&!seen.has(cur)){if(cur.endsWith('_High'))return cur.slice(0,-5);seen.add(cur);const parents=CLASS_DATA[cur]?.de||[];const parent=parents.find(p=>p!=='Novice'&&p!=='Novice_High');if(!parent)break;cur=parent}return cur};
  const root=rootOf(classId),ordered=[],seen=new Set();
  const add=id=>{if(!id||seen.has(id)||!CLASS_DATA[id])return;seen.add(id);ordered.push(id)};
- const ancestors=(id,visited=new Set())=>{if(!id||visited.has(id))return;visited.add(id);let parents=CLASS_DATA[id]?.de||[];if(id==='Novice_High'&&root)parents=parents.filter(p=>p===root||p==='Novice');for(const p of parents)ancestors(p,visited);add(id)};
+ const ancestors=(id,visited=new Set())=>{if(!id||visited.has(id))return;visited.add(id);let parents=CLASS_DATA[id]?.de||[];if(id==='Novice_High'&&root)parents=parents.filter(p=>p==='Novice'||rootOf(p)===root);for(const p of parents)ancestors(p,visited);add(id)};
  ancestors(classId);
  const descendants=(id,visited=new Set())=>{if(!id||visited.has(id))return;visited.add(id);let children=CLASS_DATA[id]?.para||[];if(id==='Novice_High'&&root){const high=root+'_High';children=children.filter(p=>p===high)}for(const child of children){add(child);descendants(child,visited)}};
  descendants(classId);
