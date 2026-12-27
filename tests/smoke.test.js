@@ -272,3 +272,10 @@ test('BOT apresenta áreas de MVP e PT como pendentes enquanto não houver dados
   assert.match(m,/Pendente de catalogação/);
   assert.match(m,/Nenhum chefe será recomendado por suposição/);
 });
+
+test('release é publicada apenas com token dedicado; artefato continua independente',async()=>{
+  const w=await readFile(new URL('../.github/workflows/android-apk.yml',import.meta.url),'utf8');
+  assert.match(w,/RELEASE_TOKEN: \$\{\{ secrets\.MYN_GITHUB_RELEASE_TOKEN \}\}/);
+  assert.match(w,/if: \$\{\{ env\.RELEASE_TOKEN != '' \}\}/);
+  assert.match(w,/actions\/upload-artifact@v4/);
+});
