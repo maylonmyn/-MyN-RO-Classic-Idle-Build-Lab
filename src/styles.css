@@ -72,3 +72,25 @@
 /* Ícones oficiais de catálogo e fallback visual MyN */
 .catalog-icon{width:42px;height:42px;min-width:42px;object-fit:contain;image-rendering:auto;border-radius:8px;background:#211F28;padding:4px;align-self:center}
 .skill-entry .entry-heading,.item-entry .entry-heading{align-items:center;gap:10px}
+
+
+/* Navegação compacta: quatro abas por linha, sem corte horizontal */
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch}
+.tab{min-width:0;min-height:42px;padding:8px 3px;font-size:10px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:360px){.tabs{gap:4px}.tab{font-size:9px;padding:7px 2px}}
+.character-title{text-align:center;margin-top:28px}
+.nick-marquee{width:100%;overflow:hidden;white-space:nowrap;margin:10px auto 8px}
+.nick-marquee h2{display:inline-block;max-width:none;margin:0;padding:0 16px;animation:nick-marquee 13s ease-in-out infinite alternate,nick-color-cycle 20s linear infinite}
+.character-account{margin:6px 0 0;color:#AAA1BA;font-size:10px;overflow-wrap:anywhere}
+@keyframes nick-marquee{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(0)}}
+@keyframes nick-color-cycle{0%{color:#AAA1BA}33%{color:#9BB8D8}66%{color:#B7A8C9}100%{color:#AAA1BA}}
+.skill-class-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.skill-class-tab{min-width:0;min-height:38px;padding:8px;border:1px solid #817A9635;border-radius:9px;background:#211F28;color:#B9B4C0;font-size:10px;font-weight:700}
+.skill-class-tab.active{border-color:#AAA1BA;background:#393543;color:#E5E1E8}
+#skill-tree-title{margin:12px 0 4px;color:#AAA1BA;font-size:14px}
+.skill-name-block{display:grid;gap:4px;min-width:0;flex:1}
+.skill-counter{color:#AAA1BA;font-size:10px;font-weight:700;white-space:nowrap}
+.skill-level{min-width:52px}
+.skill-level input{width:52px;height:34px;border:1px solid #817A9645;border-radius:9px;background:#2B2934;color:#E5E1E8;text-align:center;font-size:12px}
+#export-character-image{flex:1}
+@media(prefers-reduced-motion:reduce){.nick-marquee h2{animation:none}}
