@@ -1,10 +1,1 @@
-{
-  "name": "MyN Builds",
-  "short_name": "MyN Builds",
-  "description": "Gerenciador de builds para Ragnarok Online Classic Idle",
-  "lang": "pt-BR",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#E9E6E2",
-  "theme_color": "#34323D"
-}
+{"name":"MyN Builds","short_name":"MyN Builds","lang":"pt-BR","start_url":"/","display":"standalone","background_color":"#E9E6E2","theme_color":"#34323D","icons":[{"src":"/icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
