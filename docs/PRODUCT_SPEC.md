@@ -172,3 +172,33 @@ O personagem deve usar seu identificador oficial de classe como filtro obrigató
 - Exibir mapas e monstros da região/rota compatível com classe e nível atual, com faixa de nível, alvos, habilidades e dicas quando catalogados.
 - O BOT nesta etapa é assistivo: recomenda alvos e configurações; não automatiza nem controla o cliente do jogo.
 - Evoluir depois para modos de caça a MVP e composição/funcionamento de classes em PT, sempre condicionados a dados oficiais disponíveis.
+
+
+## Persistência fora da instalação e recuperação
+- Em Android, manter a cópia automática dos personagens em `Documents/MyN Builds/characters.json`, além do armazenamento local de execução.
+- Ao iniciar, recuperar o arquivo compartilhado quando o armazenamento local estiver vazio.
+- Ao salvar qualquer alteração, atualizar a cópia compartilhada; indicar claramente quando a permissão não foi concedida ou a gravação falhou.
+- Manter exportação/importação manual JSON como segunda camada de segurança.
+- Nunca declarar que a desinstalação é segura sem teste real de instalação, gravação, desinstalação e restauração em aparelho Android.
+
+## OCR por câmera e galeria
+- Entradas distintas para câmera e galeria.
+- Reconhecimento em português e inglês; primeira execução pode exigir conexão para baixar os modelos de idioma.
+- Exibir imagem original e campos reconhecidos em tela editável.
+- Detectar candidatos de classe, atributos, habilidades e itens; habilidades e itens só entram na ficha quando o usuário marcar explicitamente.
+- Nunca sobrescrever personagem existente sem confirmação.
+
+## Comparador de equipamentos
+- Permitir escolher o equipamento atualmente usado por slot e comparar com o item planejado.
+- Mostrar apenas diferenças de campos publicados no catálogo (ATQ, DEF, ATQM, peso, encaixes e bônus numéricos).
+- Não converter diferenças em dano final ou sobrevivência estimada sem fórmula oficial validada.
+
+## Estratégias de MVP e grupo
+- Preparar áreas próprias para caça a MVP e funções em PT.
+- Até existir dado estruturado e auditado na Wiki, exibir como pendente e não recomendar chefe, composição ou estratégia por suposição.
+
+## Assinatura Android
+- Permitir assinatura com keystore persistente por GitHub Actions Secrets.
+- Segredos: `MYN_ANDROID_KEYSTORE_BASE64`, `MYN_ANDROID_KEYSTORE_PASSWORD`, `MYN_ANDROID_KEY_ALIAS` e `MYN_ANDROID_KEY_PASSWORD`.
+- Sem os segredos, o workflow publica APK debug e identifica isso nas notas.
+- Uma chave nova garante consistência apenas para builds futuras; não substitui a chave original do APK 0.2.0.
