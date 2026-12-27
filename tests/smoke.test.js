@@ -195,3 +195,13 @@ test('recomendações de cartas e equipamentos usam IDs existentes quando dispon
     }
   }
 });
+
+test('refino e encantamentos ficam registrados separadamente sem somar bônus não confirmados',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/equipmentDetails/);
+  assert.match(m,/data-refine/);
+  assert.match(m,/data-enchants/);
+  assert.match(m,/data-save-item-detail/);
+  assert.match(m,/Bônus de refino\/encantamento não são somados/);
+  assert.match(m,/refinavel/);
+});
