@@ -25,9 +25,23 @@ Aplicativo mobile-first para cadastrar personagens e montar, comparar e acompanh
 ## Critérios de UX
 - Português brasileiro em toda a interface.
 - Mobile-first, alvos de toque confortáveis e hierarquia visual simples.
-- Paleta calma: #77718A, #A69DB5, #D5CFD9, #34323D, #E9E6E2.
+- Tema escuro padrão: fundo #211F28, superfícies #2B2934, texto claro suave #E5E1E8 e acentos roxo acinzentado #817A96/lilás fosco #AAA1BA.
 - Ícones e imagens oficiais somente quando presentes no catálogo.
 - Sem elementos que pareçam clicáveis quando não são.
+
+
+## Acessibilidade visual e tema escuro
+
+O tema padrão do aplicativo deve ser escuro, fosco e confortável para pessoas com fotossensibilidade:
+- Fundo geral escuro e pouco refletivo, com superfícies em grafite/ameixa muito escuro.
+- Texto em tom claro suave, claramente legível sobre o fundo; contraste suficiente para leitura sem branco puro excessivamente brilhante.
+- Roxo acinzentado e lilás fosco apenas como acentos discretos; sem neon, brilho intenso ou cores saturadas.
+- Evitar flashes, cintilação, transições bruscas, parallax, animações intensas e mudanças repentinas de luminosidade.
+- Respeitar a preferência do sistema por redução de movimento quando disponível; não usar animações como única forma de comunicar estado.
+- Foco, campos, botões, estados selecionados e avisos devem permanecer distinguíveis no tema escuro, sem depender apenas da cor.
+- Não usar preto absoluto nem texto cinza com contraste insuficiente; validar legibilidade em telas móveis com brilho baixo e alto.
+- O tema escuro é a aparência padrão, não uma tela opcional escondida.
+- A paleta anterior clara deixa de ser a base do fundo; preservar a identidade calma e dessaturada, adaptada para superfícies escuras.
 
 ## Etapas
 1. Fundação limpa e navegação inicial.
