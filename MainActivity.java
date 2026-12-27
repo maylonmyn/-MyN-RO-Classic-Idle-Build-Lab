@@ -15,6 +15,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.util.Log;
+import android.view.MotionEvent;
 import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -45,6 +46,15 @@ public class MainActivity extends ComponentActivity {
     private String pendingDigest;
     private DownloadManager downloadManager;
     private BroadcastReceiver downloadReceiver;
+
+    @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        Intent intent=getIntent();
+        boolean smoke=intent!=null&&(intent.getBooleanExtra("myn_smoke_home",false)||intent.getBooleanExtra("myn_smoke",false));
+        if(smoke&&(event.getActionMasked()==MotionEvent.ACTION_DOWN||event.getActionMasked()==MotionEvent.ACTION_UP)) {
+            Log.i("MYN_NATIVE_TOUCH","action="+(event.getActionMasked()==MotionEvent.ACTION_DOWN?"down":"up")+" x="+Math.round(event.getX())+" y="+Math.round(event.getY()));
+        }
+        return super.dispatchTouchEvent(event);
+    }
 
     @SuppressLint({"SetJavaScriptEnabled","UnspecifiedRegisterReceiverFlag"})
     @Override public void onCreate(Bundle savedInstanceState) {
