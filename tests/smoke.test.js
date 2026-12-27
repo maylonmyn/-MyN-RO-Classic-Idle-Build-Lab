@@ -332,15 +332,36 @@ test('habilidades possuem subabas por linha de classe e contador inline vazio qu
 test('análise MYN considera bônus junto aos atributos para perfil estatístico',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes("total=k=>base(k)+bonus(k)"));assert.ok(m.includes('ANÁLISE INDEPENDENTE MYN'));});
 
 
-test('lupa acompanha entrada numérica manual em tempo real',async()=>{
+test('ampliação é acionada nas imagens, nunca nos campos de texto',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');
-  assert.match(m,/const numericLoupe=/);
-  assert.match(m,/focusin/);
-  assert.match(m,/input\[type="number"\]/);
-  assert.match(m,/numeric-loupe-label/);
-  assert.match(c,/\.numeric-loupe/);
-  assert.match(c,/pointer-events:none/);
+  assert.match(m,/img\.catalog-icon,img\.character-class-icon/);
+  assert.match(m,/image-zoom-backdrop/);
+  assert.match(m,/image-zoom-full/);
+  assert.doesNotMatch(m,/numericLoupe|input\[type="number"\].*AMPLIAÇÃO/);
+  assert.match(c,/\.image-zoom-backdrop/);
+  assert.match(c,/\.image-zoom-full/);
+});
+test('árvore de habilidades não adiciona evoluções futuras',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  const tree=m.slice(m.indexOf("}else if(tab==='skills')"),m.indexOf("}else if(tab==='builds')"));
+  assert.match(tree,/addAncestors\(c\.className\)/);
+  assert.doesNotMatch(tree,/addDescendants|CLASS_EVOLUTION\[id\]/);
+});
+test('armas sugeridas respeitam a classe e itens visuais ficam fora das seleções',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/Wizard:\['Cajado','Cajado 2M'\]/);
+  assert.match(m,/function isVisualItem/);
+  assert.match(m,/recommendedWeaponSubtypes\(classId\)\.includes\(item\.subtipo\)/);
+  assert.match(m,/!isVisualItem\(x\)/);
+});
+test('logo exibe MYN por extenso e ícones de classe têm tamanho compacto',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  const logo=await readFile(new URL('../public/myn-logo.svg',import.meta.url),'utf8');
+  const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');
+  assert.match(logo,/>MYN<\/text>/);
+  assert.match(m,/alt="Logotipo MYN"/);
+  assert.match(c,/\.character-class-icon\{width:34px;height:34px/);
 });
 
 test('pesquisa de itens abre detalhes com monstros e mapas de drop catalogados',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');assert.ok(m.includes('function openItemInfo'));assert.ok(m.includes('data-item-info'));assert.ok(m.includes('sources.drops'));assert.ok(m.includes('drop-maps'));assert.ok(c.includes('.item-modal-backdrop'));});
