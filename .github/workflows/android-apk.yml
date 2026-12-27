@@ -17,6 +17,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validar acesso de leitura ao catálogo do extrator
+        if: ${{ hashFiles('data/catalog/classes.json') == '' }}
+        env:
+          CATALOG_TOKEN: ${{ secrets.MYN_EXTRACTOR_READ_TOKEN }}
+        run: |
+          if [ -z "$CATALOG_TOKEN" ]; then
+            echo "Configure o segredo MYN_EXTRACTOR_READ_TOKEN com permissão Actions: read no repositório maylonmyn/MyN-Extractor."
+            exit 1
+          fi
       - name: Baixar catálogo oficial auditado (uma única vez)
         if: ${{ hashFiles('data/catalog/classes.json') == '' }}
         uses: actions/download-artifact@v4
@@ -24,7 +33,7 @@ jobs:
           name: myn-wiki-extraction
           repository: maylonmyn/MyN-Extractor
           run-id: 52051202480
-          github-token: ${{ github.token }}
+          github-token: ${{ secrets.MYN_EXTRACTOR_READ_TOKEN }}
           path: .catalog-import
       - name: Versionar catálogo oficial nesta branch
         if: ${{ hashFiles('data/catalog/classes.json') == '' }}
