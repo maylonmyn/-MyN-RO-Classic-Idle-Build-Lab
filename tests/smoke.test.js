@@ -74,7 +74,7 @@ test('árvore filtra pela classe e valida pré-requisitos',async()=>{
   assert.match(m,/skill-class-tabs/);
   assert.match(m,/skill-tree-title/);
   assert.match(m,/addAncestors/);
-  assert.match(m,/Pré-requisito não atendido/);
+  assert.match(m,/Deseja distribuir automaticamente os pontos/);
   assert.match(m,/data-skill-level/);
 });
 test('catálogo de itens filtra classe e permite planejar itens',async()=>{
