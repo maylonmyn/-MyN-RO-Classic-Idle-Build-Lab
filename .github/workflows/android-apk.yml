@@ -77,6 +77,31 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
+      - name: Assinar APK com chave persistente (quando os segredos estiverem configurados)
+        id: sign
+        if: ${{ secrets.MYN_ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MYN_ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.MYN_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.MYN_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.MYN_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "A chave foi fornecida, mas faltam segredos obrigatórios de assinatura."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/myn-builds-release.jks"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
+            --ks "$RUNNER_TEMP/myn-builds-release.jks" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out android/app/build/outputs/apk/debug/app-release.apk \
+            android/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify android/app/build/outputs/apk/debug/app-release.apk
+          cp android/app/build/outputs/apk/debug/app-release.apk android/app/build/outputs/apk/debug/app-debug.apk
+          echo "signed=true" >> "$GITHUB_OUTPUT"
       - name: Rename APK with release version
         id: version
         env:
@@ -84,7 +109,7 @@ jobs:
         run: |
           LAST_PATCH=$(gh release list --limit 100 --json tagName --jq '[.[].tagName | select(test("^v0\\.2\\.[0-9]+$")) | capture("^v0\\.2\\.(?<n>[0-9]+)$").n | tonumber] | max // 0')
           VERSION="0.2.$((LAST_PATCH + 1))"
-          APK="MyN-Builds-${VERSION}-debug.apk"
+          APK="MyN-Builds-${VERSION}.apk"
           cp android/app/build/outputs/apk/debug/app-debug.apk "$APK"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "apk=$APK" >> "$GITHUB_OUTPUT"
@@ -100,6 +125,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
           APK: ${{ steps.version.outputs.apk }}
+          SIGNED: ${{ steps.sign.outputs.signed }}
         run: |
           TAG="v${VERSION}"
           gh release create "$TAG" "$APK#MyN Builds Android APK" \
@@ -109,6 +135,6 @@ jobs:
           Commit: ${GITHUB_SHA}
 
           Testes automatizados e compilação concluídos antes da publicação.
-          Tipo: APK debug para testes; ainda não é uma versão assinada para distribuição na Play Store." \
+          Tipo: $([ "$SIGNED" = "true" ] && echo "APK assinado com a chave persistente configurada no GitHub." || echo "APK debug; configure os quatro segredos MYN_ANDROID_* para assinatura persistente em futuras atualizações.")" \
             --target "${GITHUB_SHA}" \
             --latest
