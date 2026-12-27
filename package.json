@@ -1,16 +1,6 @@
 {
-  "name": "myn-builds-renew",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "description": "Gerenciador de builds para Ragnarok Online Classic Idle",
-  "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0",
-    "test": "node --test"
-  },
-  "devDependencies": {
-    "vite": "^6.4.1"
-  }
+  "name":"myn-builds-renew","version":"0.2.0","private":true,"type":"module",
+  "scripts":{"dev":"vite --host 0.0.0.0","build":"vite build","preview":"vite preview --host 0.0.0.0","test":"node --test"},
+  "dependencies":{"@capacitor/android":"^7.4.3","@capacitor/core":"^7.4.3"},
+  "devDependencies":{"@capacitor/cli":"^7.4.3","vite":"^6.4.1"}
 }
