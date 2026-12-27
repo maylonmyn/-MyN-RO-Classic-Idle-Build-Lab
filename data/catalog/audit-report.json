@@ -1,0 +1,342 @@
+{
+  "auditedAt": "2026-12-27T03:34:02.724Z",
+  "source": "https://roclassicidle.com.br/wiki/",
+  "contentVersion": 289,
+  "manifestRevision": "9d7ae0d4ca",
+  "catalogFiles": 12,
+  "imageReferences": 1182,
+  "checksPassed": 63,
+  "checksFailed": 0,
+  "warnings": [
+    {
+      "name": "manifest count mismatch: sistemas",
+      "manifest": 27,
+      "actual": 30,
+      "note": "All editorial system records are retained; no records were discarded."
+    },
+    {
+      "name": "motor snapshot has broader internal coverage",
+      "extraItems": 696,
+      "extraSkills": 21,
+      "note": "Kept as separate official engine data; not silently merged into the user-facing Wiki catalog."
+    }
+  ],
+  "errors": [],
+  "checks": [
+    {
+      "name": "builds: schema v1",
+      "passed": true,
+      "detail": "v=1"
+    },
+    {
+      "name": "builds: same content version",
+      "passed": true,
+      "detail": "manifest=289, file=289"
+    },
+    {
+      "name": "classes: schema v1",
+      "passed": true,
+      "detail": "v=1"
+    },
+    {
+      "name": "classes: same content version",
+      "passed": true,
+      "detail": "manifest=289, file=289"
+    },
+    {
+      "name": "comunidade: schema v1",
+      "passed": true,
+      "detail": "v=1"
+    },
+    {
+      "name": "comunidade: same content version",
+      "passed": true,
+      "detail": "manifest=289, file=289"
+    },
+    {
+      "name": "editorial: schema v1",
+      "passed": true,
+      "detail": "v=1"
+    },
+    {
+      "name": "editorial: same content version",
+      "passed": true,
+      "detail": "manifest=289, file=289"
+    },
+    {
+      "name": "indice: schema v1",
+      "passed": true,
+      "detail": "v=1"
+    },
+    {
+      "name": "indice: same content version",
+      "passed": true,
+      "detail": "manifest=289, file=289"
+    },
+    {
+      "name": "itens: schema v1",
+      "passed": true,
+      "detail": "v=1"
+    },
+    {
+      "name": "itens: same content version",
+      "passed": true,
+      "detail": "manifest=289, file=289"
+    },
+    {
+      "name": "mapas: schema v1",
+      "passed": true,
+      "detail": "v=1"
+    },
+    {
+      "name": "mapas: same content version",
+      "passed": true,
+      "detail": "manifest=289, file=289"
+    },
+    {
+      "name": "monstros: schema v1",
+      "passed": true,
+      "detail": "v=1"
+    },
+    {
+      "name": "monstros: same content version",
+      "passed": true,
+      "detail": "manifest=289, file=289"
+    },
+    {
+      "name": "montagens: schema v1",
+      "passed": true,
+      "detail": "v=1"
+    },
+    {
+      "name": "montagens: same content version",
+      "passed": true,
+      "detail": "manifest=289, file=289"
+    },
+    {
+      "name": "patch-notes: schema v1",
+      "passed": true,
+      "detail": "v=1"
+    },
+    {
+      "name": "patch-notes: same content version",
+      "passed": true,
+      "detail": "manifest=289, file=289"
+    },
+    {
+      "name": "skills: schema v1",
+      "passed": true,
+      "detail": "v=1"
+    },
+    {
+      "name": "skills: same content version",
+      "passed": true,
+      "detail": "manifest=289, file=289"
+    },
+    {
+      "name": "tabelas: schema v1",
+      "passed": true,
+      "detail": "v=1"
+    },
+    {
+      "name": "tabelas: same content version",
+      "passed": true,
+      "detail": "manifest=289, file=289"
+    },
+    {
+      "name": "monstros: manifest count",
+      "passed": true,
+      "detail": "manifest=457, actual=457"
+    },
+    {
+      "name": "itens: manifest count",
+      "passed": true,
+      "detail": "manifest=1825, actual=1825"
+    },
+    {
+      "name": "mapas: manifest count",
+      "passed": true,
+      "detail": "manifest=287, actual=287"
+    },
+    {
+      "name": "skills: manifest count",
+      "passed": true,
+      "detail": "manifest=539, actual=539"
+    },
+    {
+      "name": "classes: manifest count",
+      "passed": true,
+      "detail": "manifest=46, actual=46"
+    },
+    {
+      "name": "builds: manifest count",
+      "passed": true,
+      "detail": "manifest=33, actual=33"
+    },
+    {
+      "name": "montagens: manifest count",
+      "passed": true,
+      "detail": "manifest=99, actual=99"
+    },
+    {
+      "name": "patch-notes: manifest count",
+      "passed": true,
+      "detail": "manifest=6, actual=6"
+    },
+    {
+      "name": "editorial.guias: array",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "editorial.faq: array",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "editorial.sistemas: array",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "editorial.novidades: array",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "editorial.glossario: array",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "comunidade count (classes with level-40 sample)",
+      "passed": true,
+      "detail": "manifest=45, sampled=45, rows=46"
+    },
+    {
+      "name": "monstros: unique id",
+      "passed": true,
+      "detail": "rows=457, populated=457, unique=457"
+    },
+    {
+      "name": "itens: unique id",
+      "passed": true,
+      "detail": "rows=1825, populated=1825, unique=1825"
+    },
+    {
+      "name": "mapas: unique id",
+      "passed": true,
+      "detail": "rows=287, populated=287, unique=287"
+    },
+    {
+      "name": "skills: unique id",
+      "passed": true,
+      "detail": "rows=539, populated=539, unique=539"
+    },
+    {
+      "name": "classes: unique id",
+      "passed": true,
+      "detail": "rows=46, populated=46, unique=46"
+    },
+    {
+      "name": "builds: unique id",
+      "passed": true,
+      "detail": "rows=33, populated=33, unique=33"
+    },
+    {
+      "name": "patch-notes: unique slug",
+      "passed": true,
+      "detail": "rows=6, populated=6, unique=6"
+    },
+    {
+      "name": "editorial: unique id",
+      "passed": true,
+      "detail": "rows=18, populated=18, unique=18"
+    },
+    {
+      "name": "editorial: unique id",
+      "passed": true,
+      "detail": "rows=44, populated=44, unique=44"
+    },
+    {
+      "name": "editorial: unique id",
+      "passed": true,
+      "detail": "rows=30, populated=30, unique=30"
+    },
+    {
+      "name": "editorial: unique id",
+      "passed": true,
+      "detail": "rows=57, populated=57, unique=57"
+    },
+    {
+      "name": "comunidade: unique id",
+      "passed": true,
+      "detail": "rows=46, populated=46, unique=46"
+    },
+    {
+      "name": "index composite keys unique",
+      "passed": true,
+      "detail": "entries=3533, unique=3533"
+    },
+    {
+      "name": "cross-catalog references",
+      "passed": true,
+      "detail": "invalid references=0"
+    },
+    {
+      "name": "all manifest catalog types downloaded",
+      "passed": true,
+      "detail": "manifest types=12, failed="
+    },
+    {
+      "name": "official motor package complete",
+      "passed": true,
+      "detail": "{\"status\":\"downloaded\",\"contentVersion\":289,\"revision\":\"e3cd16511e\",\"stamp\":\"support/motor.json\",\"codigo\":{\"status\":\"downloaded\",\"file\":\"support/motor.js\",\"bytes\":1335629,\"sha256\":\"362537907598cc39f24c2cf711ef97ef05dd31a05f41be1854dfc5479983d07d\",\"contentType\":\"text/javascript\"},\"dados\":{\"status\":\"downloaded\",\"file\":\"support/motor-dados.json\",\"bytes\":8020911,\"sha256\":\"68c634df595b0b4f98beccbdb7d19d022666c808ed062062d0034a29dc9da8c3\",\"itemRows\":2521,\"skillRows\":560,\"monsterRows\":457}}"
+    },
+    {
+      "name": "support files bytes and SHA-256 verified",
+      "passed": true,
+      "detail": "checked=4, errors=0"
+    },
+    {
+      "name": "motor data schema/version",
+      "passed": true,
+      "detail": "v=1, contentVersion=289, snapshotVersion=1"
+    },
+    {
+      "name": "Wiki items covered by motor snapshot",
+      "passed": true,
+      "detail": "wiki=1825, motor=2521, missing=0"
+    },
+    {
+      "name": "Wiki skills covered by motor snapshot",
+      "passed": true,
+      "detail": "wiki=539, motor=560, missing=0"
+    },
+    {
+      "name": "Wiki monsters covered by motor snapshot",
+      "passed": true,
+      "detail": "wiki=457, motor=457, missing=0"
+    },
+    {
+      "name": "example characters schema/version",
+      "passed": true,
+      "detail": "characters=4, contentVersion=289"
+    },
+    {
+      "name": "all referenced images downloaded",
+      "passed": true,
+      "detail": "referenced=1182, downloaded=1182, failed=0"
+    },
+    {
+      "name": "all image paths within official allowlist",
+      "passed": true,
+      "detail": "rejected=0"
+    },
+    {
+      "name": "asset bytes and SHA-256 verified",
+      "passed": true,
+      "detail": "checked=1182, errors=0"
+    }
+  ]
+}
