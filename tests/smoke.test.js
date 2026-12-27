@@ -365,7 +365,7 @@ test('workflow define metadados Android antes da compilação e publica versão 
   assert.ok(w.includes('steps.apk.outputs.apk'));
 });
 
-test('aba Melhorei registra evolução, renascimento e histórico sem apagar etapa anterior',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('data-tab="update"'));assert.ok(m.includes('function renderProgressUpdate'));assert.ok(m.includes('progressHistory'));assert.ok(m.includes("target==='Novice_High'"));assert.ok(m.includes("live.skills={}"));});
+test('aba Melhorei registra evolução, renascimento e histórico sem apagar etapa anterior',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('data-tab="update"'));assert.ok(m.includes('function renderProgressUpdate'));assert.ok(m.includes('progressHistory'));assert.ok(m.includes("function isRebirthTransition(from,to)"));assert.ok(m.includes("live.skills={}"));});
 test('distribuição automática de pré-requisitos pergunta e respeita orçamento total',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('Deseja distribuir automaticamente os pontos'));assert.ok(m.includes('skillSpent(current)+addCost>total'));assert.ok(m.includes('skillPointsTotal'));});
 test('mudança de classe só segue caminhos oficiais catalogados',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('CLASS_EVOLUTION[oldClass]||[]).includes(target)'));});
 
