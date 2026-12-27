@@ -139,3 +139,30 @@ test('não usa ícone substituto e lista classes cujos arquivos de imagem faltam
   const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');
   assert.match(c,/\.missing-class-icons/);
 });
+
+
+test('atributos começam vazios e aceitam entrada numérica direta',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/base:null,bonus:null/);
+  assert.match(m,/value="\$\{c\.attributes\?\.\[a\]\?\.base\?\?''\}"/);
+  assert.match(m,/inp\.value\.trim\(\)===''\?null:Number\(inp\.value\)/);
+});
+test('busca de itens ignora maiúsculas, minúsculas e acentos',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/function normalizeText\(v\).*toLowerCase\(\)/);
+  assert.match(m,/normalizeText\(x\.nome\+' '\+x\.subtipo/);
+});
+test('aba BOT usa rotas, monstros, níveis e dicas do catálogo oficial',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/data-tab="bot"/);
+  assert.match(m,/function buildContext/);
+  assert.match(m,/alvosNomes/);
+  assert.match(m,/Configurações e cuidados do BOT/);
+  assert.match(m,/O aplicativo não executa ações no jogo/);
+});
+test('equipamentos sugeridos são opcionais e podem ser cancelados',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/Ver \$\{suggestedItems\.length\} sugestão/);
+  assert.match(m,/cancel-suggestions/);
+  assert.match(m,/data-suggest-item/);
+});
