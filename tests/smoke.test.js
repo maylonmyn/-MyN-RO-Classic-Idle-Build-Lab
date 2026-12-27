@@ -1,1 +1,24 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {CLASSES,CATALOG_META} from '../src/catalog.js';\ntest('catálogo oficial contém 46 classes',()=>{assert.equal(CLASSES.length,46);assert.equal(CATALOG_META.contentVersion,289);assert.ok(CLASSES.some(x=>x.nome==='Atirador de Elite'))});\ntest('aplicativo pt-BR e telas principais',async()=>{const h=await readFile(new URL('../index.html',import.meta.url),'utf8'),m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.match(h,/lang="pt-BR"/);for(const s of ['function home','function create','function detail'])assert.ok(m.includes(s))});\ntest('paleta aprovada',async()=>{const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');for(const x of ['#77718A','#A69DB5','#D5CFD9','#34323D','#E9E6E2'])assert.ok(c.includes(x))});\ntest('não inventa cálculo de jogo',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.match(m,/cálculos de pontos serão ativados com as regras oficiais/)})
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {CLASSES,CATALOG_META} from '../src/catalog.js';
+
+test('catálogo oficial contém 46 classes',()=>{
+  assert.equal(CLASSES.length,46);
+  assert.equal(CATALOG_META.contentVersion,289);
+  assert.ok(CLASSES.some(x=>x.nome==='Atirador de Elite'));
+});
+test('aplicativo pt-BR e telas principais',async()=>{
+  const h=await readFile(new URL('../index.html',import.meta.url),'utf8');
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(h,/lang="pt-BR"/);
+  for(const s of ['function home','function create','function detail']) assert.ok(m.includes(s));
+});
+test('paleta aprovada',async()=>{
+  const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');
+  for(const x of ['#77718A','#A69DB5','#D5CFD9','#34323D','#E9E6E2']) assert.ok(c.includes(x));
+});
+test('não inventa cálculo de jogo',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/cálculos de pontos serão ativados com as regras oficiais/);
+});
