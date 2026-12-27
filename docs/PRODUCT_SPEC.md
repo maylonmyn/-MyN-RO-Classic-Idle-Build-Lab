@@ -111,3 +111,18 @@ Tentar reconhecer, quando visíveis e legíveis na imagem:
 - Nenhuma captura pode salvar silenciosamente valores não confirmados.
 
 A implementação deve usar apenas o catálogo oficial auditado para validar classes, habilidades, itens e relações do jogo. O OCR pode ler texto visível na imagem, mas não pode usar fontes externas para inventar ou completar dados ausentes.
+
+
+## Identificação e agrupamento por conta
+
+No cadastro de personagem, incluir o campo **ID da conta** para identificar a conta à qual aquele personagem pertence.
+
+- O ID da conta é um identificador textual informado pelo usuário; nunca solicitar nem armazenar senha da conta do jogo.
+- O campo pode ficar vazio para quem não quiser informar o identificador.
+- Vários personagens podem compartilhar o mesmo ID de conta.
+- A lista inicial deve exibir a conta associada ao personagem e permitir agrupar/filtrar personagens por conta.
+- Ao criar outro personagem, permitir selecionar um ID de conta já usado ou informar um novo.
+- A edição do ID de conta deve atualizar o vínculo do personagem sem apagar atributos, habilidades, equipamentos ou outros dados.
+- IDs iguais devem ser tratados como a mesma conta dentro do armazenamento local do aplicativo; não mesclar personagens.
+- O backup e a restauração devem preservar os vínculos entre personagens e contas.
+- Não presumir que o ID da conta seja único globalmente entre servidores; é apenas uma etiqueta local de organização.
