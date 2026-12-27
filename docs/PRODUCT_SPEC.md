@@ -126,3 +126,15 @@ No cadastro de personagem, incluir o campo **ID da conta** para identificar a co
 - IDs iguais devem ser tratados como a mesma conta dentro do armazenamento local do aplicativo; não mesclar personagens.
 - O backup e a restauração devem preservar os vínculos entre personagens e contas.
 - Não presumir que o ID da conta seja único globalmente entre servidores; é apenas uma etiqueta local de organização.
+
+
+## Correção obrigatória: habilidades filtradas pela classe selecionada
+
+O personagem deve usar seu identificador oficial de classe como filtro obrigatório da árvore de habilidades. Exemplo: ao escolher **Bruxo** (classe `Wizard`), a tela não pode exibir a lista geral de 539 habilidades.
+
+- Filtrar a lista pela relação oficial habilidade-classe, incluindo evoluções/linhas de classe apenas quando a Wiki confirmar a relação.
+- Validar novamente no momento de adicionar/importar uma habilidade; esconder uma opção na interface não basta.
+- Skills incompatíveis devem ser rejeitadas com explicação, inclusive as extraídas por OCR.
+- Se os dados de vínculo ou pré-requisitos ainda não estiverem carregados/validados, mostrar estado explícito de indisponibilidade para a classe selecionada; não mostrar lista geral como se fosse filtrada.
+- Testes obrigatórios para Bruxo (`Wizard`) e para outras classes, incluindo tentativa de inserir uma habilidade incompatível.
+- Critério de aceite: nenhuma habilidade fora da classe pode aparecer como opção selecionável ou ser salva na ficha.
