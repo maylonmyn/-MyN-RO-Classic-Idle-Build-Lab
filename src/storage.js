@@ -38,3 +38,9 @@ export async function saveSharedCharacters(characters) {
   });
   return { supported: true, saved: true };
 }
+
+export async function requestSharedStorageAccess() {
+  if (!Capacitor.isNativePlatform()) return { supported: false, granted: false };
+  const status = await Filesystem.requestPermissions();
+  return { supported: true, granted: status.publicStorage === 'granted' };
+}
