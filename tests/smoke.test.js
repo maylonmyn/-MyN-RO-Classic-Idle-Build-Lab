@@ -214,3 +214,29 @@ test('BOT considera a build escolhida, níveis, atributos e habilidades registra
   assert.match(m,/plannedGear/);
   assert.match(m,/c\.activeBuild/);
 });
+
+test('armazenamento compartilhado fica fora do localStorage e usa Documentos',async()=>{
+  const s=await readFile(new URL('../src/storage.js',import.meta.url),'utf8');
+  assert.match(s,/Directory\.Documents/);
+  assert.match(s,/MyN Builds\/characters\.json/);
+  assert.match(s,/Filesystem\.writeFile/);
+  assert.match(s,/Filesystem\.readFile/);
+  assert.match(s,/requestPermissions/);
+});
+test('OCR permite câmera, galeria e revisão antes de aplicar dados',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/capture="environment"/);
+  assert.match(m,/id="ocr-gallery"/);
+  assert.match(m,/createWorker\('por\+eng'/);
+  assert.match(m,/showOcrReview/);
+  assert.match(m,/ocr-reparse/);
+  assert.match(m,/ocr-apply/);
+  assert.match(m,/Aplicar os dados revisados/);
+});
+test('comparador apresenta diferenças somente dos atributos publicados',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/function compareEquipment/);
+  assert.match(m,/data-current-slot/);
+  assert.match(m,/Comparação publicada · atual × planejado/);
+  assert.match(m,/não estima dano final/);
+});
