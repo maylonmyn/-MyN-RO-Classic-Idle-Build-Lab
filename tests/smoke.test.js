@@ -132,7 +132,7 @@ test('alerta de conta e retrato de classe têm estilo visível e responsivo',asy
 test('não usa ícone substituto e lista classes cujos arquivos de imagem faltam',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   assert.match(m,/onerror="this\.remove\(\)"/);
-  assert.match(m,/function auditClassIcons\(chars\)/);
+  assert.match(m,/function auditClassIcons\(\)/);
   assert.match(m,/Ícones de classe não encontrados/);
   assert.match(m,/\/assets\/classes\//);
   assert.doesNotMatch(m,/class-icon-fallback/);
