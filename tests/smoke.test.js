@@ -306,3 +306,14 @@ test('avaliação não aplica atributos ou habilidades automaticamente',async()=
   assert.match(m,/Pré-requisitos oficiais/);
   assert.match(m,/all\[i\]\.plannedItems\.push\(id\)/);
 });
+
+test('ícones de itens e habilidades usam logo MyN como fallback',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  const css=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');
+  assert.match(m,/function visualImage\(/);
+  assert.match(m,/\?raw:\s*'\/myn-logo\.svg'/);
+  assert.match(m,/this\.src='\/myn-logo\.svg'/);
+  assert.match(m,/visualImage\(skill,node\.nome\)/);
+  assert.match(m,/visualImage\(x,x\.nome\)/);
+  assert.match(css,/\.catalog-icon/);
+});
