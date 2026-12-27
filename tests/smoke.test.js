@@ -353,3 +353,13 @@ test('pesquisa de itens abre detalhes com monstros e mapas de drop catalogados',
 test('ícones oficiais de habilidades usam o diretório local empacotado',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes("replace(/^\\/ragidle\\/skills\\//,'/assets/skills/')"));});
 
 test('imagem oficial de monstro ausente fica identificada sem sprite inventado',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('Imagem oficial não localizada'));assert.ok(m.includes('drop-monster-placeholder'));});
+
+
+test('workflow define metadados Android antes da compilação e publica versão distinta',async()=>{
+  const w=await readFile(new URL('../.github/workflows/android-apk.yml',import.meta.url),'utf8');
+  assert.ok(w.includes('Definir versão do APK e do Android'));
+  assert.ok(w.indexOf('Definir versão do APK e do Android')<w.indexOf('Build debug APK'));
+  assert.ok(w.includes('versionCode'));
+  assert.ok(w.includes('versionName'));
+  assert.ok(w.includes('steps.apk.outputs.apk'));
+});
