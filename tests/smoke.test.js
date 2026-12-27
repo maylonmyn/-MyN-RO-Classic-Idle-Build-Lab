@@ -363,7 +363,7 @@ test('pontos informados no cabeçalho representam saldo disponível e são debit
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   assert.match(m,/header-skill-points/);
   assert.match(m,/if\(addCost>total\)/);assert.match(m,/latest=read\(\)\.find\(x=>x\.id===c\.id\)\|\|c/);
-  assert.match(m,/skillPointsTotal=Math\.max\(0,total-addCost\+Math\.max\(0,old-value\)\)/);
+  assert.match(m,/skillPointsAvailable=Math\.max\(0,total-addCost\+Math\.max\(0,old-value\)\)/);
 });
 test('migra orçamento legado para saldo disponível sem conceder pontos duplicados',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
