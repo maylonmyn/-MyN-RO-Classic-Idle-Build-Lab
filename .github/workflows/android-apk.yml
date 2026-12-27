@@ -12,6 +12,7 @@ concurrency:
 env:
   ANDROID_HOME: /usr/local/lib/android/sdk
   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+  KEYSTORE_CONFIGURED: ${{ secrets.MYN_ANDROID_KEYSTORE_BASE64 != '' }}
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
@@ -79,7 +80,7 @@ jobs:
         run: ./gradlew assembleDebug
       - name: Assinar APK com chave persistente (quando os segredos estiverem configurados)
         id: sign
-        if: ${{ secrets.MYN_ANDROID_KEYSTORE_BASE64 != '' }}
+        if: ${{ env.KEYSTORE_CONFIGURED == 'true' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.MYN_ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.MYN_ANDROID_KEYSTORE_PASSWORD }}
