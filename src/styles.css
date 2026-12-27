@@ -94,3 +94,6 @@
 .skill-level input{width:52px;height:34px;border:1px solid #817A9645;border-radius:9px;background:#2B2934;color:#E5E1E8;text-align:center;font-size:12px}
 #export-character-image{flex:1}
 @media(prefers-reduced-motion:reduce){.nick-marquee h2{animation:none}}
+
+
+.numeric-loupe{position:fixed;z-index:9999;display:grid;gap:3px;padding:9px 14px;border:1px solid #817A96;border-radius:12px;background:#211F28;box-shadow:0 8px 24px #0008;pointer-events:none;text-align:center;color:#E5E1E8}.numeric-loupe[hidden]{display:none}.numeric-loupe-label{font-size:8px;letter-spacing:.12em;color:#AAA1BA;font-weight:700}.numeric-loupe strong{font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums;min-height:35px;overflow-wrap:anywhere}
