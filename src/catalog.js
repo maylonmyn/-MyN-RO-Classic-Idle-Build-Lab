@@ -1,10 +1,19 @@
-// Classes from the audited official RO Classic Idle Wiki catalog, contentVersion 289, revision 9d7ae0d4ca (2026-12-25).
-export const CLASSES = [
-['Novice','Aprendiz'],['Swordman','Espadachim'],['Mage','Mago'],['Archer','Arqueiro'],['Acolyte','Noviço'],['Merchant','Mercador'],['Thief','Gatuno'],['Knight','Cavaleiro'],['Priest','Sacerdote'],['Wizard','Bruxo'],['Blacksmith','Ferreiro'],['Hunter','Caçador'],['Assassin','Assassino'],['Crusader','Templário'],['Monk','Monge'],['Sage','Sábio'],['Rogue','Arruaceiro'],['Alchemist','Alquimista'],['Bard','Bardo'],['Dancer','Odalisca'],['Supernovice','Super Aprendiz'],['Gunslinger','Justiceiro'],['Ninja','Ninja'],['Taekwon','Taekwon'],['Novice_High','Aprendiz T'],['Swordman_High','Espadachim T'],['Mage_High','Mago T'],['Archer_High','Arqueiro T'],['Acolyte_High','Noviço T'],['Merchant_High','Mercador T'],['Thief_High','Gatuno T'],['Lord_Knight','Lorde'],['High_Priest','Sumo Sacerdote'],['High_Wizard','Arquimago'],['Whitesmith','Mestre-Ferreiro'],['Sniper','Atirador de Elite'],['Assassin_Cross','Algoz'],['Paladin','Paladino'],['Champion','Mestre'],['Professor','Professor'],['Stalker','Desordeiro'],['Creator','Criador'],['Clown','Menestrel'],['Gypsy','Cigana'],['Star_Gladiator','Mestre Taekwon'],['Soul_Linker','Espiritualista']
-].map(([id,nome])=>({id,nome}));
-export const CATALOG_META={source:'Wiki oficial RO Classic Idle',contentVersion:289,revision:'9d7ae0d4ca',classes:46,otherDataStatus:'Aguardando incorporação validada'};
+// Dados carregados exclusivamente do catálogo oficial da Wiki, extraído e auditado.
+import classesData from '../data/catalog/classes.json';
+import skillsData from '../data/catalog/skills.json';
+import itemsData from '../data/catalog/itens.json';
 
-// Build marker: CI validates the source catalog and app bundle before packaging Android.
-
-// Caminhos de evolução extraídos do campo oficial classes[].para (catálogo auditado, revisão 9d7ae0d4ca).
-export const CLASS_EVOLUTION = {"Novice":["Acolyte","Archer","Gunslinger","Mage","Merchant","Ninja","Supernovice","Swordman","Taekwon","Thief"],"Swordman":["Crusader","Knight"],"Mage":["Sage","Wizard"],"Archer":["Bard","Dancer","Hunter"],"Acolyte":["Monk","Priest"],"Merchant":["Alchemist","Blacksmith"],"Thief":["Assassin","Rogue"],"Knight":["Novice_High"],"Priest":["Novice_High"],"Wizard":["Novice_High"],"Blacksmith":["Novice_High"],"Hunter":["Novice_High"],"Assassin":["Novice_High"],"Crusader":["Novice_High"],"Monk":["Novice_High"],"Sage":["Novice_High"],"Rogue":["Novice_High"],"Alchemist":["Novice_High"],"Bard":["Novice_High"],"Dancer":["Novice_High"],"Taekwon":["Soul_Linker","Star_Gladiator"],"Novice_High":["Acolyte_High","Archer_High","Mage_High","Merchant_High","Swordman_High","Thief_High"],"Swordman_High":["Lord_Knight","Paladin"],"Mage_High":["High_Wizard","Professor"],"Archer_High":["Clown","Gypsy","Sniper"],"Acolyte_High":["Champion","High_Priest"],"Merchant_High":["Creator","Whitesmith"],"Thief_High":["Assassin_Cross","Stalker"]};
+export const CLASSES = classesData.classes.map(({id,nome})=>({id,nome}));
+export const CLASS_DATA = Object.fromEntries(classesData.classes.map(c=>[c.id,c]));
+export const CLASS_EVOLUTION = Object.fromEntries(classesData.classes.map(c=>[c.id,c.para||[]]));
+export const SKILLS = skillsData.skills;
+export const ITEMS = itemsData.itens;
+export const CATALOG_META = {
+  source:'Wiki oficial RO Classic Idle',
+  contentVersion:classesData.conteudoVersion,
+  revision:classesData.rev,
+  classes:classesData.classes.length,
+  skills:skillsData.skills.length,
+  items:itemsData.itens.length,
+  otherDataStatus:'Catálogo oficial auditado e integrado'
+};
