@@ -285,6 +285,9 @@ test('aba Build sugerida avalia ficha, requisitos e melhorias com dados oficiais
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   assert.match(m,/data-tab="builds"/);
   assert.match(m,/function renderSuggestedBuild/);
+  assert.match(m,/const evaluateBuild=/);
+  assert.match(m,/rankedBuilds=classBuilds\.map\(evaluateBuild\)/);
+  assert.match(m,/Maior aderência à ficha/);
   assert.match(m,/AVALIAÇÃO COMPLETA DO PERSONAGEM/);
   assert.match(m,/aderência à etapa publicada/i);
   assert.match(m,/Pré-requisitos oficiais/);
