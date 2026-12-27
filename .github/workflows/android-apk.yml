@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [myn-builds-renew]
-    paths: ['src/**','public/**','index.html','package.json','capacitor.config.json','.gitignore','.github/workflows/android-apk.yml']
+    paths: ['src/**','public/**','index.html','package.json','capacitor.config.json','.github/workflows/android-apk.yml']
 permissions:
   contents: read
 jobs:
@@ -19,6 +19,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools,platforms;android-35,build-tools;35.0.0'
       - run: npm install
       - run: npm test
       - run: npm run build
