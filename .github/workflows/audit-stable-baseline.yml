@@ -71,11 +71,20 @@ jobs:
             adb shell screencap -p /sdcard/baseline-home.png
             adb pull /sdcard/baseline-home.png baseline-home.png
             adb shell wm size 360x800
-            for x in 36 108 180 252 324; do
-              adb shell input tap "$x" 770
-              sleep 3
-              adb shell screencap -p /sdcard/baseline-nav-$x.png
-              adb pull /sdcard/baseline-nav-$x.png "baseline-nav-$x.png"
+            # A navegação da base estável é uma faixa horizontal no topo, não uma barra inferior.
+            for x in 50 165 280; do
+              adb shell input tap "$x" 125
+              sleep 2
+              adb shell screencap -p "/sdcard/baseline-nav-first-$x.png"
+              adb pull "/sdcard/baseline-nav-first-$x.png" "baseline-nav-first-$x.png"
+            done
+            adb shell input swipe 320 125 40 125 350
+            sleep 1
+            for x in 70 190 300; do
+              adb shell input tap "$x" 125
+              sleep 2
+              adb shell screencap -p "/sdcard/baseline-nav-next-$x.png"
+              adb pull "/sdcard/baseline-nav-next-$x.png" "baseline-nav-next-$x.png"
             done
             adb logcat -d -v time > baseline-logcat-after-taps.txt
             adb shell dumpsys activity activities > baseline-activities.txt
