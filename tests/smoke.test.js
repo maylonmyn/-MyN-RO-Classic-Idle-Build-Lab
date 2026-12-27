@@ -56,7 +56,7 @@ test('cadastro de classe possui busca incremental',async()=>{
 
 test('grafo de evolução usa apenas classes oficiais e transições publicadas',()=>{
   const source=readFile(new URL('../src/catalog.js',import.meta.url),'utf8');
-  return source.then(s=>{assert.match(s,/CLASS_EVOLUTION/);assert.match(s,/'Novice'/);assert.match(s,/'Lord_Knight'/);});
+  return source.then(s=>{assert.match(s,/CLASS_EVOLUTION/);assert.match(s,/\"Novice\"/);assert.match(s,/\"Lord_Knight\"/);});
 });
 test('ficha oferece planejamento de evolução sem trocar a classe atual',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
