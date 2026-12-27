@@ -177,3 +177,21 @@ test('personagens podem ser exportados e restaurados por backup JSON',async()=>{
   assert.match(m,/O backup contém personagem incompleto ou inválido/);
   assert.match(m,/Os dados atuais deste aparelho serão substituídos/);
 });
+
+test('builds exibem progressão por fase, equipamentos e cartas do catálogo',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/RECOMENDAÇÕES POR ETAPA/);
+  assert.match(m,/recommended-build/);
+  assert.match(m,/activeBuild/);
+  assert.match(m,/p\.equipamento/);
+  assert.match(m,/p\.cartas/);
+  assert.match(m,/current-phase/);
+  assert.match(m,/resumoFonte/);
+});
+test('recomendações de cartas e equipamentos usam IDs existentes quando disponíveis',()=>{
+  for(const build of BUILDS) for(const phase of build.fases||[]){
+    for(const entry of [...(phase.equipamento||[]),...(phase.cartas||[])]){
+      assert.ok(Number.isFinite(Number(entry.item)),build.nome+' possui item sem ID numérico');
+    }
+  }
+});
