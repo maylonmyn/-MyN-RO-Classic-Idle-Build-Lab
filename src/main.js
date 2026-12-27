@@ -52,7 +52,7 @@ const cardChecks=targetCards.map(g=>({...g,item:ITEMS.find(x=>x.id===Number(g.it
 const total=skillChecks.length+gearChecks.length,done=skillChecks.filter(x=>x.done).length+gearChecks.filter(x=>x.done).length,percent=total?Math.round(done/total*100):null;
 const attrMap=[['FOR','STR','for'],['AGI','AGI','agi'],['VIT','VIT','vit'],['INT','INT','int'],['DES','DEX','des'],['SOR','LUK','sor']];
 const milestones=selected.atributos?.marcos||[],milestone=milestones.filter(x=>Number(x.nivel)<=level).slice(-1)[0]||milestones[0]||selected.atributos?.final||null;
-const attrRows=milestone?attrMap.filter(x=>milestone[x[2]]!==undefined).map(([label,key,k])=>{const current=c.attributes?.[key]?.base==null?null:Number(c.attributes[key].base)+Number(c.attributes[key].bonus||0),target=Number(milestone[k]);return {label,key,current,target,delta:current===null?null:target-current}}):[];
+const attrRows=milestone?attrMap.filter(x=>milestone[x[2]]!==undefined).map(([label,key,k])=>{const current=c.attributes?.[key]?.base==null?null:Number(c.attributes[key].base),target=Number(milestone[k]);return {label,key,current,target,delta:current===null?null:target-current}}):[];
 const improvements=skillChecks.filter(x=>!x.done);
 const missingGear=gearChecks.filter(x=>!x.owned);
 const readyGear=missingGear.filter(x=>x.eligible&&!x.missingClass);
