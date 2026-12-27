@@ -317,3 +317,9 @@ test('ícones de itens e habilidades usam logo MyN como fallback',async()=>{
   assert.match(m,/visualImage\(x,x\.nome\)/);
   assert.match(css,/\.catalog-icon/);
 });
+
+
+test('exportação de ficha em imagem identifica conta e ID do personagem',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.match(m,/function exportCharacterImage/);assert.match(m,/ID do personagem:/);assert.match(m,/export-character-image/);});
+test('ficha centraliza nick, mostra retrato da classe e mantém animação suave',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');assert.match(m,/nick-marquee/);assert.match(m,/character-class-icon/);assert.match(c,/grid-template-columns:repeat\\(4,minmax\\(0,1fr\\)\\)/);assert.match(c,/nick-color-cycle/);assert.match(c,/prefers-reduced-motion/);});
+test('habilidades possuem subabas por linha de classe e contador inline vazio quando zero',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.match(m,/skill-class-tabs/);assert.match(m,/addAncestors/);assert.match(m,/skill-counter/);assert.match(m,/value="'\\+\\(lvl\\|\\|''\\)\\+'"/);});
+test('comparação de atributos da build sugerida ignora bônus',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.match(m,/const current=c\\.attributes\\?\\.\\[key\\]\\?\\.base==null\\?null:Number\\(c\\.attributes\\[key\\]\\.base\\),target/);});
