@@ -80,9 +80,9 @@
 @media(max-width:360px){.tabs{gap:4px}.tab{font-size:9px;padding:7px 2px}}
 .character-title{text-align:center;margin-top:28px}
 .nick-marquee{width:100%;overflow:hidden;white-space:nowrap;margin:10px auto 8px}
-.nick-marquee h2{display:inline-block;max-width:none;margin:0;padding:0 16px;animation:nick-marquee 13s ease-in-out infinite alternate,nick-color-cycle 20s linear infinite}
+.nick-marquee{display:flex;align-items:center;justify-content:center;gap:12px}.nick-marquee h2{display:inline-block;flex:none;width:max-content;max-width:none;margin:0;padding:0 16px;animation:nick-marquee 13s ease-in-out infinite alternate,nick-color-cycle 20s linear infinite}.character-class-icon{width:46px;height:46px;object-fit:contain;flex:none;background:#2B2934;border:1px solid #817A9635;border-radius:10px;padding:3px}
 .character-account{margin:6px 0 0;color:#AAA1BA;font-size:10px;overflow-wrap:anywhere}
-@keyframes nick-marquee{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(0)}}
+@keyframes nick-marquee{0%{transform:translateX(10px)}100%{transform:translateX(-10px)}}
 @keyframes nick-color-cycle{0%{color:#AAA1BA}33%{color:#9BB8D8}66%{color:#B7A8C9}100%{color:#AAA1BA}}
 .skill-class-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
 .skill-class-tab{min-width:0;min-height:38px;padding:8px;border:1px solid #817A9635;border-radius:9px;background:#211F28;color:#B9B4C0;font-size:10px;font-weight:700}
