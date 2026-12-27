@@ -337,3 +337,6 @@ test('lupa acompanha entrada numérica manual em tempo real',async()=>{
   assert.match(c,/\.numeric-loupe/);
   assert.match(c,/pointer-events:none/);
 });
+
+test('pesquisa de itens abre detalhes com monstros e mapas de drop catalogados',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');assert.ok(m.includes('function openItemInfo'));assert.ok(m.includes('data-item-info'));assert.ok(m.includes('fontes.drops'));assert.ok(m.includes('drop-maps'));assert.ok(c.includes('.item-modal-backdrop'));});
+test('ícones oficiais de habilidades usam o diretório local empacotado',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes("replace(/^\\/ragidle\\/skills\\//,'/assets/skills/')"));});
