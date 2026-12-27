@@ -29,3 +29,6 @@
 .missing-class-icons p{margin:7px 0;color:#bdb5c8;font-size:12px;line-height:1.5}
 .missing-class-icons ul{margin:8px 0 0;padding-left:19px;columns:2;column-gap:18px}
 .missing-class-icons li{break-inside:avoid;margin:3px 0;color:#ddd6e5;font-size:12px}
+
+/* Assistente BOT: recomendações de farm baseadas apenas nas rotas catalogadas */
+.bot-panel h3{margin:7px 0 5px;font-size:18px}.bot-section{margin-top:17px;padding-top:13px;border-top:1px solid #817A9630}.bot-section>b{display:block;margin-bottom:8px;font-size:11px;color:#D2CDD8}.bot-tips{margin:8px 0 0;padding-left:18px;color:#C0BBC8;font-size:10px;line-height:1.55}.bot-tips li{margin:6px 0}
