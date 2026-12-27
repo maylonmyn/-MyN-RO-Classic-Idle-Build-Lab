@@ -184,7 +184,7 @@ test('catálogo de itens não exibe fases, cartas ou estratégias de builds da W
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   assert.match(m,/CATÁLOGO OFICIAL DE ITENS/);
   assert.match(m,/data-item-info/);
-  assert.match(m,/fontes\.drops/);
+  assert.match(m,/sources\.drops/);
   assert.doesNotMatch(m,/RECOMENDAÇÕES POR ETAPA|recommended-build|BUILDS\.filter|data-plan-build/);
 });
 test('candidatos de equipamento e cartas usam IDs e atributos do catálogo',()=>{
@@ -285,7 +285,7 @@ test('análise independente avalia atributos, habilidades e itens do catálogo',
   assert.match(m,/const scoreItem=/);
   assert.match(m,/Próximos níveis/);
   assert.match(m,/Cartas para avaliar/);
-  assert.match(m,/não é simulação de dano/);
+  assert.match(m,/[Nn]ão é simulação de dano/);
   assert.doesNotMatch(m,/BUILDS\.filter|recommended-build|data-recommend-add/);
 });
 test('análise não altera atributos ou habilidades e exige ação para planejar item',async()=>{
@@ -320,7 +320,7 @@ test('detalhes de drop exibem chance e informações completas de mapa',async()=
 test('exportação de ficha em imagem identifica conta e ID do personagem',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('function exportCharacterImage'));assert.ok(m.includes('ID do personagem:'));assert.ok(m.includes('const account=accountKey(c)'));assert.ok(m.includes('export-character-image'));});
 test('ficha centraliza nick, mostra retrato da classe e mantém animação suave',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');assert.ok(m.includes('nick-marquee'));assert.ok(m.includes('character-class-icon'));assert.ok(c.includes('grid-template-columns:repeat(4,minmax(0,1fr))'));assert.ok(c.includes('nick-color-cycle'));assert.ok(c.includes('prefers-reduced-motion'));});
 test('habilidades possuem subabas por linha de classe e contador inline vazio quando zero',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('skill-class-tabs'));assert.ok(m.includes('addAncestors'));assert.ok(m.includes('skill-counter'));assert.ok(m.includes("(lvl||'')"));});
-test('análise MYN considera bônus junto aos atributos para perfil estatístico',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes("const total=k=>base(k)+bonus(k)"));assert.ok(m.includes('ANÁLISE INDEPENDENTE MYN'));});
+test('análise MYN considera bônus junto aos atributos para perfil estatístico',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes("total=k=>base(k)+bonus(k)"));assert.ok(m.includes('ANÁLISE INDEPENDENTE MYN'));});
 
 
 test('lupa acompanha entrada numérica manual em tempo real',async()=>{
@@ -362,7 +362,7 @@ test('edição inline do cabeçalho substitui prompts e mantém classe dentro da
 test('pontos informados no cabeçalho representam saldo disponível e são debitados',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   assert.match(m,/header-skill-points/);
-  assert.match(m,/if\(addCost>total\)/);
+  assert.match(m,/if\(addCost>total\)/);assert.match(m,/latest=read\(\)\.find\(x=>x\.id===c\.id\)\|\|c/);
   assert.match(m,/skillPointsTotal=Math\.max\(0,total-addCost\+Math\.max\(0,old-value\)\)/);
 });
 test('distribuição automática de pré-requisitos pergunta e respeita saldo disponível',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('Deseja distribuir automaticamente os pontos'));assert.ok(m.includes('if(addCost>total)'));assert.ok(m.includes('skillPointsTotal=Math.max(0,total-addCost+Math.max(0,old-value))'));assert.ok(m.includes('skillPointsTotal'));});
