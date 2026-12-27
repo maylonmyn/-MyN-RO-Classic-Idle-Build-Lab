@@ -96,18 +96,14 @@ test('compatibilidade de classes dos itens usa somente IDs oficiais',()=>{
   for(const item of ITEMS) for(const id of item.classesChave||[]) assert.ok(classIds.has(id),item.nome+' referencia classe desconhecida: '+id);
 });
 
-test('builds oficiais alimentam recomendações por classe',()=>{
-  assert.ok(BUILDS.length>=30);
-  assert.ok(BUILDS.some(b=>b.classe==='Wizard'));
-  assert.ok(BUILDS.some(b=>b.classe==='Sniper'));
-});
-test('recomendações podem ser planejadas sem sobrescrever atributos',async()=>{
+test('recomendações MyN não consomem builds prontas da Wiki',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
-  assert.match(m,/builds=BUILDS\.filter/);
-  assert.match(m,/data-plan-build/);
-  assert.match(m,/plannedBuild/);
+  assert.match(m,/function renderSuggestedBuild/);
+  assert.match(m,/ANÁLISE INDEPENDENTE MYN/);
+  assert.match(m,/const scoreItem=/);
+  assert.match(m,/data-myn-plan/);
+  assert.doesNotMatch(m,/BUILDS\.filter|buildContext|recommended-build|data-plan-build/);
 });
-
 test('avisa ao cadastrar a quinta conta sem bloquear a decisão do jogador',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   assert.match(m,/existing\.length>=4/);
@@ -155,21 +151,25 @@ test('busca de itens ignora maiúsculas, minúsculas e acentos',async()=>{
   assert.match(m,/function normalizeText\(v\).*toLowerCase\(\)/);
   assert.match(m,/normalizeText\(x\.nome\+' '\+x\.subtipo/);
 });
-test('aba BOT usa rotas, monstros, níveis e dicas do catálogo oficial',async()=>{
+test('BOT é consultivo e não reaproveita estratégias ou builds da Wiki',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   assert.match(m,/data-tab="bot"/);
-  assert.match(m,/function buildContext/);
-  assert.match(m,/alvosNomes/);
-  assert.match(m,/Configurações e cuidados do BOT/);
-  assert.match(m,/O aplicativo não executa ações no jogo/);
+  assert.match(m,/BOT · Painel consultivo/);
+  assert.match(m,/O BOT não executa ações no jogo/);
+  assert.match(m,/Pendente de validação/);
+  assert.doesNotMatch(m,/function buildContext|id="bot-build"|BUILDS\.filter/);
 });
-test('equipamentos sugeridos são opcionais e podem ser cancelados',async()=>{
+test('equipamentos são editáveis diretamente em Atributos e Equipamentos',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
-  assert.match(m,/Ver \$\{suggestedItems\.length\} sugestão/);
-  assert.match(m,/cancel-suggestions/);
-  assert.match(m,/data-suggest-item/);
+  const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');
+  assert.match(m,/data-equipped-slot/);
+  assert.match(m,/equippedItems/);
+  assert.match(m,/character-silhouette/);
+  assert.match(m,/data-equipped-info/);
+  assert.doesNotMatch(m,/data-tab="gear"/);
+  assert.match(c,/\.equipment-slots-grid/);
+  assert.match(c,/\.character-silhouette/);
 });
-
 test('personagens podem ser exportados e restaurados por backup JSON',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   assert.match(m,/format:'myn-builds-backup'/);
@@ -180,24 +180,19 @@ test('personagens podem ser exportados e restaurados por backup JSON',async()=>{
   assert.match(m,/Os dados atuais deste aparelho serão substituídos/);
 });
 
-test('builds exibem progressão por fase, equipamentos e cartas do catálogo',async()=>{
+test('catálogo de itens não exibe fases, cartas ou estratégias de builds da Wiki',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
-  assert.match(m,/RECOMENDAÇÕES POR ETAPA/);
-  assert.match(m,/recommended-build/);
-  assert.match(m,/activeBuild/);
-  assert.match(m,/p\.equipamento/);
-  assert.match(m,/p\.cartas/);
-  assert.match(m,/current-phase/);
-  assert.match(m,/resumoFonte/);
+  assert.match(m,/CATÁLOGO OFICIAL DE ITENS/);
+  assert.match(m,/data-item-info/);
+  assert.match(m,/fontes\.drops/);
+  assert.doesNotMatch(m,/RECOMENDAÇÕES POR ETAPA|recommended-build|BUILDS\.filter|data-plan-build/);
 });
-test('recomendações de cartas e equipamentos usam IDs existentes quando disponíveis',()=>{
-  for(const build of BUILDS) for(const phase of build.fases||[]){
-    for(const entry of [...(phase.equipamento||[]),...(phase.cartas||[])]){
-      assert.ok(Number.isFinite(Number(entry.item)),build.nome+' possui item sem ID numérico');
-    }
-  }
+test('candidatos de equipamento e cartas usam IDs e atributos do catálogo',()=>{
+  const ids=new Set(ITEMS.map(x=>x.id));
+  assert.ok(ids.size>1000);
+  assert.ok(ITEMS.some(x=>x.tipo==='Arma'&&x.classesChave?.length));
+  assert.ok(ITEMS.some(x=>x.tipo==='Carta'&&Object.keys(x.bonus||{}).length));
 });
-
 test('refino e encantamentos ficam registrados separadamente sem somar bônus não confirmados',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   assert.match(m,/equipmentDetails/);
@@ -208,15 +203,13 @@ test('refino e encantamentos ficam registrados separadamente sem somar bônus n�
   assert.match(m,/refinavel/);
 });
 
-test('BOT considera a build escolhida, níveis, atributos e habilidades registradas',async()=>{
+test('painel BOT considera apenas ficha atual e não seleciona build pronta',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
-  assert.match(m,/id="bot-build"/);
+  assert.match(m,/const currentSkills=skillLevels\(c\)/);
   assert.match(m,/currentAttrs/);
-  assert.match(m,/currentSkills\[x\.skill\]/);
-  assert.match(m,/plannedGear/);
-  assert.match(m,/c\.activeBuild/);
+  assert.match(m,/c\.equippedItems/);
+  assert.doesNotMatch(m,/id="bot-build"|c\.activeBuild|plannedGear/);
 });
-
 test('armazenamento compartilhado fica fora do localStorage e usa Documentos',async()=>{
   const s=await readFile(new URL('../src/storage.js',import.meta.url),'utf8');
   assert.match(s,/Directory\.Documents/);
@@ -284,32 +277,24 @@ test('release usa token nativo do workflow e artefato permanece independente',as
   assert.match(w,/actions\/upload-artifact@v4/);
 });
 
-test('aba Build sugerida avalia ficha, requisitos e melhorias com dados oficiais',async()=>{
+test('análise independente avalia atributos, habilidades e itens do catálogo',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   assert.match(m,/data-tab="builds"/);
   assert.match(m,/function renderSuggestedBuild/);
-  assert.match(m,/const evaluateBuild=/);
-  assert.match(m,/rankedBuilds=classBuilds\.map\(evaluateBuild\)/);
-  assert.match(m,/node\?\.preReq\|\|\[\]\)\.every/);
-  assert.match(m,/done:current>=target&&prerequisites\.every/);
-  assert.match(m,/Maior aderência à ficha/);
-  assert.match(m,/AVALIAÇÃO COMPLETA DO PERSONAGEM/);
-  assert.match(m,/aderência à etapa publicada/i);
-  assert.match(m,/Pré-requisitos oficiais/);
-  assert.match(m,/Origem catalogada/);
-  assert.match(m,/data-recommend-add/);
-  assert.match(m,/isPhaseClassValid/);
-  assert.match(m,/MELHORIAS DE ATRIBUTOS/);
-  assert.match(m,/CARTAS E ENCAIXES/);
-  assert.match(m,/não estima DPS/);
+  assert.match(m,/ANÁLISE INDEPENDENTE MYN/);
+  assert.match(m,/const rankedStats=/);
+  assert.match(m,/const scoreItem=/);
+  assert.match(m,/Próximos níveis/);
+  assert.match(m,/Cartas para avaliar/);
+  assert.match(m,/não é simulação de dano/);
+  assert.doesNotMatch(m,/BUILDS\.filter|recommended-build|data-recommend-add/);
 });
-test('avaliação não aplica atributos ou habilidades automaticamente',async()=>{
+test('análise não altera atributos ou habilidades e exige ação para planejar item',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
-  assert.match(m,/Não alteramos seus atributos automaticamente/);
-  assert.match(m,/Pré-requisitos oficiais/);
+  assert.match(m,/data-myn-plan/);
   assert.match(m,/all\[i\]\.plannedItems\.push\(id\)/);
+  assert.doesNotMatch(m,/all\[i\]\.attributes\s*=|all\[i\]\.skills\s*=/);
 });
-
 test('ícones oficiais de habilidades usam assets locais; ausência não recebe logo substituto',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   const css=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');
@@ -336,7 +321,7 @@ test('detalhes de drop exibem chance e informações completas de mapa',async()=
 test('exportação de ficha em imagem identifica conta e ID do personagem',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('function exportCharacterImage'));assert.ok(m.includes('ID do personagem:'));assert.ok(m.includes('const account=accountKey(c)'));assert.ok(m.includes('export-character-image'));});
 test('ficha centraliza nick, mostra retrato da classe e mantém animação suave',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');assert.ok(m.includes('nick-marquee'));assert.ok(m.includes('character-class-icon'));assert.ok(c.includes('grid-template-columns:repeat(4,minmax(0,1fr))'));assert.ok(c.includes('nick-color-cycle'));assert.ok(c.includes('prefers-reduced-motion'));});
 test('habilidades possuem subabas por linha de classe e contador inline vazio quando zero',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('skill-class-tabs'));assert.ok(m.includes('addAncestors'));assert.ok(m.includes('skill-counter'));assert.ok(m.includes("(lvl||'')"));});
-test('comparação de atributos da build sugerida ignora bônus',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('Number(c.attributes[key].base),target=Number(milestone[k])'));});
+test('análise MYN considera bônus junto aos atributos para perfil estatístico',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes("const total=k=>base(k)+bonus(k)"));assert.ok(m.includes('ANÁLISE INDEPENDENTE MYN'));});
 
 
 test('lupa acompanha entrada numérica manual em tempo real',async()=>{
@@ -370,7 +355,7 @@ test('distribuição automática de pré-requisitos pergunta e respeita orçamen
 test('mudança de classe só segue caminhos oficiais catalogados',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('CLASS_EVOLUTION[oldClass]||[]).includes(target)'));});
 
 test('pré-requisitos automáticos são persistidos na ficha',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('Object.assign(updated,autoAssigned)'));assert.ok(m.includes('Nenhum ponto foi distribuído'));});
-test('caminho de evolução usa histórico real do personagem',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('history.map(h=>h.className)'));});
+test('caminho de evolução mostra histórico real do personagem',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes('history.slice().reverse().map'));assert.ok(m.includes('Etapas anteriores'));});
 
 test('renascimento de classe 2 não trans também reinicia a distribuição',async()=>{const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');assert.ok(m.includes("function isRebirthTransition(from,to){return to==='Novice_High'&&Number(CLASS_DATA[from]?.grau)===2}"));assert.ok(m.includes('isRebirthTransition(oldClass,target)'));assert.equal(CLASS_DATA.Wizard.grau,2);assert.equal(CLASS_DATA.Novice_High.transclasse,true);});
 
