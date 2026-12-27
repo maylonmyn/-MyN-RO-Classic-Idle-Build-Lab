@@ -37,3 +37,18 @@ test('cadastro oferece ID de conta opcional sem senha',async()=>{
   assert.match(m,/name="accountId"/);
   assert.ok(m.includes("accountId:String(f.get('accountId')||'').trim()"));
 });
+
+test('seleção começa por conta e depois mostra personagens vinculados',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/function accountKey/);
+  assert.match(m,/data-account/);
+  assert.match(m,/data-id/);
+  assert.match(m,/selectedAccount/);
+});
+test('cadastro de classe possui busca incremental',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/id="class-search"/);
+  assert.match(m,/id="class-select"/);
+  assert.match(m,/search\.oninput/);
+  assert.match(m,/normalize\('NFD'\)/);
+});
