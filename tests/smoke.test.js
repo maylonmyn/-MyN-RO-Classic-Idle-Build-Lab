@@ -218,7 +218,7 @@ test('BOT considera a build escolhida, níveis, atributos e habilidades registra
 test('armazenamento compartilhado fica fora do localStorage e usa Documentos',async()=>{
   const s=await readFile(new URL('../src/storage.js',import.meta.url),'utf8');
   assert.match(s,/Directory\.Documents/);
-  assert.match(s,/MyN Builds\/characters\.json/);
+  assert.match(s,/const folder = 'MyN Builds'/);\n  assert.match(s,/const file = folder \+ '\/characters\\.json'/);
   assert.match(s,/Filesystem\.writeFile/);
   assert.match(s,/Filesystem\.readFile/);
   assert.match(s,/requestPermissions/);
@@ -247,8 +247,8 @@ test('workflow oferece assinatura persistente condicional sem expor a chave',asy
   assert.match(w,/MYN_ANDROID_KEYSTORE_PASSWORD/);
   assert.match(w,/MYN_ANDROID_KEY_ALIAS/);
   assert.match(w,/MYN_ANDROID_KEY_PASSWORD/);
-  assert.match(w,/apksigner sign/);
-  assert.match(w,/apksigner verify/);
+  assert.match(w,/apksigner\" sign/);
+  assert.match(w,/apksigner\" verify/);
   assert.match(w,/steps\.sign\.outputs\.signed/);
 });
 test('OCR registra habilidades e itens apenas após marcação explícita',async()=>{
