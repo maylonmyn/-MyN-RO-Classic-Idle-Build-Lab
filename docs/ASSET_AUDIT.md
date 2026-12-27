@@ -12,9 +12,9 @@ Auditoria realizada sobre os arquivos já presentes nesta branch. Nenhuma imagem
 | Sprites de monstros | 0 | 457 | Nenhuma imagem de monstro no pacote |
 | Imagens de mapas | 0 | 287 | Nenhuma imagem de mapa no pacote |
 
-Os 447 ícones de habilidades catalogados estão em `public/assets/skills/`. A Wiki referencia esses arquivos como `/ragidle/skills/`; o app agora converte esse caminho para o diretório local `/assets/skills/`. Habilidades sem ícone mantêm o fallback MyN previsto para habilidades.
+Os 447 ícones de habilidades catalogados estão em `public/assets/skills/`. A Wiki referencia esses arquivos como `/ragidle/skills/`; o app agora converte esse caminho para o diretório local `/assets/skills/`. Habilidades sem ícone permanecem sem imagem; o logo MyN é fallback exclusivo dos ícones de classe.
 
-Não foram criados sprites artificiais. Na janela de detalhes de item, monstros sem imagem aparecem com o aviso **Imagem oficial não localizada**. Itens sem sprite usam o fallback visual MyN e mantêm nome e dados.
+Não foram criados sprites artificiais. Na janela de detalhes de item, monstros sem imagem aparecem com o aviso **Imagem oficial não localizada**. Itens sem sprite permanecem sem imagem e mantêm nome e dados.
 
 ## Habilidades sem ícone oficial localizado
 
@@ -130,3 +130,6 @@ O relatório de auditoria existente registra **63 verificações aprovadas e 0 r
 2. Incluir sprites oficiais de itens, monstros e mapas quando o extrator os disponibilizar.
 3. Validar navegação, câmera, galeria, lupa, exportação e backup/restauração em aparelho Android físico.
 4. Configurar/recuperar a chave persistente de assinatura para confirmar atualização sobre instalações anteriores.
+
+
+O fallback com logo MyN é reservado às classes que não tenham retrato oficial. Não é aplicado a habilidades, itens ou monstros.

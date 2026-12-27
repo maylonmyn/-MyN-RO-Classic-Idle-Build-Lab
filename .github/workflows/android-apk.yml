@@ -76,6 +76,26 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+      - name: Definir versão do APK e do Android
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LAST_PATCH=$(gh release list --limit 100 --json tagName --jq '[.[].tagName | select(test("^v0\\.2\\.[0-9]+$")) | capture("^v0\\.2\\.(?<n>[0-9]+)$").n | tonumber] | max // 0')
+          VERSION="0.2.$((LAST_PATCH + 1))"
+          VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))
+          python - "$VERSION" "$VERSION_CODE" <<'PY'
+          import pathlib, re, sys
+          path = pathlib.Path("android/app/build.gradle")
+          source = path.read_text()
+          version, code = sys.argv[1], sys.argv[2]
+          source, code_count = re.subn(r"(?m)^\\s*versionCode\\s+\\d+", f"        versionCode {code}", source, count=1)
+          source, name_count = re.subn(r"(?m)^\\s*versionName\\s+['\\"][^'\\"]+['\\"]", f'        versionName "{version}"', source, count=1)
+          if code_count != 1 or name_count != 1:
+              raise SystemExit("Não foi possível atualizar versionCode/versionName no Gradle.")
+          path.write_text(source)
+          PY
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
@@ -104,29 +124,26 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify android/app/build/outputs/apk/debug/app-release.apk
           cp android/app/build/outputs/apk/debug/app-release.apk android/app/build/outputs/apk/debug/app-debug.apk
           echo "signed=true" >> "$GITHUB_OUTPUT"
-      - name: Rename APK with release version
-        id: version
+      - name: Renomear APK com a versão definida
+        id: apk
         env:
-          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          LAST_PATCH=$(gh release list --limit 100 --json tagName --jq '[.[].tagName | select(test("^v0\\.2\\.[0-9]+$")) | capture("^v0\\.2\\.(?<n>[0-9]+)$").n | tonumber] | max // 0')
-          VERSION="0.2.$((LAST_PATCH + 1))"
           APK="MyN-Builds-${VERSION}.apk"
           cp android/app/build/outputs/apk/debug/app-debug.apk "$APK"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "apk=$APK" >> "$GITHUB_OUTPUT"
       - name: Upload APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: MyN-Builds-${{ steps.version.outputs.version }}
-          path: ${{ steps.version.outputs.apk }}
+          path: ${{ steps.apk.outputs.apk }}
           if-no-files-found: error
           retention-days: 90
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
-          APK: ${{ steps.version.outputs.apk }}
+          APK: ${{ steps.apk.outputs.apk }}
           SIGNED: ${{ steps.sign.outputs.signed }}
         run: |
           TAG="v${VERSION}"

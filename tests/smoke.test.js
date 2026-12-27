@@ -309,15 +309,26 @@ test('avaliação não aplica atributos ou habilidades automaticamente',async()=
   assert.match(m,/all\[i\]\.plannedItems\.push\(id\)/);
 });
 
-test('ícones de itens e habilidades usam logo MyN como fallback',async()=>{
+test('ícones oficiais de habilidades usam assets locais; ausência não recebe logo substituto',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   const css=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');
-  assert.match(m,/function visualImage\(/);
-  assert.match(m,/const candidate=normalized&&/);
-  assert.match(m,/this\.src='\/myn-logo\.svg'/);
-  assert.match(m,/visualImage\(skill,node\.nome\)/);
-  assert.match(m,/visualImage\(x,x\.nome\)/);
-  assert.match(css,/\.catalog-icon/);
+  assert.ok(m.includes("/assets/skills/"));
+  assert.ok(m.includes("if(typeof raw!=='string'||!raw)return ''"));
+  assert.ok(m.includes('onerror="this.remove()"'));
+  assert.ok(m.includes("class-icon-fallback"));
+  assert.ok(m.includes("visualImage(skill,node.nome)"));
+  assert.ok(m.includes("visualImage(x,x.nome)"));
+  assert.ok(css.includes(".catalog-icon"));
+  assert.ok(!m.includes("visualImage({imagem:'/myn-logo.svg'}"));
+});
+
+test('detalhes de drop exibem chance e informações completas de mapa',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.ok(m.includes("Chance registrada:"));
+  assert.ok(m.includes("map.nivelQueAbre"));
+  assert.ok(m.includes("map.quantidade"));
+  assert.ok(m.includes("Imagem oficial do monstro não disponível"));
+  assert.ok(ITEMS.some(item=>item.fontes?.drops?.some(drop=>drop.chance!==undefined&&drop.mapas?.some(map=>map.nivelQueAbre))));
 });
 
 
