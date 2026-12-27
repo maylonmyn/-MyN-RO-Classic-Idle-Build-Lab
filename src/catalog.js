@@ -1,8 +1,8 @@
 // Dados carregados exclusivamente do catálogo oficial da Wiki, extraído e auditado.
-import classesData from '../data/catalog/classes.json';
-import skillsData from '../data/catalog/skills.json';
-import itemsData from '../data/catalog/itens.json';
-import buildsData from '../data/catalog/builds.json';
+import classesData from '../data/catalog/classes.json' with { type: 'json' };
+import skillsData from '../data/catalog/skills.json' with { type: 'json' };
+import itemsData from '../data/catalog/itens.json' with { type: 'json' };
+import buildsData from '../data/catalog/builds.json' with { type: 'json' };
 
 export const CLASSES = classesData.classes.map(({id,nome})=>({id,nome}));
 export const CLASS_DATA = Object.fromEntries(classesData.classes.map(c=>[c.id,c]));
