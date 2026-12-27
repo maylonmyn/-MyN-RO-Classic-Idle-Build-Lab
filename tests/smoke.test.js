@@ -205,3 +205,12 @@ test('refino e encantamentos ficam registrados separadamente sem somar bônus n�
   assert.match(m,/Bônus de refino\/encantamento não são somados/);
   assert.match(m,/refinavel/);
 });
+
+test('BOT considera a build escolhida, níveis, atributos e habilidades registradas',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/id="bot-build"/);
+  assert.match(m,/currentAttrs/);
+  assert.match(m,/currentSkills\[x\.skill\]/);
+  assert.match(m,/plannedGear/);
+  assert.match(m,/c\.activeBuild/);
+});
