@@ -1,0 +1,86 @@
+name: Audit stable baseline APK
+on:
+  push:
+    branches:
+      - myn/rebuild-from-stable-baseline
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Assemble baseline APK from untouched source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/java/br/com/myn/roclassicidle app/src/main/res/values app/src/main/res/drawable app/src/main/assets/www
+          cp AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cp MainActivity.java app/src/main/java/br/com/myn/roclassicidle/MainActivity.java
+          cp styles.xml app/src/main/res/values/styles.xml
+          cp ic_myn.xml app/src/main/res/drawable/ic_myn.xml
+          find . -maxdepth 1 -type f \( -name "*.json" -o -name "*.html" -o -name "*.js" -o -name "*.css" -o -name "*.webmanifest" -o -name "*.png" \) -exec cp -t app/src/main/assets/www/ {} +
+          gradle --no-daemon :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stable-baseline-audit-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: stable-baseline-audit-apk
+      - name: Install, launch, and exercise bottom navigation
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          emulator-boot-timeout: 600000
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-snapshot-save
+          script: |
+            set -eu
+            adb wait-for-device
+            adb install app-debug.apk
+            adb shell am start -n br.com.myn.roclassicidle/.MainActivity
+            sleep 50
+            adb logcat -d -v time > baseline-logcat.txt
+            adb shell screencap -p /sdcard/baseline-home.png
+            adb pull /sdcard/baseline-home.png baseline-home.png
+            adb shell wm size 360x800
+            for x in 36 108 180 252 324; do
+              adb shell input tap "$x" 770
+              sleep 3
+              adb shell screencap -p /sdcard/baseline-nav-$x.png
+              adb pull /sdcard/baseline-nav-$x.png "baseline-nav-$x.png"
+            done
+            adb logcat -d -v time > baseline-logcat-after-taps.txt
+            adb shell dumpsys activity activities > baseline-activities.txt
+            test -s baseline-home.png
+            test -s baseline-logcat-after-taps.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stable-baseline-emulator-evidence
+          path: |
+            baseline-*.png
+            baseline-*.txt
+          if-no-files-found: ignore
