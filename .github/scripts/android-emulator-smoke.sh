@@ -63,11 +63,12 @@ for IDX in 0 1 2 3 4; do
   sleep 1
 done
 adb logcat -d -v time > emulator-touch-all.log
-grep -E 'MYN_TOUCH|MYN_NATIVE_TOUCH' emulator-touch-all.log > emulator-touch.log || true
+grep -E 'MYN_TOUCH|MYN_NATIVE_TOUCH|MYN_WEBVIEW_TOUCH' emulator-touch-all.log > emulator-touch.log || true
 cat emulator-touch.log
 grep -Fq 'MYN_NATIVE_TOUCH' emulator-touch.log
 grep -Fq 'action=down' emulator-touch.log
 grep -Fq 'action=up' emulator-touch.log
+grep -Fq 'MYN_WEBVIEW_TOUCH' emulator-touch.log
 grep -Fq 'event=click' emulator-touch.log
 grep -Fq 'activePage=home' emulator-touch.log
 grep -Fq 'activePage=character' emulator-touch.log
