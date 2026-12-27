@@ -158,3 +158,5 @@
 .myn-candidate .entry-heading>div:nth-child(2){flex:1;min-width:0}
 .myn-candidate .entry-heading button{min-width:72px}
 @media(max-width:420px){.character-equipment-layout{grid-template-columns:1fr}.character-silhouette{min-height:190px}.equipment-slots-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.catalog-icon-missing{display:inline-grid;place-items:center;flex:0 0 46px;width:46px;height:46px;padding:4px;border:1px dashed #817A9666;border-radius:9px;background:#211F28;color:#AAA1BA;text-align:center;font-size:8px;line-height:1.25}
