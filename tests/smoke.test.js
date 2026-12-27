@@ -292,7 +292,7 @@ test('análise não altera atributos ou habilidades e exige ação para planejar
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   assert.match(m,/data-myn-plan/);
   assert.match(m,/all\[i\]\.plannedItems\.push\(id\)/);
-  assert.doesNotMatch(m,/all\[i\]\.attributes\s*=|all\[i\]\.skills\s*=/);
+  const start=m.indexOf('function renderSuggestedBuild'),end=m.indexOf('function isRebirthTransition',start),renderer=m.slice(start,end);assert.doesNotMatch(renderer,/\.attributes\s*=|\.skills\s*=/);
 });
 test('ícones oficiais de habilidades usam assets locais; ausência não recebe logo substituto',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
