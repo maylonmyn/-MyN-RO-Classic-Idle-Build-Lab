@@ -218,7 +218,8 @@ test('BOT considera a build escolhida, níveis, atributos e habilidades registra
 test('armazenamento compartilhado fica fora do localStorage e usa Documentos',async()=>{
   const s=await readFile(new URL('../src/storage.js',import.meta.url),'utf8');
   assert.match(s,/Directory\.Documents/);
-  assert.match(s,/const folder = 'MyN Builds'/);\n  assert.match(s,/const file = folder \+ '\/characters\\.json'/);
+  assert.match(s,/const folder = 'MyN Builds'/);
+  assert.match(s,/const file = folder \+ '\/characters\\.json'/);
   assert.match(s,/Filesystem\.writeFile/);
   assert.match(s,/Filesystem\.readFile/);
   assert.match(s,/requestPermissions/);
