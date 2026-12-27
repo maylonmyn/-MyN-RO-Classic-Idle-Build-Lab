@@ -105,3 +105,26 @@ test('recomendações podem ser planejadas sem sobrescrever atributos',async()=>
   assert.match(m,/data-plan-build/);
   assert.match(m,/plannedBuild/);
 });
+
+test('avisa ao cadastrar a quinta conta sem bloquear a decisão do jogador',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/existing\.length>=4/);
+  assert.match(m,/Você está cadastrando a 5ª conta ou mais/);
+  assert.match(m,/O servidor permite <b>no máximo 4 contas por jogador<\/b>/);
+  assert.match(m,/account-warning-confirm/);
+  assert.match(m,/account-warning-cancel/);
+  assert.match(m,/new Set\(all\.map\(accountKey\)\)/);
+});
+test('seleção de personagem mostra o retrato oficial da classe após os níveis',async()=>{
+  const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(m,/class-icon-wrap/);
+  assert.match(m,/CLASS_DATA\[c\.className\].*job/);
+  assert.match(m,/\/assets\/classes\//);
+  assert.match(m,/Base \$\{c\.baseLevel\} \/ Classe \$\{c\.jobLevel\}/);
+});
+test('alerta de conta e retrato de classe têm estilo visível e responsivo',async()=>{
+  const c=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');
+  assert.match(c,/\.account-warning-backdrop/);
+  assert.match(c,/\.warning-continue/);
+  assert.match(c,/\.class-icon-wrap/);
+});
