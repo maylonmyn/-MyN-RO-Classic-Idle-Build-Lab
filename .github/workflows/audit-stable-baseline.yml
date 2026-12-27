@@ -31,9 +31,10 @@ jobs:
           cp MainActivity.java app/src/main/java/br/com/myn/roclassicidle/MainActivity.java
           cp styles.xml app/src/main/res/values/styles.xml
           cp ic_myn.xml app/src/main/res/drawable/ic_myn.xml
-          find . -maxdepth 1 -type f \\
-            \\( -name "*.json" -o -name "*.html" -o -name "*.js" -o -name "*.css" -o -name "*.webmanifest" -o -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" -o -name "*.svg" -o -name "*.woff" -o -name "*.woff2" -o -name "*.ttf" -o -name "*.otf" \\) \\
-            -exec cp -t app/src/main/assets/www/ {} +
+          shopt -s nullglob
+          for file in *.json *.html *.js *.css *.webmanifest *.png *.jpg *.jpeg *.webp *.svg *.woff *.woff2 *.ttf *.otf; do
+            [ -f "$file" ] && cp "$file" app/src/main/assets/www/
+          done
           test -f app/src/main/assets/www/index.html
           if [ -d assets ]; then mkdir -p app/src/main/assets/www/assets; cp -R assets/. app/src/main/assets/www/assets/; fi
           if [ -d icons ]; then mkdir -p app/src/main/assets/www/icons; cp -R icons/. app/src/main/assets/www/icons/; fi
@@ -52,7 +53,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: stable-baseline-audit-apk
-      - name: Install, launch, and exercise bottom navigation
+      - name: Install, launch, and exercise top navigation
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
