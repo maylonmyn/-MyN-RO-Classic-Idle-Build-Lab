@@ -287,6 +287,8 @@ test('aba Build sugerida avalia ficha, requisitos e melhorias com dados oficiais
   assert.match(m,/function renderSuggestedBuild/);
   assert.match(m,/const evaluateBuild=/);
   assert.match(m,/rankedBuilds=classBuilds\.map\(evaluateBuild\)/);
+  assert.match(m,/node\?\.preReq\|\|\[\]\)\.every/);
+  assert.match(m,/done:current>=target&&prerequisites\.every/);
   assert.match(m,/Maior aderência à ficha/);
   assert.match(m,/AVALIAÇÃO COMPLETA DO PERSONAGEM/);
   assert.match(m,/aderência à etapa publicada/i);
