@@ -253,8 +253,8 @@ test('workflow oferece assinatura persistente condicional sem expor a chave',asy
 });
 test('OCR registra habilidades e itens apenas após marcação explícita',async()=>{
   const m=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
-  assert.match(m,/data-ocr-skill":\s*"/);
-  assert.match(m,/data-ocr-item":\s*"/);
+  assert.match(m,/data-ocr-skill=/);
+  assert.match(m,/data-ocr-item=/);
   assert.match(m,/data-ocr-skill\]:checked/);
   assert.match(m,/data-ocr-item\]:checked/);
 });
