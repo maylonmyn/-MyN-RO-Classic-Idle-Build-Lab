@@ -74,7 +74,8 @@ el.querySelector('#open-recommended-gear').onclick=()=>{root.querySelector('[dat
 el.querySelectorAll('[data-recommend-add]').forEach(btn=>btn.onclick=()=>{const id=Number(btn.dataset.recommendAdd),all=read(),i=all.findIndex(x=>x.id===c.id);if(i<0)return;all[i].plannedItems=Array.isArray(all[i].plannedItems)?all[i].plannedItems:[];if(!all[i].plannedItems.includes(id))all[i].plannedItems.push(id);all[i].updatedAt=new Date().toISOString();write(all);detail(c.id)});
 }
 
-function isRebirthTransition(from,to){return to==='Novice_High'&&Number(CLASS_DATA[from]?.grau)===2}\nfunction skillSpent(skills){return Object.values(skills||{}).reduce((sum,v)=>sum+Math.max(0,Number(v)||0),0)}
+function isRebirthTransition(from,to){return to==='Novice_High'&&Number(CLASS_DATA[from]?.grau)===2}
+function skillSpent(skills){return Object.values(skills||{}).reduce((sum,v)=>sum+Math.max(0,Number(v)||0),0)}
 function renderProgressUpdate(el,c){
  const current=CLASS_DATA[c.className],next=CLASS_EVOLUTION[c.className]||[],points=Number.isInteger(Number(c.skillPointsTotal))?Number(c.skillPointsTotal):null,spent=skillSpent(skillLevels(c)),remaining=points===null?null:points-spent;
  const history=Array.isArray(c.progressHistory)?c.progressHistory:[];
