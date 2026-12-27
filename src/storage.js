@@ -26,17 +26,17 @@ export async function loadSharedCharacters() {
   }
 }
 
-export async function saveSharedCharacters(characters) {
-  if (!Capacitor.isNativePlatform()) return { supported: false, saved: false };
-  if (!(await ensurePermission())) return { supported: true, saved: false, permissionRequired: true };
-  await Filesystem.mkdir({ path: folder, directory: Directory.Documents, recursive: true }).catch(() => {});
-  await Filesystem.writeFile({
-    path: file,
-    directory: Directory.Documents,
-    encoding: Encoding.UTF8,
-    data: JSON.stringify({ format: 'myn-builds-shared', version: 1, updatedAt: new Date().toISOString(), characters }, null, 2)
+let writeQueue = Promise.resolve();
+export function saveSharedCharacters(characters) {
+  const snapshot = JSON.stringify({ format: 'myn-builds-shared', version: 1, updatedAt: new Date().toISOString(), characters }, null, 2);
+  writeQueue = writeQueue.then(async () => {
+    if (!Capacitor.isNativePlatform()) return { supported: false, saved: false };
+    if (!(await ensurePermission())) return { supported: true, saved: false, permissionRequired: true };
+    await Filesystem.mkdir({ path: folder, directory: Directory.Documents, recursive: true }).catch(() => {});
+    await Filesystem.writeFile({ path: file, directory: Directory.Documents, encoding: Encoding.UTF8, data: snapshot });
+    return { supported: true, saved: true };
   });
-  return { supported: true, saved: true };
+  return writeQueue;
 }
 
 export async function requestSharedStorageAccess() {
