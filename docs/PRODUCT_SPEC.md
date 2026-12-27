@@ -59,3 +59,41 @@ Para cada classe/personagem, gerar duas propostas distintas usando somente dados
 2. **Build de dano sem depender de slots:** priorizar o maior dano possível sem exigir equipamentos com slots ou cartas; usar equipamentos sem slot quando forem válidos e superiores dentro dessa regra.
 
 As duas propostas devem mostrar equipamentos, atributos e habilidades recomendados, dano estimado somente quando houver fórmula oficial suficiente, requisitos atendidos/pendentes e justificativa da escolha. Não inventar dano, efeitos, cartas ou compatibilidade. Quando não houver dados suficientes para calcular ou montar uma opção válida, informar claramente o que está pendente em vez de fabricar uma build.
+
+
+## Captura automática por print ou foto (OCR)
+
+A captura visual é uma funcionalidade obrigatória do produto, não apenas um campo de importação genérico.
+
+### Entradas aceitas
+- Selecionar print ou imagem já existente na galeria do aparelho.
+- Tirar foto/captura usando a câmera do aparelho.
+- Permitir selecionar outra imagem sem limitar o fluxo ao último personagem editado.
+- Associar a captura a um personagem existente ou iniciar o cadastro de um novo personagem.
+
+### Extração automática
+Tentar reconhecer, quando visíveis e legíveis na imagem:
+- Nick/nome do personagem.
+- Classe.
+- Nível base e nível de classe.
+- Atributos STR, AGI, VIT, INT, DEX e LUK, distinguindo valor-base e bônus quando a tela permitir.
+- Habilidades e respectivos níveis.
+- Equipamentos, cartas e slots, somente quando identificáveis com confiança suficiente.
+
+### Revisão e segurança dos dados
+- Exibir uma prévia editável antes de gravar qualquer informação.
+- Mostrar a imagem original junto dos campos extraídos para facilitar a conferência.
+- Indicar campos não encontrados, ambíguos ou com baixa confiança; nunca completar por suposição.
+- Permitir corrigir individualmente cada campo e descartar a captura.
+- Não sobrescrever dados existentes sem confirmação explícita.
+- Ao aplicar a captura a personagem existente, oferecer revisão das diferenças antes de atualizar a ficha.
+- Suportar múltiplos personagens e múltiplas capturas, sem depender do personagem mais recentemente aberto.
+
+### Critérios de aceite
+- Testar prints com diferentes resoluções, cortes, escalas, temas e qualidade de imagem.
+- Testar imagens com mais de um personagem/telas e impedir associação automática incorreta.
+- Validar que valores extraídos preservam nomes, números, bônus e níveis; itens ilegíveis ficam pendentes.
+- Testar câmera, galeria, cancelamento, nova tentativa, edição manual e confirmação.
+- Nenhuma captura pode salvar silenciosamente valores não confirmados.
+
+A implementação deve usar apenas o catálogo oficial auditado para validar classes, habilidades, itens e relações do jogo. O OCR pode ler texto visível na imagem, mas não pode usar fontes externas para inventar ou completar dados ausentes.
