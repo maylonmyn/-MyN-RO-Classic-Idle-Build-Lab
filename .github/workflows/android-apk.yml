@@ -123,9 +123,8 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Publish GitHub Release
-        if: ${{ env.RELEASE_TOKEN != '' }}
         env:
-          GH_TOKEN: ${{ env.RELEASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
           APK: ${{ steps.version.outputs.apk }}
           SIGNED: ${{ steps.sign.outputs.signed }}
