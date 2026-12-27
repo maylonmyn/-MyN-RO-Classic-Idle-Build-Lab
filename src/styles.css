@@ -111,3 +111,14 @@
 .drop-monster-placeholder{display:grid;place-items:center;width:74px;min-height:58px;padding:6px;border:1px dashed #817A9666;border-radius:8px;color:#AAA1BA;text-align:center;font-size:8px;line-height:1.35;background:#211F28}
 
 .drop-maps span b{color:#E5E1E8;font-weight:700}
+
+.progress-update{display:grid;gap:14px}.progress-update .catalog-panel{display:grid;gap:10px}
+.progress-update label{display:grid;gap:6px;color:var(--l);font-size:11px;font-weight:650}
+.progress-update input,.progress-update select{width:100%;min-height:40px;padding:9px 11px;border:1px solid #817A9655;border-radius:9px;background:#211F28;color:#E5E1E8;font:inherit}
+.journey-path{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:8px 0 12px}
+.journey-node{flex:0 0 auto;padding:7px 9px;border:1px solid #817A9644;border-radius:9px;background:#211F28;color:#AAA1BA;font-size:10px}
+.journey-node.current{border-color:#AAA1BA;color:#E5E1E8;background:#393543}.journey-arrow{color:#817A96}
+.point-summary{margin:0;padding:10px;border-radius:9px;background:#211F28;color:#D2CDD8;font-size:11px}
+.journey-history{display:grid;gap:4px;padding:10px;border:1px solid #817A9633;border-radius:9px;background:#211F28}
+.journey-history b{font-size:11px}.journey-history small{color:#AAA1BA;font-size:10px;line-height:1.4}
+@media(min-width:700px){.progress-update{grid-template-columns:1fr 1fr}.progress-update>section:last-child{grid-column:1/-1}}
