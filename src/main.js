@@ -82,7 +82,21 @@ function recommendedWeaponSubtypes(classId){
  };
  return exact[classId]||[];
 }
-function itemCompatible(item,classId){if(isVisualItem(item))return false;if(!['Arma','Equipamento'].includes(item.tipo))return true;return (item.classesChave||[]).includes(classId)&&(item.tipo!=='Arma'||recommendedWeaponSubtypes(classId).includes(item.subtipo))}
+function recommendedEquipmentKeys(classId){
+ const family=CLASS_DATA[classId]?.familia||classId;
+ const profiles={
+  Mage:['int','des','matk%','sp','sp%','conjuracao%','mdef','hp%','vit'],Mage_High:['int','des','matk%','sp','sp%','conjuracao%','mdef','hp%','vit'],
+  Archer:['des','agi','atk','aspd%','crit','hit','flee','reducaoDistancia%','distancia%','hp%','vit'],Archer_High:['des','agi','atk','aspd%','crit','hit','flee','reducaoDistancia%','distancia%','hp%','vit'],
+  Acolyte:['int','vit','des','mdef','sp','sp%','cura%','hp%'],Acolyte_High:['int','vit','des','mdef','sp','sp%','cura%','hp%'],
+  Merchant:['for','agi','vit','atk','aspd%','crit','hit','hp','hp%','def'],Merchant_High:['for','agi','vit','atk','aspd%','crit','hit','hp','hp%','def'],
+  Thief:['agi','for','des','atk','aspd%','crit','hit','flee','esquivaPerfeita','hp%'],Thief_High:['agi','for','des','atk','aspd%','crit','hit','flee','esquivaPerfeita','hp%'],
+  Swordman:['for','vit','agi','atk','aspd%','hp','hp%','def','mdef','hit'],Swordman_High:['for','vit','agi','atk','aspd%','hp','hp%','def','mdef','hit'],
+  Gunslinger:['des','agi','atk','aspd%','crit','hit','hp%'],Ninja:['agi','des','int','atk','matk%','aspd%','hp%','sp%'],
+  Taekwon:['for','agi','vit','atk','aspd%','hp%','def'],Supernovice:['for','agi','vit','int','des','atk','matk%','aspd%','hp%','sp%','mdef']
+ };
+ return profiles[family]||profiles[classId]||[];
+}
+function itemCompatible(item,classId){if(isVisualItem(item))return false;if(!['Arma','Equipamento'].includes(item.tipo))return true;if(!(item.classesChave||[]).includes(classId))return false;if(item.tipo==='Arma')return recommendedWeaponSubtypes(classId).includes(item.subtipo);const keys=recommendedEquipmentKeys(classId),bonus=item.bonus||{};return Object.entries(bonus).some(([key,value])=>keys.includes(key)&&Number(value)>0)}
 
 function renderSuggestedBuild(el,c){
  const level=Number(c.baseLevel||1),stats=c.attributes||{},base=k=>Number(stats[k]?.base||0),bonus=k=>Number(stats[k]?.bonus||0),total=k=>base(k)+bonus(k);
