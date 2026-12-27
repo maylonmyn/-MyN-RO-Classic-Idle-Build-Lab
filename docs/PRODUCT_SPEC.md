@@ -174,6 +174,32 @@ O personagem deve usar seu identificador oficial de classe como filtro obrigató
 - Evoluir depois para modos de caça a MVP e composição/funcionamento de classes em PT, sempre condicionados a dados oficiais disponíveis.
 
 
+
+## Aba principal — Build sugerida e avaliação do personagem
+
+A ficha deve oferecer uma aba própria **Build sugerida**, que funciona como o foco central do aplicativo. Ao abri-la, o MyN Builds avalia novamente os dados salvos do personagem e cruza:
+
+- Classe atual, linha de evolução e classe exigida em cada fase da build.
+- Nível base e nível de classe, respeitando as faixas publicadas para cada etapa.
+- Atributos atuais (base + bônus, quando preenchidos) contra os marcos de atributos da build catalogada.
+- Habilidades atuais contra níveis recomendados e pré-requisitos oficiais da árvore da classe.
+- Equipamentos e cartas da etapa, slots, classe compatível, nível mínimo, alternativas e origem/drop quando presentes no catálogo.
+- Itens já planejados/equipados para identificar o que falta e o que já foi atendido.
+
+### Resultado da avaliação
+- Selecionar a build catalogada mais adequada à classe e permitir alternar entre outras builds existentes para a mesma classe.
+- Mostrar a fase de progressão correspondente ao nível atual; quando não houver faixa exata, identificar claramente a fase de referência mais próxima.
+- Exibir aderência como checklist de requisitos publicados atendidos, nunca como nota de dano, DPS ou poder de combate.
+- Produzir melhorias acionáveis: atributos a revisar, habilidades abaixo do nível sugerido, pré-requisitos pendentes, equipamentos que já podem ser buscados e itens de fases futuras.
+- Exibir cartas/slots e a justificativa individual de cada peça, com origem/drop somente quando publicada.
+- Permitir adicionar um equipamento recomendado à lista de planejamento, sem equipá-lo automaticamente.
+- Não alterar atributos, habilidades, classe ou equipamentos automaticamente; o jogador mantém a decisão.
+- Se classe, nível, pré-requisito, efeito ou compatibilidade não estiver confirmado, exibir pendência/alerta em vez de inferir.
+- Não calcular DPS, dano final, sobrevivência, acerto ou bônus de refino/encantamento sem fórmulas e efeitos oficiais suficientes.
+- Quando não houver build catalogada para a classe, explicar a ausência e não usar build de outra classe como substituta.
+
+A avaliação deve ser recalculada sempre que o usuário salvar alterações na ficha e abrir a aba novamente. A porcentagem de aderência representa somente os requisitos da etapa que estão registrados na ficha; não é uma medida de força ou eficiência real do personagem.
+
 ## Persistência fora da instalação e recuperação
 - Em Android, manter a cópia automática dos personagens em `Documents/MyN Builds/characters.json`, além do armazenamento local de execução.
 - Ao iniciar, recuperar o arquivo compartilhado quando o armazenamento local estiver vazio.
