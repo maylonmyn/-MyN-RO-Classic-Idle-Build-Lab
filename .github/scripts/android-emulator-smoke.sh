@@ -54,11 +54,11 @@ DPI=$(adb shell wm density | awk -F': ' '/(Override|Physical) density:/{v=$2} EN
 [ -n "$SIZE" ] || { echo "Could not read emulator screen size"; exit 1; }
 [ -n "$DPI" ] || DPI=160
 W=${SIZE%x*}; H=${SIZE#*x}
-Y=$((H - (45 * DPI / 160)))
+Y=$((H - (80 * DPI / 160)))
 adb logcat -c
 for IDX in 0 1 2 3 4; do
   X=$(((2 * IDX + 1) * W / 10))
-  echo "TOUCH_TARGET index=$IDX x=$X y=$Y screen=${W}x${H} dpi=$DPI"
+  echo "TOUCH_TARGET index=$IDX x=$X y=$Y screen=${W}x${H} dpi=$DPI inset-adjusted=80dp"
   adb shell input tap "$X" "$Y"
   sleep 1
 done
