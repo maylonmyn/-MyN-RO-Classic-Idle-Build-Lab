@@ -1,8 +1,8 @@
 {
   "v": 1,
-  "rev": "myn-lorde-mvp-20261223",
+  "rev": "myn-mtk-late-game-20261227",
   "conteudoVersion": 284,
-  "geradoEm": "2026-12-23T08:40:00.000Z",
+  "geradoEm": "2026-12-27T23:55:00.000Z",
   "montagens": [
     {
       "build": "Knight/lanca",
@@ -15908,6 +15908,247 @@
           "cartasIds": [
             4079
           ]
+        }
+      ]
+    },
+    {
+      "build": "Star_Gladiator/livro-farm",
+      "fase": "fim",
+      "nome": "Mestre Taekwon de Livro — Farm Late Game",
+      "faseNome": "Late Game · nível 99 / classe 50",
+      "niveis": [
+        99,
+        99
+      ],
+      "job": "Star_Gladiator",
+      "nivelBase": 99,
+      "nivelClasse": 50,
+      "nivelClasseComo": "pontos",
+      "atributos": {
+        "str": 90,
+        "agi": 1,
+        "vit": 40,
+        "int": 1,
+        "dex": 60,
+        "luk": 70
+      },
+      "atributosDoNivel": 0,
+      "skills": [
+        {
+          "name": "TK_STORMKICK",
+          "level": 2
+        },
+        {
+          "name": "TK_DOWNKICK",
+          "level": 7
+        },
+        {
+          "name": "TK_TURNKICK",
+          "level": 7
+        },
+        {
+          "name": "TK_COUNTER",
+          "level": 7
+        },
+        {
+          "name": "TK_READYSTORM",
+          "level": 1
+        },
+        {
+          "name": "TK_READYDOWN",
+          "level": 1
+        },
+        {
+          "name": "TK_READYTURN",
+          "level": 1
+        },
+        {
+          "name": "TK_READYCOUNTER",
+          "level": 1
+        },
+        {
+          "name": "TK_POWER",
+          "level": 5
+        },
+        {
+          "name": "TK_HPTIME",
+          "level": 5
+        },
+        {
+          "name": "TK_SPTIME",
+          "level": 5
+        },
+        {
+          "name": "TK_SEVENWIND",
+          "level": 7
+        },
+        {
+          "name": "SG_DEVIL",
+          "level": 10
+        },
+        {
+          "name": "SG_STAR_COMFORT",
+          "level": 4
+        },
+        {
+          "name": "SG_SUN_COMFORT",
+          "level": 4
+        },
+        {
+          "name": "SG_MOON_COMFORT",
+          "level": 1
+        },
+        {
+          "name": "SG_FEEL",
+          "level": 3
+        },
+        {
+          "name": "SG_HATE",
+          "level": 3
+        },
+        {
+          "name": "SG_SUN_ANGER",
+          "level": 3
+        },
+        {
+          "name": "SG_MOON_ANGER",
+          "level": 3
+        },
+        {
+          "name": "SG_STAR_ANGER",
+          "level": 3
+        },
+        {
+          "name": "SG_SUN_BLESS",
+          "level": 5
+        },
+        {
+          "name": "SG_MOON_BLESS",
+          "level": 5
+        },
+        {
+          "name": "SG_STAR_BLESS",
+          "level": 5
+        }
+      ],
+      "equipamento": [
+        {
+          "slot": "arma",
+          "id": 1550,
+          "nome": "Livro [3]",
+          "refine": 0,
+          "cards": [
+            "Turtle_General_Card",
+            "Turtle_General_Card",
+            "Turtle_General_Card"
+          ],
+          "cartasIds": [
+            4305,
+            4305,
+            4305
+          ],
+          "alternativas": [
+            4092
+          ],
+          "runas": "4× ATQ lendária (+20)",
+          "porque": "Livro [3] com 3 encaixes. Padrão com MVP: 3× General Tartaruga; sem cartas de MVP, use 3× Esqueleto Operário para o farm geral."
+        },
+        {
+          "slot": "topo",
+          "id": 5122,
+          "nome": "Chapéu de Magni",
+          "refine": 0,
+          "cards": [],
+          "cartasIds": [],
+          "runas": "4× ATQ lendária (+20); trocar algumas por Precisão contra MVP conforme a tabela.",
+          "porque": "Precisão contra MVP com Esquiva alta."
+        },
+        {
+          "slot": "meio",
+          "id": 2243,
+          "nome": "Quatro-Olhos",
+          "refine": 0,
+          "cards": [],
+          "cartasIds": [],
+          "runas": "4× ATQ lendária (+20); trocar algumas por Precisão contra MVP conforme a tabela.",
+          "porque": "Precisão contra MVP com Esquiva alta."
+        },
+        {
+          "slot": "armadura",
+          "id": 2310,
+          "nome": "Casaco",
+          "refine": 0,
+          "cards": [
+            "Remover_Card"
+          ],
+          "cartasIds": [
+            4353
+          ],
+          "alternativas": [
+            4408
+          ],
+          "runas": "4× ATQ lendária (+20)",
+          "porque": "Carta Remover como padrão; trocar por Pesar Noturno contra Anjo, Demônio, Sagrado ou Sombrio."
+        },
+        {
+          "slot": "capa",
+          "id": 2516,
+          "nome": "Sobrepeliz do Falcão",
+          "refine": 0,
+          "cards": [],
+          "cartasIds": [],
+          "runas": "4× ATQ lendária (+20)"
+        },
+        {
+          "slot": "baixo",
+          "id": 5113,
+          "nome": "Resmungo Furioso",
+          "refine": 0,
+          "cards": [],
+          "cartasIds": [],
+          "runas": "4× ATQ lendária (+20)"
+        },
+        {
+          "slot": "escudo",
+          "id": 2102,
+          "nome": "Vembrassa",
+          "refine": 0,
+          "cards": [],
+          "cartasIds": [],
+          "runas": "4× ATQ lendária (+20)"
+        },
+        {
+          "slot": "calcado",
+          "id": 2408,
+          "nome": "Grilhões",
+          "refine": 0,
+          "cards": [],
+          "cartasIds": [],
+          "runas": "4× ATQ lendária (+20)",
+          "porque": "Com a Bola de Ferro Ensanguentada, o conjunto concede ATQ +50."
+        },
+        {
+          "slot": "acessorio",
+          "id": 2627,
+          "nome": "Cinto [Louva-a-Deus]",
+          "refine": 0,
+          "cards": [
+            "Mantis_Card"
+          ],
+          "cartasIds": [
+            4079
+          ],
+          "runas": "4× ATQ lendária (+20)"
+        },
+        {
+          "slot": "acessorio",
+          "id": 2655,
+          "nome": "Bola de Ferro Ensanguentada",
+          "refine": 0,
+          "cards": [],
+          "cartasIds": [],
+          "runas": "4× ATQ lendária (+20)",
+          "porque": "Conjunto com Grilhões; se não possuir, usar Sapatos de Fricco e um segundo Cinto [Louva-a-Deus]."
         }
       ]
     }
