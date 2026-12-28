@@ -20,7 +20,7 @@ function phaseCard(p){
   const minLevel=Math.max(num(g.nivelMin),num(it?.nivelMin)),maxValues=[num(g.nivelMax),num(it?.nivelMax)].filter(v=>v>0),maxLevel=maxValues.length?Math.min(...maxValues):0;
   const stats=it?'ATQ '+num(it.atk)+' · DEF '+num(it.def)+' · Peso '+num(it.peso)+' · encaixes '+num(it.encaixes)+' · nível '+(minLevel||'sem mínimo')+(maxLevel?'–'+maxLevel:''):'';
   const src=sourceText(it);
-  return '<div class="result"><b>'+esc(g.slot||'Equipamento')+': '+esc(it?.nome||g.nome||('ID '+g.id))+'</b><div class="tiny">ID '+esc(g.id)+' · '+esc(it?.tipo||'')+' · '+esc(stats)+(it?.duasMaos?' · duas mãos':'')+'</div>'+(cards.length?'<div class="tiny">Cartas: '+esc(cards.join(', '))+'</div>':'')+(src?'<div class="tiny">Origem catalogada: '+esc(src)+'</div>':'')+'</div>';
+  return '<div class="result"><b>'+esc(g.slot||'Equipamento')+': '+esc(it?.nome||g.nome||('ID '+g.id))+'</b><div class="tiny">ID '+esc(g.id)+' · '+esc(it?.tipo||'')+' · '+esc(stats)+(it?.duasMaos?' · duas mãos':'')+'</div>'+(cards.length?'<div class="tiny">Cartas: '+esc(cards.join(', '))+'</div>':'')+(g.runas?'<div class="tiny">Runas: '+esc(g.runas)+'</div>':'')+(g.porque?'<div class="tiny">Nota: '+esc(g.porque)+'</div>':'')+(src?'<div class="tiny">Origem catalogada: '+esc(src)+'</div>':'')+'</div>';
  }).join('');
  const attrHtml=Object.entries(attrs).map(([k,v])=>'<span class="pill">'+esc(k.toUpperCase())+': '+esc(v)+'</span>').join('');
  const bonusHtml=Object.entries(bonus).map(([k,v])=>'<span class="pill">'+esc(k.toUpperCase())+' +'+esc(v)+'</span>').join('');
