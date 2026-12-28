@@ -1,8 +1,8 @@
 {
   "v": 1,
-  "rev": "myn-lorde-mvp-20261223",
+  "rev": "myn-mtk-late-game-20261227",
   "conteudoVersion": 284,
-  "geradoEm": "2026-12-23T08:40:00.000Z",
+  "geradoEm": "2026-12-27T23:55:00.000Z",
   "builds": [
     {
       "id": "Knight/lanca",
@@ -31692,6 +31692,472 @@
         "Aparar Golpe e Rapidez com Duas Mãos são voltadas a Espadas de Duas Mãos; não fazem parte da rotação com lança. Golpe Traumático falha contra Chefes. Frenesi só pode ser aprendido a partir do nível de classe 50 e impede usar habilidades e itens enquanto ativo, sendo inadequado como rotina de Idle.",
         "Topo, meio e baixo da cabeça ainda não têm escolha confirmada nesta build; não foram preenchidos com itens presumidos."
       ]
+    },
+    {
+      "id": "Star_Gladiator/livro-farm",
+      "classe": "Star_Gladiator",
+      "nome": "Mestre Taekwon de Livro — Farm Late Game",
+      "resumo": "Build final de farm com Livro [3], 10 golpes por segundo sob Milagre, Brisa Leve para explorar fraquezas elementais e cartas ajustadas ao alvo. Atributos equilibrados entre dano e sobrevivência.",
+      "dificuldade": "Avançada",
+      "recomendada": true,
+      "papel": [
+        "Farm late game",
+        "Dano corpo a corpo",
+        "Farm de MVP",
+        "Alvo único"
+      ],
+      "custo": "Alto",
+      "pros": [
+        "Milagre + Sombra + Proteção Estelar + Poção da Fúria Selvagem atingem o teto de 10 golpes por segundo segundo a calculadora da Wiki.",
+        "Brisa Leve pode dobrar o dano ao explorar a fraqueza elemental.",
+        "A opção com 3 General Tartaruga funciona como configuração geral de farm e também ativa Impacto Explosivo."
+      ],
+      "contras": [
+        "Depende do Milagre e da condição de dia/mapa para as Proteções; trocar de mapa apaga o Milagre.",
+        "Contra MVPs com Esquiva alta é necessário ajustar runas de Precisão.",
+        "O desempenho informado é teórico, calculado no motor da Wiki."
+      ],
+      "atributos": {
+        "explicacao": "Distribuição final de nível 99 / classe 50. AGI permanece em 1; a velocidade é obtida pelas habilidades e consumível.",
+        "final": {
+          "for": 90,
+          "agi": 1,
+          "vit": 40,
+          "int": 1,
+          "dex": 60,
+          "luk": 70
+        }
+      },
+      "fases": [
+        {
+          "id": "fim",
+          "nome": "Late Game",
+          "niveis": [
+            99,
+            99
+          ],
+          "classe": "Star_Gladiator"
+        }
+      ],
+      "dicas": [
+        "Comida nível 10: FOR +10 (12075), VIT +10 (12085), DES +10 (12095) e SOR +10 (12100).",
+        "Milagre: estimativa de 10 a 30 segundos para ativar; chance indicada de 1% por golpe; duração de 1 hora. Trocar de mapa apaga o efeito.",
+        "Com o Milagre ativo, ligar Proteção Solar, Lunar e Estelar e usar Poção da Fúria Selvagem.",
+        "Contra MVP, comparar HIT/Esquiva e substituir runas de ATQ por Precisão no Chapéu de Magni e Quatro-Olhos conforme a quantidade indicada na tabela.",
+        "Sem a Bola de Ferro Ensanguentada, o PDF sugere Sapatos de Fricco e um segundo Cinto [Louva-a-Deus]."
+      ],
+      "guia": {
+        "fonte": "PDF Build Late Game MTK.pdf · calculadora da Wiki RO Classic Idle, conteúdo 283, lida em 21/12/2026",
+        "atributos": {
+          "for": 90,
+          "agi": 1,
+          "vit": 40,
+          "int": 1,
+          "des": 60,
+          "sor": 70
+        },
+        "comidas": [
+          {
+            "atributo": "FOR",
+            "id": 12075,
+            "bonus": 10
+          },
+          {
+            "atributo": "VIT",
+            "id": 12085,
+            "bonus": 10
+          },
+          {
+            "atributo": "DES",
+            "id": 12095,
+            "bonus": 10
+          },
+          {
+            "atributo": "SOR",
+            "id": 12100,
+            "bonus": 10
+          }
+        ],
+        "rotina": [
+          "Entrar no mapa e atacar até sair o Milagre do Sol, Lua e Estrela (média indicada: 10–30 s; 1% por golpe).",
+          "Ativar as três Proteções e a Poção da Fúria Selvagem.",
+          "Trocar de mapa apaga o Milagre.",
+          "Brisa Leve substitui conversores e altera o elemento do chute."
+        ],
+        "consumiveis": [
+          {
+            "nome": "Poção da Fúria Selvagem",
+            "id": 657,
+            "preco": 3000,
+            "efeito": "−20% no tempo entre golpes."
+          },
+          {
+            "nome": "Comidas nível 10",
+            "efeito": "+10 em FOR, DES, SOR e VIT; duram 20 minutos."
+          }
+        ],
+        "cartasGerais": {
+          "semMvp": "Monstros comuns nível 70+: 3× Esqueleto Operário (+26% médio). Contra MVPs: 3× Cavaleiro do Abismo (+75%).",
+          "comMvp": "Farm comum: 3× General Tartaruga. MVP: General Tartaruga + Cavaleiro do Abismo + carta de raça ou elemento do alvo. Contra Anjo, Demônio, Sagrado e Sombrio: 3× General Tartaruga + armadura Pesar Noturno.",
+          "observacao": "A Carta General Tartaruga concede +20% contra tudo e pode ativar Impacto Explosivo ao atacar. O documento registra que, com 10 golpes por segundo, isso ocorre com frequência."
+        },
+        "brisaElemental": [
+          {
+            "alvo": "Neutro",
+            "melhor": "Sem Brisa (Neutro)",
+            "semMvp": "Ovo de PecoPeco + Hidra + Esqueleto Operário",
+            "comMvp": "3× General Tartaruga"
+          },
+          {
+            "alvo": "Água",
+            "melhor": "Brisa Nv2 (Vento)",
+            "semMvp": "3× Drainliar",
+            "comMvp": "3× General Tartaruga"
+          },
+          {
+            "alvo": "Terra",
+            "melhor": "Brisa Nv4 (Fogo)",
+            "semMvp": "2× Kaho + Esqueleto Operário",
+            "comMvp": "3× General Tartaruga"
+          },
+          {
+            "alvo": "Fogo",
+            "melhor": "Brisa Nv3 (Água)",
+            "semMvp": "3× Vadon",
+            "comMvp": "3× General Tartaruga"
+          },
+          {
+            "alvo": "Vento",
+            "melhor": "Brisa Nv1 (Terra)",
+            "semMvp": "3× Mandrágora",
+            "comMvp": "3× General Tartaruga"
+          },
+          {
+            "alvo": "Veneno",
+            "melhor": "Sem Brisa nos níveis 1–2; Brisa Nv7 (Sagrado) nos níveis 3–4",
+            "semMvp": "3× Anaconda",
+            "comMvp": "3× General Tartaruga"
+          },
+          {
+            "alvo": "Sagrado",
+            "melhor": "Brisa Nv6 (Sombrio)",
+            "semMvp": "3× Orc Esqueleto",
+            "comMvp": "3× General Tartaruga + Pesar Noturno"
+          },
+          {
+            "alvo": "Sombrio",
+            "melhor": "Brisa Nv7 (Sagrado)",
+            "semMvp": "3× Strouf",
+            "comMvp": "3× General Tartaruga + Pesar Noturno"
+          },
+          {
+            "alvo": "Fantasma",
+            "melhor": "Brisa Nv5 (Fantasma)",
+            "semMvp": "2× Hidra + Mao Guai",
+            "comMvp": "3× General Tartaruga"
+          },
+          {
+            "alvo": "Maldito",
+            "melhor": "Brisa Nv7 (Sagrado) nos níveis 1–3; Nv4 (Fogo) no nível 4",
+            "semMvp": "3× Esqueleto Operário",
+            "comMvp": "3× General Tartaruga"
+          }
+        ],
+        "mvp": [
+          {
+            "nome": "Besouro-Ladrão Dourado",
+            "brisa": "Nv3 Água ×1,75",
+            "semMvp": "Caramelo + Vadon + Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Caramelo",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Eddga",
+            "brisa": "Nv3 Água ×1,50",
+            "semMvp": "Goblin + Vadon + Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Goblin",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Flor do Luar",
+            "brisa": "Nv3 Água ×2,00",
+            "semMvp": "Strouf + Vadon + Cavaleiro do Abismo",
+            "comMvp": "3× General Tartaruga; Pesar Noturno",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Freeoni",
+            "brisa": "sem Brisa ×1,00",
+            "semMvp": "Goblin + 2× Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Goblin",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Tao Gunka",
+            "brisa": "sem Brisa ×1,00",
+            "semMvp": "Strouf + 2× Cavaleiro do Abismo",
+            "comMvp": "3× General Tartaruga; Pesar Noturno",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Drake",
+            "brisa": "Nv7 Sagrado ×1,50",
+            "semMvp": "3× Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + 2× Cavaleiro do Abismo",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Samurai Encarnado",
+            "brisa": "Nv7 Sagrado ×1,75",
+            "semMvp": "Hidra + 2× Cavaleiro do Abismo",
+            "comMvp": "3× General Tartaruga; Pesar Noturno",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Doppelganger",
+            "brisa": "Nv7 Sagrado ×1,75",
+            "semMvp": "Strouf + 2× Cavaleiro do Abismo",
+            "comMvp": "3× General Tartaruga; Pesar Noturno",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Hatii",
+            "brisa": "Nv2 Vento ×2,00",
+            "semMvp": "Goblin + Drainliar + Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Goblin",
+            "runasPrecisao": 1
+          },
+          {
+            "nome": "Serpente Suprema",
+            "brisa": "Nv5 Fantasma ×1,75",
+            "semMvp": "Goblin + Mao Guai + Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Goblin",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Senhor dos Orcs",
+            "brisa": "Nv4 Fogo ×2,00",
+            "semMvp": "Hidra + Kaho + Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Hidra",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Abelha-Rainha",
+            "brisa": "Nv1 Terra ×2,00",
+            "semMvp": "Caramelo + Mandrágora + Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Caramelo",
+            "runasPrecisao": 4
+          },
+          {
+            "nome": "Cavaleiro da Tempestade",
+            "brisa": "Nv1 Terra ×2,00",
+            "semMvp": "Ovo de PecoPeco + Mandrágora + Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Ovo de PecoPeco",
+            "runasPrecisao": 5
+          },
+          {
+            "nome": "Orc Herói",
+            "brisa": "Nv4 Fogo ×1,75",
+            "semMvp": "Hidra + Kaho + Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Hidra",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Osíris",
+            "brisa": "Nv4 Fogo ×2,00",
+            "semMvp": "3× Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + 2× Cavaleiro do Abismo",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Senhor das Trevas",
+            "brisa": "Nv4 Fogo ×2,00",
+            "semMvp": "Strouf + 2× Cavaleiro do Abismo",
+            "comMvp": "3× General Tartaruga; Pesar Noturno",
+            "runasPrecisao": 1
+          },
+          {
+            "nome": "Bispo Decadente",
+            "brisa": "Nv7 Sagrado ×1,50",
+            "semMvp": "Strouf + 2× Cavaleiro do Abismo",
+            "comMvp": "3× General Tartaruga; Pesar Noturno",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Bafomé",
+            "brisa": "Nv7 Sagrado ×1,75",
+            "semMvp": "Strouf + 2× Cavaleiro do Abismo",
+            "comMvp": "3× General Tartaruga; Pesar Noturno",
+            "runasPrecisao": 3
+          },
+          {
+            "nome": "Maya",
+            "brisa": "Nv4 Fogo ×2,00",
+            "semMvp": "Caramelo + Kaho + Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Caramelo",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Atroce",
+            "brisa": "Nv7 Sagrado ×1,75",
+            "semMvp": "Goblin + 2× Cavaleiro do Abismo",
+            "comMvp": "3× General Tartaruga; Pesar Noturno",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Drácula",
+            "brisa": "Nv7 Sagrado ×2,00",
+            "semMvp": "Strouf + 2× Cavaleiro do Abismo",
+            "comMvp": "3× General Tartaruga; Pesar Noturno",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Lady Branca",
+            "brisa": "Nv1 Terra ×2,00",
+            "semMvp": "Hidra + Mandrágora + Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Hidra",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Gopinich",
+            "brisa": "Nv4 Fogo ×2,00",
+            "semMvp": "Goblin + Kaho + Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Goblin",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "RSX-0806",
+            "brisa": "sem Brisa ×1,00",
+            "semMvp": "Ovo de PecoPeco + 2× Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Ovo de PecoPeco",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Amon-Ra",
+            "brisa": "Nv4 Fogo ×2,00",
+            "semMvp": "Hidra + Kaho + Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Hidra",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Pesar Noturno",
+            "brisa": "Nv5 Fantasma ×1,75",
+            "semMvp": "Ovo de PecoPeco + Mao Guai + Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Ovo de PecoPeco",
+            "runasPrecisao": 1
+          },
+          {
+            "nome": "Lady Tanee",
+            "brisa": "Nv1 Terra ×2,00",
+            "semMvp": "Escorpião + Mandrágora + Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Escorpião",
+            "runasPrecisao": 2
+          },
+          {
+            "nome": "Detardeurus",
+            "brisa": "Nv7 Sagrado ×1,75",
+            "semMvp": "Petite + 2× Cavaleiro do Abismo",
+            "comMvp": "3× General Tartaruga; Pesar Noturno",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Kiel D-01",
+            "brisa": "Nv7 Sagrado ×1,50",
+            "semMvp": "Ovo de PecoPeco + 2× Cavaleiro do Abismo",
+            "comMvp": "3× General Tartaruga; Pesar Noturno",
+            "runasPrecisao": 3
+          },
+          {
+            "nome": "Faraó",
+            "brisa": "Nv7 Sagrado ×1,75",
+            "semMvp": "Hidra + 2× Cavaleiro do Abismo",
+            "comMvp": "3× General Tartaruga; Pesar Noturno",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Senhor dos Mortos",
+            "brisa": "Nv7 Sagrado ×1,75",
+            "semMvp": "Strouf + 2× Cavaleiro do Abismo",
+            "comMvp": "3× General Tartaruga; Pesar Noturno",
+            "runasPrecisao": 1
+          },
+          {
+            "nome": "General Tartaruga",
+            "brisa": "Nv4 Fogo ×1,75",
+            "semMvp": "Goblin + Kaho + Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Goblin",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Vesper",
+            "brisa": "Nv6 Sombrio ×1,50",
+            "semMvp": "Goblin + Orc Esqueleto + Cavaleiro do Abismo",
+            "comMvp": "3× General Tartaruga; Pesar Noturno",
+            "runasPrecisao": 0
+          },
+          {
+            "nome": "Ifrit",
+            "brisa": "Nv3 Água ×2,00",
+            "semMvp": "Ovo de PecoPeco + Vadon + Cavaleiro do Abismo",
+            "comMvp": "General Tartaruga + Cavaleiro do Abismo + Ovo de PecoPeco",
+            "runasPrecisao": 6
+          },
+          {
+            "nome": "Valkyrie Randgris",
+            "brisa": "Nv6 Sombrio ×2,00",
+            "semMvp": "Orc Esqueleto + 2× Cavaleiro do Abismo",
+            "comMvp": "3× General Tartaruga; Pesar Noturno",
+            "runasPrecisao": 2
+          },
+          {
+            "nome": "Memória de Thanatos",
+            "brisa": "Nv5 Fantasma ×2,00",
+            "semMvp": "Strouf + Mao Guai + Cavaleiro do Abismo",
+            "comMvp": "3× General Tartaruga; Pesar Noturno",
+            "runasPrecisao": 2
+          },
+          {
+            "nome": "Wounded Morocc",
+            "brisa": "Nv7 Sagrado ×2,00",
+            "semMvp": "Strouf + 2× Cavaleiro do Abismo",
+            "comMvp": "3× General Tartaruga; Pesar Noturno",
+            "runasPrecisao": 5
+          }
+        ],
+        "calculadora": {
+          "alvo": "Seyren Windsor",
+          "base": {
+            "dps": 22509,
+            "hp": 7100
+          },
+          "brisaAgua": {
+            "dps": 45022
+          },
+          "tartarugasSemBrisa": {
+            "dps": 45405
+          },
+          "equipamentoCompletoSemMvp": {
+            "dps": 29932
+          },
+          "contrachuteNv7": {
+            "dps": 39386
+          },
+          "semProtecaoEstelar": {
+            "dps": 7068
+          },
+          "milagre": {
+            "dps": 23484
+          }
+        },
+        "ressalvas": [
+          "Valores calculados no motor da Wiki, não comprovados em combate no servidor.",
+          "A build selecionada prioriza equilíbrio: FOR 90, VIT 40, DES 60, SOR 70 e 7.100 HP indicados.",
+          "Com AGI 1, o Milagre é favorecido pelo sorteio descrito no documento; a velocidade depende das habilidades, Proteção Estelar e poção.",
+          "Fora do Milagre e em dia sem condição para Proteção Estelar, a ASPD pode cair; o PDF sugere duas peças com 4 runas de ASPD como alternativa.",
+          "Runas lendárias são o cenário máximo calculado; runas inferiores reduzem o dano.",
+          "Livro [3] com cartas e Brisa Leve foi superior aos livros elementais avaliados."
+        ]
+      }
     }
   ]
 }
