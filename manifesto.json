@@ -1,8 +1,8 @@
 {
   "v": 1,
-  "rev": "myn-practical-build-notes-20261224b",
+  "rev": "myn-mtk-late-game-20261227",
   "conteudoVersion": 286,
-  "geradoEm": "2026-12-24T04:16:46.499Z",
+  "geradoEm": "2026-12-27T23:55:00.000Z",
   "contagens": {
     "monstros": 457,
     "itens": 1821,
@@ -10,8 +10,8 @@
     "skills": 539,
     "classes": 46,
     "guias": 18,
-    "builds": 34,
-    "montagens": 100,
+    "builds": 35,
+    "montagens": 101,
     "sistemas": 26,
     "patchNotes": 7
   },
