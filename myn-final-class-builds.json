@@ -1,0 +1,480 @@
+{
+  "v": 1,
+  "rev": "myn-final-class-builds-20261228",
+  "builds": [
+    {
+      "id": "Star_Gladiator/late-game-dano-final",
+      "classe": "Star_Gladiator",
+      "nome": "Mestre Taekwon — Late Game de Dano (FINAL)",
+      "resumo": "Build final de dano para Mestre Taekwon, com foco em FOR, DEX e SOR, Sombra Solar/Lunar/Estelar e equipamento final cadastrado. Referência independente de personagens.",
+      "dificuldade": "Avançada",
+      "recomendada": true,
+      "papel": [
+        "Dano físico",
+        "Late Game",
+        "Alvo único e MVP"
+      ],
+      "custo": "Alto",
+      "pros": [
+        "Atributos finais: FOR 90, AGI 1, VIT 40, INT 1, DES 60 e SOR 70.",
+        "Habilidades finais de Taekwon e Mestre Taekwon.",
+        "Equipamento, cartas e alternativas situacionais registrados por slot."
+      ],
+      "contras": [
+        "A Sombra depende de nível de classe 50.",
+        "Cartas MVP e runas lendárias são caras.",
+        "A eficácia depende de alvo, elemento, mapa e efeitos de classe."
+      ],
+      "atributos": {
+        "explicacao": "Distribuição final enviada pelo usuário. Alternativa defensiva: FOR 80, VIT 60, DES 70 e SOR 56.",
+        "final": {
+          "for": 90,
+          "agi": 1,
+          "vit": 40,
+          "int": 1,
+          "des": 60,
+          "sor": 70
+        }
+      },
+      "dicas": [
+        "Comidas nível 10: FOR 100, VIT 50, DES 70 e SOR 80 durante 20 minutos.",
+        "Arma: Livro [3], ID 1550. Configuração de alto desempenho: 3× Carta General Tartaruga (4305); monstros comuns nível 70+: 3× Carta Esqueleto Operário (4092); MVP: 3× Carta Cavaleiro do Abismo (4140).",
+        "Armadura: Casaco [1] com Carta Remover (4353); Carta Pesar Noturno (4408) contra Anjo, Demônio, Sagrado e Sombrio.",
+        "Cinto [1] com Carta Louva-a-Deus (4079). O conjunto Grilhões (2408) + Bola de Ferro Ensanguentada (2655) concede ATQ +50 conforme descrição local.",
+        "Runas lendárias de ATQ preservadas como anotação; não há registro estruturado no catálogo para aplicar bônus numérico.",
+        "Rotação: Poção da Fúria Selvagem (657), Brisa Leve conforme elemento e comidas de atributo. Milagre e proteções devem ser ativados conforme mapa."
+      ],
+      "fases": [
+        {
+          "id": "fim",
+          "nome": "Build final",
+          "niveis": [
+            76,
+            99
+          ],
+          "classe": "Star_Gladiator"
+        }
+      ]
+    },
+    {
+      "id": "High_Priest/full-suporte-final",
+      "classe": "High_Priest",
+      "nome": "Sumo Sacerdote — Full Suporte (FINAL)",
+      "resumo": "Build final FS nível 99, com atributos e habilidades confirmados. Equipamentos apresentados como base do catálogo local de Sacerdote, não como conjunto FS definitivo validado pelo usuário.",
+      "dificuldade": "Intermediária",
+      "recomendada": true,
+      "papel": [
+        "Suporte",
+        "Cura",
+        "Proteção de grupo",
+        "Recuperação"
+      ],
+      "custo": "Médio",
+      "pros": [
+        "Atributos finais: FOR 1, AGI 30, VIT 70, INT 90, DES 70 e SOR 1.",
+        "Habilidades de cura, buffs, proteção, recuperação e ressurreição.",
+        "Basílica 0 na configuração principal do RO Idle."
+      ],
+      "contras": [
+        "Equipamentos são base local já cadastrada para Sacerdote Exorcista; não foram confirmados como conjunto final FS."
+      ],
+      "atributos": {
+        "explicacao": "Perfil INT > VIT = DES. Alternativa: DES 60 e investir a diferença em VIT. Preferência de Noviço: Classe 50.",
+        "final": {
+          "for": 1,
+          "agi": 30,
+          "vit": 70,
+          "int": 90,
+          "des": 70,
+          "sor": 1
+        }
+      },
+      "dicas": [
+        "Build final independente de personagens.",
+        "Basílica 0 na configuração principal: a versão descrita no RO Idle cria área em que aliados não atacam nem são atacados e não resolve encontros com monstros imunes, como MVP. Variante Basílica 5 somente para versões em que a habilidade tenha sido refeita.",
+        "Equipamentos listados são uma base local de Sacerdote já presente no catálogo; não representam otimização FS confirmada. Nenhum item externo foi acrescentado.",
+        "Kyrie Eleison 10 na build principal; variante Kyrie 5 se Basílica 5 for utilizada.",
+        "A ordem das habilidades é referência de níveis finais; respeite pré-requisitos e saldo no planejador."
+      ],
+      "fases": [
+        {
+          "id": "fim",
+          "nome": "Build final",
+          "niveis": [
+            76,
+            99
+          ],
+          "classe": "High_Priest"
+        }
+      ]
+    }
+  ],
+  "montagens": [
+    {
+      "build": "Star_Gladiator/late-game-dano-final",
+      "fase": "fim",
+      "nome": "Mestre Taekwon — Late Game de Dano (FINAL)",
+      "faseNome": "Build final",
+      "niveis": [
+        76,
+        99
+      ],
+      "job": "Star_Gladiator",
+      "nivelBase": 99,
+      "nivelClasse": 50,
+      "nivelClasseComo": "teto",
+      "atributos": {
+        "str": 90,
+        "agi": 1,
+        "vit": 40,
+        "int": 1,
+        "dex": 60,
+        "luk": 70
+      },
+      "atributosDoNivel": 99,
+      "skills": [
+        {
+          "name": "TK_STORMKICK",
+          "level": 2
+        },
+        {
+          "name": "TK_DOWNKICK",
+          "level": 7
+        },
+        {
+          "name": "TK_TURNKICK",
+          "level": 7
+        },
+        {
+          "name": "TK_COUNTER",
+          "level": 7
+        },
+        {
+          "name": "TK_READYSTORM",
+          "level": 1
+        },
+        {
+          "name": "TK_READYDOWN",
+          "level": 1
+        },
+        {
+          "name": "TK_READYTURN",
+          "level": 1
+        },
+        {
+          "name": "TK_READYCOUNTER",
+          "level": 1
+        },
+        {
+          "name": "TK_POWER",
+          "level": 5
+        },
+        {
+          "name": "TK_HPTIME",
+          "level": 5
+        },
+        {
+          "name": "TK_SPTIME",
+          "level": 5
+        },
+        {
+          "name": "TK_SEVENWIND",
+          "level": 7
+        },
+        {
+          "name": "SG_DEVIL",
+          "level": 10
+        },
+        {
+          "name": "SG_STAR_COMFORT",
+          "level": 4
+        },
+        {
+          "name": "SG_SUN_COMFORT",
+          "level": 4
+        },
+        {
+          "name": "SG_MOON_COMFORT",
+          "level": 1
+        },
+        {
+          "name": "SG_FEEL",
+          "level": 3
+        },
+        {
+          "name": "SG_HATE",
+          "level": 3
+        },
+        {
+          "name": "SG_SUN_ANGER",
+          "level": 3
+        },
+        {
+          "name": "SG_MOON_ANGER",
+          "level": 3
+        },
+        {
+          "name": "SG_STAR_ANGER",
+          "level": 3
+        },
+        {
+          "name": "SG_SUN_BLESS",
+          "level": 5
+        },
+        {
+          "name": "SG_MOON_BLESS",
+          "level": 5
+        },
+        {
+          "name": "SG_STAR_BLESS",
+          "level": 5
+        }
+      ],
+      "equipamento": [
+        {
+          "slot": "arma",
+          "id": 1550,
+          "refine": 0,
+          "cartasIds": [
+            4305,
+            4305,
+            4305
+          ]
+        },
+        {
+          "slot": "topo",
+          "id": 5122,
+          "refine": 0,
+          "cartasIds": []
+        },
+        {
+          "slot": "meio",
+          "id": 2243,
+          "refine": 0,
+          "cartasIds": []
+        },
+        {
+          "slot": "armadura",
+          "id": 2310,
+          "refine": 0,
+          "cartasIds": [
+            4353
+          ]
+        },
+        {
+          "slot": "capa",
+          "id": 2516,
+          "refine": 0,
+          "cartasIds": []
+        },
+        {
+          "slot": "baixo",
+          "id": 5113,
+          "refine": 0,
+          "cartasIds": []
+        },
+        {
+          "slot": "escudo",
+          "id": 2102,
+          "refine": 0,
+          "cartasIds": []
+        },
+        {
+          "slot": "calcado",
+          "id": 2408,
+          "refine": 0,
+          "cartasIds": []
+        },
+        {
+          "slot": "acessorio",
+          "id": 2627,
+          "refine": 0,
+          "cartasIds": [
+            4079
+          ]
+        },
+        {
+          "slot": "acessorio",
+          "id": 2655,
+          "refine": 0,
+          "cartasIds": []
+        }
+      ]
+    },
+    {
+      "build": "High_Priest/full-suporte-final",
+      "fase": "fim",
+      "nome": "Sumo Sacerdote — Full Suporte (FINAL)",
+      "faseNome": "Build final",
+      "niveis": [
+        76,
+        99
+      ],
+      "job": "High_Priest",
+      "nivelBase": 99,
+      "nivelClasse": 70,
+      "nivelClasseComo": "teto",
+      "atributos": {
+        "str": 1,
+        "agi": 30,
+        "vit": 70,
+        "int": 90,
+        "dex": 70,
+        "luk": 1
+      },
+      "atributosDoNivel": 99,
+      "skills": [
+        {
+          "name": "AL_HEAL",
+          "level": 10
+        },
+        {
+          "name": "AL_BLESSING",
+          "level": 10
+        },
+        {
+          "name": "AL_INCAGI",
+          "level": 10
+        },
+        {
+          "name": "AL_DP",
+          "level": 5
+        },
+        {
+          "name": "AL_ANGELUS",
+          "level": 10
+        },
+        {
+          "name": "AL_RUWACH",
+          "level": 1
+        },
+        {
+          "name": "AL_HOLYWATER",
+          "level": 1
+        },
+        {
+          "name": "AL_CURE",
+          "level": 1
+        },
+        {
+          "name": "PR_KYRIE",
+          "level": 10
+        },
+        {
+          "name": "MG_SRECOVERY",
+          "level": 5
+        },
+        {
+          "name": "PR_MAGNIFICAT",
+          "level": 3
+        },
+        {
+          "name": "PR_IMPOSITIO",
+          "level": 3
+        },
+        {
+          "name": "PR_LEXDIVINA",
+          "level": 5
+        },
+        {
+          "name": "PR_LEXAETERNA",
+          "level": 1
+        },
+        {
+          "name": "PR_SUFFRAGIUM",
+          "level": 3
+        },
+        {
+          "name": "PR_STRECOVERY",
+          "level": 1
+        },
+        {
+          "name": "ALL_RESURRECTION",
+          "level": 1
+        },
+        {
+          "name": "PR_ASPERSIO",
+          "level": 4
+        },
+        {
+          "name": "HP_ASSUMPTIO",
+          "level": 1
+        },
+        {
+          "name": "HP_MEDITATIO",
+          "level": 10
+        },
+        {
+          "name": "PR_SANCTUARY",
+          "level": 7
+        },
+        {
+          "name": "PR_GLORIA",
+          "level": 1
+        },
+        {
+          "name": "HP_BASILICA",
+          "level": 0
+        },
+        {
+          "name": "MG_SAFETYWALL",
+          "level": 10
+        }
+      ],
+      "equipamento": [
+        {
+          "slot": "arma",
+          "id": 1572,
+          "refine": 0,
+          "cartasIds": []
+        },
+        {
+          "slot": "escudo",
+          "id": 2104,
+          "refine": 0,
+          "cartasIds": [
+            4013
+          ]
+        },
+        {
+          "slot": "topo",
+          "id": 2217,
+          "refine": 0,
+          "cartasIds": [
+            4052
+          ]
+        },
+        {
+          "slot": "armadura",
+          "id": 2326,
+          "refine": 0,
+          "cartasIds": [
+            4031
+          ]
+        },
+        {
+          "slot": "capa",
+          "id": 2504,
+          "refine": 0,
+          "cartasIds": [
+            4133
+          ]
+        },
+        {
+          "slot": "calcado",
+          "id": 2418,
+          "refine": 0,
+          "cartasIds": []
+        },
+        {
+          "slot": "acessorio",
+          "id": 2627,
+          "refine": 0,
+          "cartasIds": [
+            4022
+          ]
+        }
+      ]
+    }
+  ]
+}
