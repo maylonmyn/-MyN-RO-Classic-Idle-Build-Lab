@@ -83,3 +83,9 @@
 ## 1.4.14 — correção de OCR
 
 - Corrigido erro de sintaxe na exportação do parser OCR que bloqueava as validações e a compilação Android.
+
+
+## Build Mestre Taekwon — Late Game
+- Cadastrada a build de farm de Livro [3] para Mestre Taekwon, com atributos finais, skills das duas etapas de classe, equipamento local e runas descritas na fonte.
+- Adicionado guia de cartas, Brisa Leve por elemento, consumíveis, Milagre e estratégias individuais para os 37 MVPs.
+- Resultados de DPS identificados como cálculos da Wiki, não como testes comprovados no servidor.
