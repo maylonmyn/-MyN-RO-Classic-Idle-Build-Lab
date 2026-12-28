@@ -21,13 +21,13 @@ window.runOCR=async function(){
   $('ocrStatus').textContent='Melhorando a imagem para leitura…';
   const bitmap=await createImageBitmap(image),canvas=prepare(bitmap);bitmap.close?.();
   $('ocrStatus').textContent='Carregando reconhecedor…';
-  worker=await Tesseract.createWorker($('ocrLang').value||'eng',1,{logger:m=>{if(m.status)$('ocrStatus').textContent=m.status+(m.progress?' · '+Math.round(m.progress*100)+'%':'');}});
+  worker=await Tesseract.createWorker('por',1,{logger:m=>{if(m.status)$('ocrStatus').textContent=m.status+(m.progress?' · '+Math.round(m.progress*100)+'%':'');}});
   const result=await worker.recognize(canvas,{tessedit_pageseg_mode:6});
   $('ocrText').value=result.data.text||'';
   const confidence=Math.round(result.data.confidence||0);
   $('ocrStatus').textContent='Leitura concluída · confiança média '+confidence+'%. '+(confidence<65?'Revise cuidadosamente os campos.':'Confira os campos antes de aplicar.');
   if(window.extractOCR)window.extractOCR();
- }catch(e){$('ocrStatus').textContent='Falha no OCR: '+(e?.message||e)+'. Tente outro idioma ou uma imagem mais nítida.';}
+ }catch(e){$('ocrStatus').textContent='Falha no OCR: '+(e?.message||e)+'. Tente uma imagem mais nítida.';}
  finally{if(worker){try{await worker.terminate()}catch(_){}}btn.disabled=false;}
 };
 const originalRank=window.rankGear;
