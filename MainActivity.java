@@ -81,7 +81,8 @@ public class MainActivity extends ComponentActivity {
 
         Log.i("MYN_BOOT","onCreate before WebView construction");
         webView = new WebView(this);
-        Log.i("MYN_BOOT","WebView constructed");
+        webView.setBackgroundColor(android.graphics.Color.rgb(9,13,23));
+        Log.i("MYN_BOOT","WebView constructed; background=dark");
         if (clearWebViewCache) webView.clearCache(true); // Limpa cache HTTP uma vez; preserva DOM Storage/localStorage.
         setContentView(webView);
         Log.i("MYN_BOOT","WebView attached to activity");
@@ -97,7 +98,16 @@ public class MainActivity extends ComponentActivity {
         settings.setBuiltInZoomControls(false);
         webView.addJavascriptInterface(new AndroidUpdater(), "AndroidUpdater");
         webView.setWebViewClient(new WebViewClient() {
-            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) { return loader.shouldInterceptRequest(request.getUrl()); }
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                android.webkit.WebResourceResponse response = loader.shouldInterceptRequest(request.getUrl());
+                if (request.isForMainFrame()) {
+                    Log.i("MYN_ASSET", "main-frame request=" + request.getUrl() + " handled=" + (response != null)
+                        + (response != null ? " mime=" + response.getMimeType() + " encoding=" + response.getEncoding() : ""));
+                } else if (response == null && "appassets.androidplatform.net".equals(request.getUrl().getHost())) {
+                    Log.w("MYN_ASSET", "local asset not handled url=" + request.getUrl());
+                }
+                return response;
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri=request.getUrl();
                 if ("https".equals(uri.getScheme()) && !"appassets.androidplatform.net".equals(uri.getHost())) {
@@ -109,6 +119,10 @@ public class MainActivity extends ComponentActivity {
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 super.onPageStarted(view,url,favicon);
                 Log.i("MYN_PAGE","started url="+url);
+            }
+            @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                Log.e("MYN_RENDER", "renderer gone didCrash=" + detail.didCrash() + " priority=" + detail.rendererPriorityAtExit());
+                return true;
             }
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view,url);
@@ -145,7 +159,17 @@ public class MainActivity extends ComponentActivity {
         WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0);
         Log.i("MYN_PAGE","launching local app assets; smokeHome="+(getIntent()!=null && getIntent().getBooleanExtra("myn_smoke_home",false)));
         Log.i("MYN_BOOT","loading local index.html");
-        webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
+        webView.post(() -> {
+            Log.i("MYN_BOOT", "posting initial local URL to WebView");
+            webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
+        });
+        webView.postDelayed(() -> {
+            if (webView != null) {
+                Log.w("MYN_WATCHDOG", "20s startup checkpoint; currentUrl=" + webView.getUrl());
+                webView.evaluateJavascript("JSON.stringify({readyState:document.readyState,title:document.title,body:!!document.body,bodyChildren:document.body?document.body.children.length:0})",
+                    value -> Log.i("MYN_WATCHDOG", "20s page probe=" + value));
+            }
+        }, 20000);
         boolean smokeHome=getIntent()!=null && getIntent().getBooleanExtra("myn_smoke_home",false);
         boolean smokeBuild=getIntent()!=null && getIntent().getBooleanExtra("myn_smoke",false);
         if(smokeHome||smokeBuild) {
