@@ -13,7 +13,7 @@ function prepare(image){
  x.putImageData(f,0,0);return c;
 }
 window.runOCR=async function(){
- const image=$('imageInput')?.files?.[0],btn=$('ocrBtn');
+ const image=window.mynSelectedImage||$('galleryInput')?.files?.[0]||$('imageInput')?.files?.[0],btn=$('ocrBtn');
  if(!image){$('ocrStatus').textContent='Selecione uma imagem primeiro.';return;}
  if(!window.Tesseract){$('ocrStatus').textContent='O mecanismo OCR não carregou. Verifique a conexão.';return;}
  btn.disabled=true;let worker=null;
