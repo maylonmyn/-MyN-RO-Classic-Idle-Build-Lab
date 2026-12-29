@@ -28,6 +28,7 @@ assert(ocr.includes("$('p_level').dispatchEvent(new Event('input'"),'troca de pe
 assert(html.includes('lang="pt-BR"')&&html.includes('myn-class-search.js')&&!html.includes('myn-portuguese-ui.js'),'interface deve permanecer em português sem camada de tradução');
 assert(html.includes('Português (Brasil) — idioma fixo, sem opção em inglês.'),'OCR deve informar idioma fixo em português');
 assert(html.includes('id="imageInput"')&&html.includes('id="galleryInput"')&&html.includes('id="ocrText"'),'OCR deve oferecer câmera, galeria e área de texto');
+assert(html.includes('onclick="extractOCR()"'),'OCR deve permitir identificar campos a partir do texto reconhecido');
 assert(gearRank.includes("galleryInput")&&gearRank.includes("mynSelectedImage"),'OCR deve aceitar imagem da galeria e da câmera');
 assert(sw.includes('myn-class-search.js')&&!sw.includes('myn-portuguese-ui.js'),'cache offline não deve incluir camada de tradução');
 console.log('OK: 10 verificações de leitura OCR, seletor de classe, português e cache offline.');
