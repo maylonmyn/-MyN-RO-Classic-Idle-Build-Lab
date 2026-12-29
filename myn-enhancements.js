@@ -12,16 +12,28 @@ function prepare(image){
  for(let i=0;i<d.length;i+=4){const g=(d[i]*.299+d[i+1]*.587+d[i+2]*.114),v=Math.max(0,Math.min(255,(g-128)*1.45+128));d[i]=d[i+1]=d[i+2]=v;}
  x.putImageData(f,0,0);return c;
 }
+let mynEnhancementTesseractLoad=null;
+async function ensureEnhancementTesseract(){
+ if(window.Tesseract)return window.Tesseract;
+ if(!mynEnhancementTesseractLoad)mynEnhancementTesseractLoad=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  script.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(Error('Biblioteca OCR não inicializou'));
+  script.onerror=()=>reject(Error('Não foi possível carregar a biblioteca OCR'));
+  document.head.appendChild(script);
+ });
+ return mynEnhancementTesseractLoad;
+}
 window.runOCR=async function(){
  const image=window.mynSelectedImage||$('galleryInput')?.files?.[0]||$('imageInput')?.files?.[0],btn=$('ocrBtn');
  if(!image){$('ocrStatus').textContent='Selecione uma imagem primeiro.';return;}
- if(!window.Tesseract){$('ocrStatus').textContent='O mecanismo OCR não carregou. Verifique a conexão.';return;}
  btn.disabled=true;let worker=null;
  try{
   $('ocrStatus').textContent='Melhorando a imagem para leitura…';
   const bitmap=await createImageBitmap(image),canvas=prepare(bitmap);bitmap.close?.();
   $('ocrStatus').textContent='Carregando reconhecedor…';
-  worker=await Tesseract.createWorker('por',1,{logger:m=>{if(m.status)$('ocrStatus').textContent=m.status+(m.progress?' · '+Math.round(m.progress*100)+'%':'');}});
+  const T=await ensureEnhancementTesseract();
+  worker=await T.createWorker('por',1,{logger:m=>{if(m.status)$('ocrStatus').textContent=m.status+(m.progress?' · '+Math.round(m.progress*100)+'%':'');}});
   const result=await worker.recognize(canvas,{tessedit_pageseg_mode:6});
   $('ocrText').value=result.data.text||'';
   const confidence=Math.round(result.data.confidence||0);
