@@ -30,5 +30,6 @@ assert(html.includes('Português (Brasil) — idioma fixo, sem opção em inglê
 assert(html.includes('id="imageInput"')&&html.includes('id="galleryInput"')&&html.includes('id="ocrText"'),'OCR deve oferecer câmera, galeria e área de texto');
 assert(html.includes('onclick="extractOCR()"'),'OCR deve permitir identificar campos a partir do texto reconhecido');
 assert(gearRank.includes("galleryInput")&&gearRank.includes("mynSelectedImage"),'OCR deve aceitar imagem da galeria e da câmera');
+assert(gearRank.includes('ensureEnhancementTesseract')&&gearRank.includes('cdn.jsdelivr.net/npm/tesseract.js@5')&&gearRank.includes("T.createWorker('por'"),'OCR deve carregar o reconhecedor sob demanda em português');
 assert(sw.includes('myn-class-search.js')&&!sw.includes('myn-portuguese-ui.js'),'cache offline não deve incluir camada de tradução');
 console.log('OK: 10 verificações de leitura OCR, seletor de classe, português e cache offline.');
