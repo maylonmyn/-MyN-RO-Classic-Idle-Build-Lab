@@ -15,7 +15,7 @@ assert(ocr.includes('Nick identificado')&&ocr.includes('myn_characters_v1'),'OCR
 assert(ocr.includes('campos não reconhecidos foram mantidos'),'OCR deve preservar campos não lidos');
 assert(ocr.includes('Nível base inválido')&&ocr.includes('Nível de classe inválido')&&ocr.includes('nivelClasseMax'),'salvamento deve bloquear níveis incompatíveis com o catálogo local');
 assert(skillPlanner.includes('não confirma disponibilidade atual')&&skillPlanner.includes('Nível de classe'),'planejador deve distinguir plano de habilidades de pontos disponíveis');
-assert(guided.includes('confirme Job Level, pré-requisitos e saldo de pontos')&&buildCatalog.includes('Níveis de habilidade são metas da etapa'),'builds devem identificar habilidades como metas, não uso confirmado');
+assert(guided.includes('confirme nível de classe, pré-requisitos e saldo de pontos')&&buildCatalog.includes('Níveis de habilidade são metas da etapa'),'builds devem identificar habilidades como metas, não uso confirmado');
 assert(picker.includes("startsWith(q)")&&picker.includes("mynClassMatches"),'seletor deve filtrar conforme digitação');
 assert(picker.includes("replace(/[\\u0300-\\u036f]/g")&&picker.includes("replace(/\\s*\\([^)]*\\)\\s*$/"),'seletor deve normalizar acentos e rótulos de classe');
 assert(picker.includes('nivelClasseMax')&&picker.includes("$('p_joblevel')"),'limite de nível de classe deve acompanhar a classe escolhida');
