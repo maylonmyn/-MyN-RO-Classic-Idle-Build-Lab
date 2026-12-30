@@ -1,0 +1,92 @@
+{
+  "id": "custom-sumo-sacerdote-full-suporte-99",
+  "name": "Sumo Sacerdote — Full Suporte (FS)",
+  "className": "High_Priest",
+  "level": {
+    "base": 99,
+    "job": 99
+  },
+  "attributes": {
+    "FOR": 1,
+    "AGI": 30,
+    "VIT": 70,
+    "INT": 90,
+    "DES": 70,
+    "SOR": 1
+  },
+  "attributeAlternative": {
+    "DES": 60,
+    "remainingPoints": "Investir em VIT"
+  },
+  "skillGroups": [
+    {
+      "class": "Noviço",
+      "skills": {
+        "Curar": 10,
+        "Bênção": 10,
+        "Aumentar Agilidade": 10,
+        "Proteção Divina": 5,
+        "Angelus": 10,
+        "Revelação": 1,
+        "Aqua Benedicta": 1,
+        "Medicar": 1
+      }
+    },
+    {
+      "class": "Sacerdote / Sumo Sacerdote",
+      "skills": {
+        "Kyrie Eleison": 10,
+        "Recuperação de SP": 5,
+        "Magnificat": 3,
+        "Impositio Manus": 3,
+        "Lex Divina": 5,
+        "Lex Aeterna": 1,
+        "Suffragium": 3,
+        "Graça": 1,
+        "Ressuscitar": 1,
+        "Aspersio": 4,
+        "Assumptio": 1,
+        "Meditação": 10,
+        "Santuário": 7,
+        "Glória": 1,
+        "Basílica": 0,
+        "Escudo Mágico": 10
+      }
+    }
+  ],
+  "variants": [
+    {
+      "id": "kyrie-10",
+      "changes": {
+        "Kyrie Eleison": 10,
+        "Basílica": 0
+      }
+    },
+    {
+      "id": "kyrie-5-basilica-5",
+      "changes": {
+        "Kyrie Eleison": 5,
+        "Basílica": 5
+      }
+    },
+    {
+      "id": "gloria-2",
+      "changes": {
+        "Glória": 2
+      }
+    },
+    {
+      "id": "safety-wall-5",
+      "changes": {
+        "Escudo Mágico": 5
+      }
+    }
+  ],
+  "provenance": "Dados finais enviados pelo usuário; não completar nem alterar com fontes externas.",
+  "status": "pending-catalog-id-mapping",
+  "rules": {
+    "onlyProjectCatalog": true,
+    "doNotInventSkillIds": true,
+    "preserveAlternatives": true
+  }
+}
