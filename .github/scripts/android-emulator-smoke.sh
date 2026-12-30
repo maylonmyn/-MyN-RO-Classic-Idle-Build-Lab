@@ -1,13 +1,39 @@
 #!/bin/sh
 set -eu
+wait_for_android() {
+  deadline=$(( $(date +%s) + 240 ))
+  while [ "$(date +%s)" -lt "$deadline" ]; do
+    state="$(adb get-state 2>/dev/null || true)"
+    boot="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+    if [ "$state" = "device" ] && [ "$boot" = "1" ]; then
+      # Wait until Package Manager answers before attempting installation.
+      if adb shell pm path android >/dev/null 2>&1; then return 0; fi
+    fi
+    adb reconnect offline >/dev/null 2>&1 || true
+    sleep 3
+  done
+  adb devices -l || true
+  echo "Android emulator/Package Manager did not become ready."
+  return 1
+}
 if ! timeout 180s adb wait-for-device; then
   adb devices -l || true
   echo "Android emulator did not become available to ADB."
   exit 1
 fi
+wait_for_android
 adb devices -l
 adb shell getprop sys.boot_completed
-adb install app-debug.apk
+# The emulator is disposable CI infrastructure. Disable Play Protect/package
+# verification here so a transient verifier timeout cannot prevent the app test.
+adb shell settings put global package_verifier_enable 0 || true
+adb shell settings put global verifier_verify_adb_installs 0 || true
+if ! adb install --no-streaming app-debug.apk; then
+  echo "First APK install attempt failed; reconnecting ADB and retrying once."
+  adb reconnect offline >/dev/null 2>&1 || true
+  wait_for_android
+  adb install --no-streaming app-debug.apk
+fi
 adb logcat -c
 adb shell am force-stop br.com.myn.roclassicidle
 adb shell am start -n br.com.myn.roclassicidle/.MainActivity --ez myn_smoke_home true
