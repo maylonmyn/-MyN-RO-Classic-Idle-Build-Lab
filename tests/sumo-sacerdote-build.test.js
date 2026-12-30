@@ -32,3 +32,12 @@ test('alternativas da build não são descartadas', () => {
   assert.ok(variants.has('gloria-2'));
   assert.ok(variants.has('escudo-magico-5'));
 });
+
+test('aba Build sugerida exibe a build FS salva para Sumo Sacerdote', async () => {
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /sumoSacerdoteBuild/);
+  assert.match(main, /function renderCustomBuild\(el,c\)/);
+  assert.match(main, /c\.className==='High_Priest'/);
+  assert.match(main, /custom-build-variant/);
+  assert.match(main, /não altera a ficha do personagem/i);
+});
