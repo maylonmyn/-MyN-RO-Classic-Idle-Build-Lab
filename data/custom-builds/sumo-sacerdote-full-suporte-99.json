@@ -182,11 +182,10 @@
     }
   ],
   "provenance": "Dados finais enviados pelo usuário; não completar nem alterar com fontes externas.",
-  "status": "catalog-ids-mapped-pending-automated-validation",
+  "status": "implemented-pending-test-execution",
   "rules": {
     "onlyProjectCatalog": true,
     "doNotInventSkillIds": true,
     "preserveAlternatives": true
-  },
-  "skillPointsTotal": 113
+  }
 }
