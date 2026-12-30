@@ -20,73 +20,173 @@
   },
   "skillGroups": [
     {
+      "classId": "Acolyte_High",
       "class": "Noviço",
-      "skills": {
-        "Curar": 10,
-        "Bênção": 10,
-        "Aumentar Agilidade": 10,
-        "Proteção Divina": 5,
-        "Angelus": 10,
-        "Revelação": 1,
-        "Aqua Benedicta": 1,
-        "Medicar": 1
-      }
+      "skills": [
+        {
+          "name": "Curar",
+          "id": "AL_HEAL",
+          "level": 10
+        },
+        {
+          "name": "Bênção",
+          "id": "AL_BLESSING",
+          "level": 10
+        },
+        {
+          "name": "Aumentar Agilidade",
+          "id": "AL_INCAGI",
+          "level": 10
+        },
+        {
+          "name": "Proteção Divina",
+          "id": "AL_DP",
+          "level": 5
+        },
+        {
+          "name": "Angelus",
+          "id": "AL_ANGELUS",
+          "level": 10
+        },
+        {
+          "name": "Revelação",
+          "id": "AL_RUWACH",
+          "level": 1
+        },
+        {
+          "name": "Aqua Benedicta",
+          "id": "AL_HOLYWATER",
+          "level": 1
+        },
+        {
+          "name": "Medicar",
+          "id": "AL_CURE",
+          "level": 1
+        }
+      ]
     },
     {
+      "classId": "High_Priest",
       "class": "Sacerdote / Sumo Sacerdote",
-      "skills": {
-        "Kyrie Eleison": 10,
-        "Recuperação de SP": 5,
-        "Magnificat": 3,
-        "Impositio Manus": 3,
-        "Lex Divina": 5,
-        "Lex Aeterna": 1,
-        "Suffragium": 3,
-        "Graça": 1,
-        "Ressuscitar": 1,
-        "Aspersio": 4,
-        "Assumptio": 1,
-        "Meditação": 10,
-        "Santuário": 7,
-        "Glória": 1,
-        "Basílica": 0,
-        "Escudo Mágico": 10
-      }
+      "skills": [
+        {
+          "name": "Kyrie Eleison",
+          "id": "PR_KYRIE",
+          "level": 10
+        },
+        {
+          "name": "Aumentar Recuperação de SP",
+          "id": "MG_SRECOVERY",
+          "level": 5
+        },
+        {
+          "name": "Magnificat",
+          "id": "PR_MAGNIFICAT",
+          "level": 3
+        },
+        {
+          "name": "Impositio Manus",
+          "id": "PR_IMPOSITIO",
+          "level": 3
+        },
+        {
+          "name": "Lex Divina",
+          "id": "PR_LEXDIVINA",
+          "level": 5
+        },
+        {
+          "name": "Lex Aeterna",
+          "id": "PR_LEXAETERNA",
+          "level": 1
+        },
+        {
+          "name": "Suffragium",
+          "id": "PR_SUFFRAGIUM",
+          "level": 3
+        },
+        {
+          "name": "Graça Divina",
+          "id": "PR_STRECOVERY",
+          "level": 1
+        },
+        {
+          "name": "Ressuscitar",
+          "id": "ALL_RESURRECTION",
+          "level": 1
+        },
+        {
+          "name": "Aspersio",
+          "id": "PR_ASPERSIO",
+          "level": 4
+        },
+        {
+          "name": "Assumptio",
+          "id": "HP_ASSUMPTIO",
+          "level": 1
+        },
+        {
+          "name": "Meditatio",
+          "id": "HP_MEDITATIO",
+          "level": 10
+        },
+        {
+          "name": "Santuário",
+          "id": "PR_SANCTUARY",
+          "level": 7
+        },
+        {
+          "name": "Glória",
+          "id": "PR_GLORIA",
+          "level": 1
+        },
+        {
+          "name": "Basílica",
+          "id": "HP_BASILICA",
+          "level": 0
+        },
+        {
+          "name": "Escudo Mágico",
+          "id": "MG_SAFETYWALL",
+          "level": 10
+        }
+      ]
     }
   ],
   "variants": [
     {
-      "id": "kyrie-10",
-      "changes": {
-        "Kyrie Eleison": 10,
-        "Basílica": 0
-      }
+      "id": "padrao",
+      "label": "Padrão",
+      "changes": {}
     },
     {
       "id": "kyrie-5-basilica-5",
+      "label": "Kyrie 5 + Basílica 5",
       "changes": {
-        "Kyrie Eleison": 5,
-        "Basílica": 5
+        "PR_KYRIE": 5,
+        "HP_BASILICA": 5
       }
     },
     {
       "id": "gloria-2",
+      "label": "Glória 2",
       "changes": {
-        "Glória": 2
+        "PR_GLORIA": 2
       }
     },
     {
-      "id": "safety-wall-5",
+      "id": "escudo-magico-5",
+      "label": "Escudo Mágico 5",
       "changes": {
-        "Escudo Mágico": 5
+        "MG_SAFETYWALL": 5
       }
     }
   ],
   "provenance": "Dados finais enviados pelo usuário; não completar nem alterar com fontes externas.",
-  "status": "pending-catalog-id-mapping",
+  "status": "catalog-ids-mapped-pending-automated-validation",
   "rules": {
     "onlyProjectCatalog": true,
     "doNotInventSkillIds": true,
     "preserveAlternatives": true
-  }
+  },
+  "skillPointsTotal": 113
 }
